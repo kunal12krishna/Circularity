@@ -37,11 +37,6 @@ final class PreviewPlaceTests: XCTestCase {
         XCTAssertEqual(PreviewPlace.of("/anything", home: home, volume: nil, volumeRoot: nil)?.canAsk, false)
     }
 
-    func testTheQuestionReadsNaturally() {
-        XCTAssertEqual(PreviewPlace.of("/Users/me/Desktop/a.png", home: home, volume: .startup, volumeRoot: nil)?.question, "Show previews for files in Desktop?")
-        XCTAssertEqual(PreviewPlace.of("/Volumes/USB/a.png", home: home, volume: .external, volumeRoot: nil)?.question, "Show previews for files on external drives?")
-    }
-
     func testAnswersAreRemembered() {
         XCTAssertTrue(PreviewRecord.shouldOffer(nil, identity: "A"))
         XCTAssertFalse(PreviewRecord.shouldOffer(PreviewRecord.off, identity: "A"), "a no is final")

@@ -57,7 +57,8 @@ final class DropShelf {
             files = current + files.filter { new in !current.contains { $0.standardizedFileURL == new.standardizedFileURL } }
         }
         guard !files.isEmpty else { return }
-        present(repositioning: !adding, offer: offer) {
+        // A question nobody answered yet stays for the next result.
+        present(repositioning: !adding, offer: offer ?? (isShowing ? offered : nil)) {
             $0.configure(files, accent: accent, bytesIn: bytesIn, undoable: undoable)
         }
     }
@@ -80,7 +81,10 @@ final class DropShelf {
         let size = CGSize(width: ShelfView.size.width, height: ShelfView.size.height + extra)
         view?.frame.origin.y = extra
         offerView.isHidden = offer == nil
-        if let offer, let view { offerView.ask(offer.question, accent: view.accent) }
+        if let offer, let view {
+            offerView.ask(accent: view.accent)
+            Log.app.notice("The result card asks about \(offer.id, privacy: .public)")
+        }
         if repositioning {
             let mouse = NSEvent.mouseLocation
             let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) }?.visibleFrame ?? NSScreen.main?.visibleFrame ?? .zero
@@ -101,8 +105,28 @@ final class DropShelf {
         NSAccessibility.post(element: view as Any, notification: .layoutChanged)
         if mode == .results {
             holdEscape(true)
-            scheduleHide(after: Self.lifetime)
+            if offer == nil { scheduleHide(after: Self.lifetime) } else { waitForAnswer() }
         }
+    }
+
+    /// With a question on it the card stays until it's answered or closed. It holds Esc only as long as
+    /// a normal card would (and while the pointer is on it), so Esc isn't taken from other apps for good.
+    private func waitForAnswer() {
+        hideWork?.cancel()
+        view?.pauseCountdown()
+        offerView.callAttention()
+        let shownFor = generation
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.lifetime) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.generation == shownFor, self.offered != nil, self.view?.isHovered != true, !self.offerView.isHovered else { return }
+                self.holdEscape(false)
+            }
+        }
+    }
+
+    /// A drag opened the wheel: a plain card makes way; one with a question stays, but lets go of Esc.
+    func wheelOpened() {
+        if offered == nil && !waitingForAnswer { hide() } else { holdEscape(false) }
     }
 
     /// For --drag-test: whether it's on screen, and a picture of it.
@@ -115,6 +139,8 @@ final class DropShelf {
     }
 
     func hide() {
+        if offered != nil { Log.app.notice("The result card was closed without an answer") }
+        offered = nil
         hideWork?.cancel()
         holdEscape(false)
         shown = false
@@ -163,16 +189,19 @@ final class DropShelf {
             hideWork?.cancel()
             view?.pauseCountdown()
             holdEscape(false) // macOS's prompt is about to need it
-            offerView.say("macOS will ask about \(place.name). Choose Allow.")
+            offerView.say("Now macOS asks about \(place.name). Click Allow.")
         } else {
-            offerView.say("OK. It's in Settings → Wheel if you change your mind.")
+            offerView.say("OK. You can turn it on later in Settings → Wheel.")
+            Log.app.notice("The answer about \(place.id, privacy: .public) is no")
+            holdEscape(true)
+            scheduleHide(after: Self.lifetime / 2)
         }
         let shownFor = generation
         Task { [weak self] in
             let allowed = await self?.onPreviewAnswer?(place, yes) ?? false
             guard let self, yes, generation == shownFor else { return }
             waitingForAnswer = false
-            offerView.say(allowed ? "Done. The wheel now shows your files in \(place.name)." : "Previews stay off. You can change this in Settings → Wheel.")
+            offerView.say(allowed ? "Done. The wheel now shows your files from \(place.name)." : "OK, not for now. You can turn it on in Settings → Wheel.")
             if isShowing {
                 holdEscape(true)
                 scheduleHide(after: Self.lifetime / 2)
@@ -205,6 +234,7 @@ final class DropShelf {
         switch mode {
         case .results:
             guard isShowing, view?.isUndone != true, !waitingForAnswer else { return }
+            if offered != nil { holdEscape(hovered); return }
             if hovered {
                 hideWork?.cancel()
                 view?.pauseCountdown()
@@ -263,7 +293,7 @@ private final class OfferView: NSView {
     var onHover: ((Bool) -> Void)?
     private(set) var isHovered = false
     private let label = NSTextField(wrappingLabelWithString: "")
-    private let yes = NSButton(title: "Show previews", target: nil, action: nil)
+    private let yes = NSButton(title: "Show them", target: nil, action: nil)
     private let no = NSButton(title: "No thanks", target: nil, action: nil)
     var text: String { label.stringValue }
 
@@ -272,15 +302,16 @@ private final class OfferView: NSView {
         wantsLayer = true
         layer?.cornerRadius = 14
         layer?.backgroundColor = NSColor(srgbRed: 0.09, green: 0.10, blue: 0.13, alpha: 0.97).cgColor
-        layer?.borderWidth = 1
-        label.font = .systemFont(ofSize: 12, weight: .semibold)
+        layer?.borderWidth = 2
+        label.font = .systemFont(ofSize: 13, weight: .bold)
         label.textColor = .white
         addSubview(label)
-        for (b, x, w, action) in [(yes, 12.0, 112.0, #selector(accept)), (no, 128.0, 84.0, #selector(decline))] {
-            b.bezelStyle = .rounded
-            b.controlSize = .small
-            b.font = .systemFont(ofSize: 11, weight: .semibold)
-            b.appearance = NSAppearance(named: .darkAqua)
+        for (b, x, w, action) in [(yes, 12.0, 104.0, #selector(accept)), (no, 122.0, 88.0, #selector(decline))] {
+            // Drawn here: macOS greys a coloured bezel in a window that never becomes active.
+            b.isBordered = false
+            b.wantsLayer = true
+            b.layer?.cornerRadius = 7
+            b.layer?.backgroundColor = NSColor.white.withAlphaComponent(0.14).cgColor
             b.target = self
             b.action = action
             b.frame = CGRect(x: x, y: 8, width: w, height: 24)
@@ -293,10 +324,35 @@ private final class OfferView: NSView {
 
     required init?(coder: NSCoder) { fatalError("not used") }
 
-    func ask(_ question: String, accent: NSColor) {
-        layer?.borderColor = accent.withAlphaComponent(0.55).cgColor
+    func ask(accent: NSColor) {
+        layer?.borderColor = accent.cgColor
+        yes.layer?.backgroundColor = accent.cgColor
+        for (b, ink) in [(yes, Self.ink(on: accent)), (no, NSColor.white)] {
+            let centred = NSMutableParagraphStyle()
+            centred.alignment = .center
+            b.attributedTitle = NSAttributedString(string: b.title, attributes: [
+                .foregroundColor: ink, .font: NSFont.systemFont(ofSize: 12, weight: .bold), .paragraphStyle: centred])
+        }
         isHovered = false
-        set(question, buttons: true)
+        set(PreviewPlace.question, buttons: true)
+    }
+
+    /// Two soft pulses of the outline, so the question isn't missed.
+    func callAttention() {
+        guard !Motion.reduceMotion, let layer else { return }
+        let pulse = CABasicAnimation(keyPath: "borderWidth")
+        pulse.fromValue = 2
+        pulse.toValue = 5
+        pulse.duration = 0.32
+        pulse.autoreverses = true
+        pulse.repeatCount = 2
+        pulse.beginTime = CACurrentMediaTime() + 0.25
+        layer.add(pulse, forKey: "attention")
+    }
+
+    private static func ink(on accent: NSColor) -> NSColor {
+        guard let c = accent.usingColorSpace(.sRGB) else { return .black }
+        return 0.299 * c.redComponent + 0.587 * c.greenComponent + 0.114 * c.blueComponent > 0.45 ? .black : .white
     }
 
     func say(_ message: String) { set(message, buttons: false) }

@@ -163,7 +163,7 @@ Run `scripts/folder-prompt-test.sh start` first (it needs a Debug build), and `f
 | # | Do this | Expect |
 |---|---|---|
 | F1 | Drag `one.jpg` from the test folder on the Desktop, tap Shift, hover JPG. | No prompt. The centre shows the file type's icon and the name; no "about … MB", no before/after close-up. |
-| F2 | Drop it on PNG. | It converts, still with no prompt. The result card asks "Show previews for files in Desktop?" |
-| F3 | Click **Show previews**, then **Allow** in macOS's prompt (it says why). | The card says "Done". The next Desktop drag shows the picture, sizes and close-up. |
+| F2 | Drop it on PNG. | It converts, still with no prompt. The result card asks "Show your photos and files in the wheel?" and stays until you answer or close it. |
+| F3 | Click **Show them**, then **Allow** in macOS's prompt (it says why). | The card says "Done". The next Desktop drag shows the picture, sizes and close-up. |
 | F4 | In Downloads: convert a file, then click **No thanks**. | No prompt, and no question after the next conversion there. Settings → Wheel has the switch. |
-| F5 | Settings → Wheel → Previews before you drop: turn Documents on, then choose **Don't Allow**. | The switch goes back off, with a button to System Settings. |
+| F5 | Settings → Wheel → Show your photos and files in the wheel: turn Documents on, then choose **Don't Allow**. | The switch goes back off, with a button to System Settings. |

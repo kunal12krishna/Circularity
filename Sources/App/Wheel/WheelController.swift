@@ -387,11 +387,14 @@ final class WheelController {
 
     private func requestThumbnail(size: CGFloat, scale: CGFloat) {
         guard let url = files.urls.first else { return }
-        guard readsBeforeDrop else {
+        // A folder's picture is a folder icon either way, and asking for it would open the folder.
+        guard readsBeforeDrop, !DraggedFiles.type(of: url).conforms(to: .folder) else {
             renderer?.setThumbnail(PreviewAccess.typeIcon(for: url, side: size, scale: scale))
+            Log.wheel.notice("The centre shows an icon, nothing was opened (\(PreviewAccess.place(of: url)?.id ?? "a folder", privacy: .public))")
             return
         }
         filesOpened += 1
+        Log.wheel.notice("The centre shows the file itself")
         // Images: a tiny ImageIO decode. QuickLook (heavier) only for documents.
         if DraggedFiles.type(of: url).conforms(to: .image) {
             let maxPixel = Int(size * scale)
@@ -465,14 +468,15 @@ final class WheelController {
     /// "about 2.9 MB" for each format slot, computed off the main thread.
     private func requestEstimates() {
         guard readsBeforeDrop else { return }
-        filesOpened += 1
         if files.urls.count == 1, let url = files.urls.first,
            [.video, .audio].contains(SlotProvider.kind(of: DraggedFiles.type(of: url))) {
+            filesOpened += 1
             requestMediaEstimates(url)
             return
         }
         guard files.urls.count == 1, let url = files.urls.first,
               DraggedFiles.type(of: url).conforms(to: .image) else { return }
+        filesOpened += 1
         let formats = (menu.ring.compactMap { $0 } + menu.fan).compactMap { slot -> OutputFormat? in
             if case let .convert(f) = slot.action { return f }
             return nil
@@ -831,9 +835,15 @@ final class WheelController {
 
     // MARK: Accessibility
 
+    /// Kept while the wheel shows: VoiceOver only borrows them, so without this they were gone before it could press one.
+    private var spokenButtons: [WheelAccessibilityElement] = []
+    private var spokenFor = ""
+
     func accessibilityElements() -> [Any] {
-        guard isVisible, let host, let window = host.window else { return [] }
-        var elements: [Any] = []
+        guard isVisible, let host, let window = host.window else { spokenButtons = []; spokenFor = ""; return [] }
+        let now = "\(generation) \(kind) \(state.fanOpen)"
+        if now == spokenFor { return spokenButtons }
+        var elements: [WheelAccessibilityElement] = []
         let s = geometry.scale
         func screenRect(_ offset: CGPoint, _ size: CGFloat) -> CGRect {
             let p = CGPoint(x: geometry.size / 2 + offset.x, y: geometry.size / 2 - offset.y)
@@ -856,6 +866,8 @@ final class WheelController {
         elements.append(WheelAccessibilityElement(label: "Cancel", frame: screenRect(.zero, geometry.orbDiameter * s), parent: host) { [weak self] in
             self?.choose(.centre)
         })
+        spokenButtons = elements
+        spokenFor = now
         return elements
     }
 }

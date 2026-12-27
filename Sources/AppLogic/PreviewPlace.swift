@@ -8,14 +8,15 @@ nonisolated struct PreviewPlace: Hashable, Sendable {
     enum Volume: Sendable { case startup, external, network }
 
     let id: String
-    /// "Desktop", "external drives": fits "Show previews for files in/on …?".
+    /// "Desktop", "external drives".
     let name: String
     /// Reading this folder is what makes macOS ask.
     let root: URL
 
     /// Other apps' data and the like: never read before a drop, and never offered.
     var canAsk: Bool { id != Self.privateID }
-    var question: String { "Show previews for files \(id == "external" || id == "network" ? "on" : "in") \(name)?" }
+    /// Asked on the result card, and the title in Settings.
+    static let question = "Show your photos and files in the wheel?"
 
     static let privateID = "private"
     /// Always listed in Settings, asked or not.

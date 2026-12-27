@@ -307,10 +307,10 @@ struct PreviewsCard: View {
     var body: some View {
         let a = model.accent
         let access = PreviewAccess.shared ?? PreviewAccess(settings: model.store)
-        SettingsCard(title: "Previews before you drop", footer: "Your picture in the centre, the sizes you'd get and the before/after close-up. macOS asks once for each folder when you turn it on. Elsewhere, like Pictures, previews always work. Converting works either way.") {
+        SettingsCard(title: "Show your photos and files in the wheel", footer: "While you drag: your photo in the centre, the sizes you'd get and the before/after close-up. macOS asks once for each folder when you turn it on. Files from other places, like Pictures, always show. Converting works either way.") {
             ForEach(access.listed, id: \.id) { place in
                 ToggleRow(title: place.name.prefix(1).uppercased() + place.name.dropFirst(),
-                          detail: access.isOn(place) ? "The wheel shows your file while you drag it." : "The wheel shows the file's icon and name.",
+                          detail: access.isOn(place) ? "The wheel shows your photos and files from here." : "The wheel shows a plain icon and the name.",
                           isOn: Binding(get: { access.isOn(place) }, set: { on in
                               refused = nil
                               guard on else { access.turnOff(place); return }
@@ -319,7 +319,7 @@ struct PreviewsCard: View {
             }
             if let refused {
                 HStack(spacing: 10) {
-                    Text("macOS isn't letting \(AppIdentity.name) use \(refused). You can allow it in System Settings.")
+                    Text("macOS isn't letting \(AppIdentity.name) use \(refused). You can change that in System Settings.")
                         .font(Halo.rounded(12)).foregroundStyle(Halo.secondary).fixedSize(horizontal: false, vertical: true)
                     Spacer()
                     HaloButton(title: "Open System Settings", accent: a) {

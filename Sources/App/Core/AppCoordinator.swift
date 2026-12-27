@@ -68,7 +68,7 @@ final class AppCoordinator: PanelHost {
         wheel.onFinished = { [weak self] choice in self?.handle(choice) }
         wheel.onShown = { [weak self] in
             self?.tutorial?.wheelShown()
-            self?.shelf.hide() // a new wheel: the last result card makes way (and lets go of Esc)
+            self?.shelf.wheelOpened() // the last result card makes way (and lets go of Esc)
         }
         fileActions.record = { [weak self] item in self?.jobs.history.add(item) }
         shelf.onUndo = { [weak self] outputs in

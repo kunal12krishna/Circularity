@@ -443,6 +443,18 @@ enum DragTest {
             wheel.hide(animated: false)
             try? await Task.sleep(nanoseconds: 150_000_000)
         }
+        for mode in [WheelController.Mode.drag, .click] {
+            let folder = URL(fileURLWithPath: file.deletingLastPathComponent().path, isDirectory: true)
+            PreviewAccess.handOver([folder])
+            wheel.show(DraggedFiles(urls: [folder]), at: center, mode: mode)
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            check(wheel.filesOpened == 0, "a folder is never opened for its picture (\(mode))")
+            wheel.show(DraggedFiles(urls: [file, smaller, file]), at: center, mode: .drag)
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            check(wheel.filesOpened == 0, "…nor are several files")
+            wheel.hide(animated: false)
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
         settings.remove(SettingsKeys.wheelLayout.name)
         await show()
         wheel.dragPointer(at: segment(1))
@@ -459,7 +471,13 @@ enum DragTest {
         let offer = wheel.previews.offer(after: file)
         shelf.show([smaller], accent: .systemPink, undoable: true, offer: offer)
         try? await Task.sleep(nanoseconds: 300_000_000)
-        check(shelf.question == "Show previews for files in Desktop?", "after a conversion the card offers previews (\(shelf.question ?? "nothing"))")
+        check(shelf.question == "Show your photos and files in the wheel?", "after a conversion the card asks (\(shelf.question ?? "nothing"))")
+        try? await Task.sleep(nanoseconds: UInt64((DropShelf.lifetime + 1.5) * 1_000_000_000))
+        check(shelf.question != nil && !shelf.holdsEscape, "it waits for an answer instead of leaving after \(Int(DropShelf.lifetime)) s, and gives Esc back meanwhile")
+        shelf.wheelOpened()
+        check(shelf.question != nil, "…even when the next drag opens the wheel")
+        shelf.show([file], accent: .systemPink, undoable: true)
+        check(shelf.question != nil, "…and through the next conversion")
         if let pictures { savePicture(of: shelf.contentForTests, to: pictures.appendingPathComponent("shelf-offer.png")) }
         shelf.answer(false)
         try? await Task.sleep(nanoseconds: 200_000_000)
@@ -476,7 +494,7 @@ enum DragTest {
         shelf.answer(true)
         check(!shelf.holdsEscape, "while macOS asks, Esc belongs to its prompt")
         try? await Task.sleep(nanoseconds: 300_000_000)
-        check(asked.count == 1 && !wheel.previews.mayRead(file) && wheel.previews.offer(after: file) == nil, "Show previews, then Don't Allow: stays off, not asked again")
+        check(asked.count == 1 && !wheel.previews.mayRead(file) && wheel.previews.offer(after: file) == nil, "Show them, then Don't Allow: stays off, not asked again")
         shelf.hide()
 
         asked.allow = true
