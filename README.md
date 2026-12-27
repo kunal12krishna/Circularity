@@ -154,7 +154,7 @@ click *Copy for the app*, paste it into Settings → Appearance.
 - **Watch folders**: every new screenshot becomes a JPG, automatically.
 - **Your own buttons**: tick "Also add this as a button" in Resize or Compress.
 - **⌘K** in the menu bar panel: type `webp`, `< 2mb`, `1920w`, `mp4` or `no gps`.
-- A desktop widget, milestones, sounds and haptics, and a full Settings window with live preview.
+- Milestones, sounds and haptics, and a full Settings window with live preview.
 
 </details>
 
