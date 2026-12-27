@@ -26,7 +26,6 @@
   <a href="https://github.com/kunal12krishna/Circularity/releases"><img src="https://img.shields.io/github/v/release/kunal12krishna/Circularity?label=Latest&color=FF4FA0" alt="Latest release"></a>
   <a href="https://github.com/kunal12krishna/Circularity/releases"><img src="https://img.shields.io/github/downloads/kunal12krishna/Circularity/total?label=Downloads&color=FF4FA0" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/uploads-zero-2F5BFF" alt="Zero uploads">
-  <img src="https://img.shields.io/badge/Accessibility%20access-not%20needed-2F5BFF" alt="No Accessibility access needed">
 </p>
 
 <p align="center">
@@ -163,8 +162,8 @@ click *Copy for the app*, paste it into Settings → Appearance.
 
 **Your files never leave your Mac.** No uploads, no account, no analytics.
 
-- Needs **no Accessibility, Input Monitoring or Screen Recording permission**. The first time you convert
-  something in a folder like Desktop, Documents or Downloads, macOS may ask to let Circularity use that folder.
+- Needs **no Accessibility, Input Monitoring or Screen Recording permission**. The first time you drag a
+  file from a folder like Desktop, Documents or Downloads, macOS may ask to let Circularity use that folder.
 - Converts with Apple's own frameworks (ImageIO, PDFKit, AVFoundation, Vision, WebKit,
   `textutil`, Quick Look's Office engine). No bundled FFmpeg, nothing downloaded.
 - Goes online for one thing only, **updates**, which are **off unless you turn them on**. Then it
