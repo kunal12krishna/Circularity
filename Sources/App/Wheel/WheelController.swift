@@ -59,8 +59,12 @@ final class WheelController {
     /// never closes a newer one.
     private var generation = 0
 
+    /// Which folders the wheel may read before a drop.
+    let previews: PreviewAccess
+
     init(settings: SettingsStore) {
         self.settings = settings
+        previews = PreviewAccess(settings: settings)
     }
 
     /// Creates the (hidden, empty) panel at launch so it is a known drop target
@@ -79,6 +83,7 @@ final class WheelController {
         self.kind = kind
         previewTask?.cancel()
         previewFrames = nil
+        filesOpened = 0
         clickKeysDown = GestureController.keyMap(settings).kinds(down: GestureController.names(NSEvent.modifierFlags))
         finishing = false
         lastDragPoint = nil
@@ -369,16 +374,24 @@ final class WheelController {
                           detail: size.isEmpty ? "" : "\(size) total", count: count, thumbnail: nil, clickMode: clickMode)
     }
 
-    /// Whether the wheel may open the file before it is dropped (picture, estimates, close-ups).
+    /// Whether the wheel may open the file now, before it is dropped (picture, estimates, close-ups).
+    /// In a guarded folder that isn't allowed yet, reading would bring up macOS's prompt mid-drag.
+    /// Click mode usually has files that were already dropped or opened, which is permission enough.
     private var readsBeforeDrop: Bool {
-        #if DEBUG
-        if DropAccessProbe.isOn, mode == .drag { return false }
-        #endif
-        return true
+        guard let url = files.urls.first else { return false }
+        return (mode == .click && PreviewAccess.wasHandedOver(url)) || previews.mayRead(url)
     }
 
+    /// For tests: how many times the wheel opened a file since it was shown.
+    private(set) var filesOpened = 0
+
     private func requestThumbnail(size: CGFloat, scale: CGFloat) {
-        guard readsBeforeDrop, let url = files.urls.first else { return }
+        guard let url = files.urls.first else { return }
+        guard readsBeforeDrop else {
+            renderer?.setThumbnail(PreviewAccess.typeIcon(for: url, side: size, scale: scale))
+            return
+        }
+        filesOpened += 1
         // Images: a tiny ImageIO decode. QuickLook (heavier) only for documents.
         if DraggedFiles.type(of: url).conforms(to: .image) {
             let maxPixel = Int(size * scale)
@@ -439,6 +452,7 @@ final class WheelController {
             return
         }
         guard previewTask == nil else { return }
+        filesOpened += 1
         let size = geometry.orbDiameter * geometry.scale * contentsScale
         previewTask = Task { [weak self] in
             let frames = await MediaSupport.previewFrames(url, count: 16, maxPixel: size)
@@ -451,6 +465,7 @@ final class WheelController {
     /// "about 2.9 MB" for each format slot, computed off the main thread.
     private func requestEstimates() {
         guard readsBeforeDrop else { return }
+        filesOpened += 1
         if files.urls.count == 1, let url = files.urls.first,
            [.video, .audio].contains(SlotProvider.kind(of: DraggedFiles.type(of: url))) {
             requestMediaEstimates(url)
@@ -536,9 +551,6 @@ final class WheelController {
                     return
                 }
                 Log.wheel.notice("Drop not delivered by the system; choosing from the pointer instead")
-                #if DEBUG
-                DropAccessProbe.run(self.files.urls, route: "pointer, no drop delivered")
-                #endif
                 self.finish(WheelChoice(action: slot.action, label: slot.verb, files: self.files.urls, count: self.files.urls.count),
                             target: t, cursor: self.offset(of: point))
             }
@@ -617,6 +629,7 @@ final class WheelController {
         if loupe.layer.superlayer == nil || loupe.layer.superlayer?.sublayers?.last !== loupe.layer {
             layerView?.layer?.addSublayer(loupe.layer) // on top of the renderer
         }
+        filesOpened += 1
         let s = geometry.scale, size = geometry.size, half = 68 * s + 6
         let o = WheelGeometry.offset(radius: geometry.outerExtent + 70 * s, angle: WheelGeometry.midAngle(ofSlot: i))
         let center = CGPoint(x: min(max(size / 2 + o.x, half), size - half), y: min(max(size / 2 - o.y, half), size - half))
@@ -650,9 +663,7 @@ final class WheelController {
         guard isVisible, !finishing else { return false }
         let t = target(at: point)
         let dropped = DraggedFiles.read(info.draggingPasteboard)
-        #if DEBUG
-        DropAccessProbe.run(dropped.urls, route: "drop")
-        #endif
+        PreviewAccess.handOver(dropped.urls) // from here on, reading them never prompts
         guard let slot = menu.slot(for: t), slot.action != .more else {
             finish(WheelChoice(action: nil, label: "Cancel", files: [], count: files.count), target: t, cursor: nil)
             return false // nothing happens; the source animates the drag back

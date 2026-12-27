@@ -88,7 +88,7 @@ struct GesturePage: View {
         let a = model.accent
         let key = WheelKeyMap.displayName(model.store.value(SettingsKeys.triggerKey))
         VStack(alignment: .leading, spacing: 20) {
-            PageTitle(title: "Gesture", subtitle: "How the wheel opens while you drag files. No permissions are used.", accent: a)
+            PageTitle(title: "Gesture", subtitle: "How the wheel opens while you drag files. No Accessibility or Input Monitoring.", accent: a)
             SettingsCard(title: "Wheels", footer: "Tap a key while dragging files. With a wheel open, tap another wheel's key to switch; the centre shows which keys do what.") {
                 let keys: [(id: String, name: String)] = [("shift", "⇧ Shift"), ("option", "⌥ Option"), ("control", "⌃ Control"), ("command", "⌘ Command")]
                 let map = GestureController.keyMap(model.store)
@@ -265,6 +265,7 @@ struct WheelPage: View {
                               isOn: model.binding(SettingsKeys.smartOrdering), accent: a)
                 }
             }
+            PreviewsCard(model: model)
             SettingsCard(title: "Feel") {
                 SliderRow(title: "More opens after", value: model.double(SettingsKeys.moreHoverDelayMs), range: 0...600, step: 50,
                           format: { $0 == 0 ? "At once" : "\(Int($0)) ms" }, accent: a)
@@ -292,6 +293,39 @@ struct WheelPage: View {
                 SliderRow(title: "Animation speed", value: model.clamped(SettingsKeys.animationSpeed, 0.5...2), range: 0.5...2, step: 0.25,
                           format: { String(format: "%.2g×", $0) }, accent: a)
                 HaloButton(title: "Try it on the practice wheel", accent: a) { model.host?.settingsPracticeWheel() }
+            }
+        }
+    }
+}
+
+/// Which guarded folders the wheel may read before a drop (Settings → Wheel).
+struct PreviewsCard: View {
+    @ObservedObject var model: SettingsModel
+    /// Turned on here, but macOS has it off in System Settings.
+    @State private var refused: String?
+
+    var body: some View {
+        let a = model.accent
+        let access = PreviewAccess.shared ?? PreviewAccess(settings: model.store)
+        SettingsCard(title: "Previews before you drop", footer: "Your picture in the centre, the sizes you'd get and the before/after close-up. macOS asks once for each folder when you turn it on. Elsewhere, like Pictures, previews always work. Converting works either way.") {
+            ForEach(access.listed, id: \.id) { place in
+                ToggleRow(title: place.name.prefix(1).uppercased() + place.name.dropFirst(),
+                          detail: access.isOn(place) ? "The wheel shows your file while you drag it." : "The wheel shows the file's icon and name.",
+                          isOn: Binding(get: { access.isOn(place) }, set: { on in
+                              refused = nil
+                              guard on else { access.turnOff(place); return }
+                              Task { if await !access.turnOn(place) { refused = place.name } }
+                          }), accent: a)
+            }
+            if let refused {
+                HStack(spacing: 10) {
+                    Text("macOS isn't letting \(AppIdentity.name) use \(refused). You can allow it in System Settings.")
+                        .font(Halo.rounded(12)).foregroundStyle(Halo.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    HaloButton(title: "Open System Settings", accent: a) {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_FilesAndFolders") { NSWorkspace.shared.open(url) }
+                    }
+                }
             }
         }
     }

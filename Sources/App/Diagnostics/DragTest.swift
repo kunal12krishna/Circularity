@@ -6,6 +6,25 @@ import CircularityEngine
 /// its NSDraggingDestination methods with a simulated drag carrying a real
 /// file. Needs no permission. Level 2 (real synthetic mouse events) needs
 /// Accessibility for the test runner and is documented in docs/MANUAL-TESTS.md.
+/// Stands in for macOS's folder prompt: counts how often it would appear.
+nonisolated private final class AskCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var times = 0
+    private var says = true
+    var count: Int { lock.withLock { times } }
+    var allow: Bool {
+        get { lock.withLock { says } }
+        set { lock.withLock { says = newValue } }
+    }
+    func answer() -> Bool { lock.withLock { times += 1; return says } }
+}
+
+@MainActor private func savePicture(of view: NSView?, to url: URL) {
+    guard let view, let layer = view.layer ?? view.superview?.layer,
+          let image = renderImage(size: view.bounds.size, scale: 2, { layer.render(in: $0) }) else { return }
+    try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: url)
+}
+
 enum DragTest {
     static func run() {
         Task { @MainActor in
@@ -404,6 +423,78 @@ enum DragTest {
         try? await Task.sleep(nanoseconds: 300_000_000)
         check(!wheel.isLoupeVisible, "it goes away on Resize, which has none")
         wheel.hide(animated: false)
+        try? await Task.sleep(nanoseconds: 200_000_000)
+
+        // A guarded folder (Desktop, say) that isn't allowed: nothing is read before the drop.
+        let guarded = PreviewPlace(id: "desktop", name: "Desktop", root: file.deletingLastPathComponent())
+        let asked = AskCounter()
+        wheel.previews.place = { _ in guarded }
+        wheel.previews.ask = { _ in asked.answer() }
+        let pictures = ProcessInfo.processInfo.environment["CIRCULARITY_SHELF_PNG"].map { URL(fileURLWithPath: $0) }
+        for layout in ["halo", "ring", "orbit"] {
+            settings.set(layout, for: SettingsKeys.wheelLayout)
+            await show()
+            wheel.dragPointer(at: segment(1))
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            check(wheel.filesOpened == 0 && !wheel.isLoupeVisible, "\(layout): not allowed yet, so dragging opens no file (\(wheel.filesOpened))")
+            if let pictures { savePicture(of: NSApp.windows.first { $0 is WheelPanel }?.contentView, to: pictures.appendingPathComponent("wheel-icon-\(layout).png")) }
+            wheel.switchTo(.tools)
+            check(wheel.filesOpened == 0, "\(layout): …nor does switching wheels")
+            wheel.hide(animated: false)
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
+        settings.remove(SettingsKeys.wheelLayout.name)
+        await show()
+        wheel.dragPointer(at: segment(1))
+        check(wheel.performDrop(info, at: segment(1)) && finished?.files == [file] && finished?.action == .convert(.jpg),
+              "…and dropping there still converts the file")
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        check(asked.count == 0, "…without macOS being asked for the folder")
+
+        // The question on the result card. A no is final; only a yes lets macOS ask.
+        shelf.onPreviewAnswer = { place, yes in
+            guard yes else { wheel.previews.turnOff(place); return false }
+            return await wheel.previews.turnOn(place)
+        }
+        let offer = wheel.previews.offer(after: file)
+        shelf.show([smaller], accent: .systemPink, undoable: true, offer: offer)
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        check(shelf.question == "Show previews for files in Desktop?", "after a conversion the card offers previews (\(shelf.question ?? "nothing"))")
+        if let pictures { savePicture(of: shelf.contentForTests, to: pictures.appendingPathComponent("shelf-offer.png")) }
+        shelf.answer(false)
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        check(asked.count == 0 && shelf.question == nil && wheel.previews.offer(after: file) == nil, "No thanks: macOS isn't asked, and neither is the user again")
+        shelf.hide()
+        shelf.show([smaller], accent: .systemPink, undoable: true)
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        check(shelf.question == nil && shelf.isShowing, "the next card has no question")
+        shelf.hide()
+
+        settings.remove(SettingsKeys.previewPlaces.name)
+        asked.allow = false
+        shelf.show([smaller], accent: .systemPink, undoable: true, offer: wheel.previews.offer(after: file))
+        shelf.answer(true)
+        check(!shelf.holdsEscape, "while macOS asks, Esc belongs to its prompt")
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        check(asked.count == 1 && !wheel.previews.mayRead(file) && wheel.previews.offer(after: file) == nil, "Show previews, then Don't Allow: stays off, not asked again")
+        shelf.hide()
+
+        asked.allow = true
+        let allowed = await wheel.previews.turnOn(guarded) // the switch in Settings
+        await show()
+        wheel.dragPointer(at: segment(1))
+        for _ in 0..<20 where !wheel.isLoupeVisible { try? await Task.sleep(nanoseconds: 100_000_000) }
+        check(allowed && wheel.filesOpened > 0 && wheel.isLoupeVisible, "allowed: the picture, sizes and close-up are back")
+        wheel.hide(animated: false)
+        check(!PreviewAccess(settings: settings, identity: "another build").isOn(guarded), "an update that macOS treats as a new app starts from the icon again")
+        settings.remove(SettingsKeys.previewPlaces.name)
+        wheel.previews.place = PreviewAccess.place(of:)
+        check(PreviewAccess.place(of: file) == nil, "a temporary folder needs no permission")
+        check(PreviewAccess.place(of: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop/x.png"))?.id == "desktop"
+              && PreviewAccess.appIdentity.count > 12, "Desktop is recognised, and the app knows which build it is (\(PreviewAccess.appIdentity.prefix(14))…)")
+        for key in ["NSDesktopFolderUsageDescription", "NSDocumentsFolderUsageDescription", "NSDownloadsFolderUsageDescription"] {
+            check(Bundle.main.object(forInfoDictionaryKey: key) as? String == "Circularity uses this to show a preview of your file in the wheel.", "\(key) explains why")
+        }
         try? await Task.sleep(nanoseconds: 200_000_000)
 
         // 2. Drop on the centre cancels.

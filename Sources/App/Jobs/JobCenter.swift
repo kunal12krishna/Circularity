@@ -81,6 +81,7 @@ final class JobCenter: ObservableObject {
                             isPDF: files.first.map { DraggedFiles.type(of: $0).conforms(to: .pdf) } ?? false,
                             started: Date(), fraction: 0, detail: "")
         active.append(job)
+        PreviewAccess.handOver(files) // chosen by the user: the panel may show them
         Log.app.notice("Job \(id.uuidString.prefix(8), privacy: .public): \(label, privacy: .public) on \(files.count, privacy: .public) file(s)")
         tasks[id] = Task { [engine] in
             let result: Result<JobResult, Error>
@@ -125,6 +126,7 @@ final class JobCenter: ObservableObject {
                 checkMilestones()
             }
             if !r.outputs.isEmpty { finished.send() }
+            PreviewAccess.handOver(r.outputs) // made by the app
             Log.app.notice("Job \(id.uuidString.prefix(8), privacy: .public) done: \(r.outputs.count, privacy: .public) output(s), \(r.bytesIn, privacy: .public) → \(r.bytesOut, privacy: .public) bytes")
         case let .failure(error) where error is CancellationError:
             lastSummary = "Cancelled (nothing was written)"

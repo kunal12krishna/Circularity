@@ -61,6 +61,8 @@ nonisolated enum SettingsKeys {
     static let smartOrdering = SettingsKey("wheel.smartOrdering", true)
     static let haptics = SettingsKey("wheel.haptics", true)
     static let beforeAfter = SettingsKey("wheel.beforeAfter", true)             // close-up loupe for JPG/HEIC/Compress
+    /// Guarded folders the wheel may read before a drop: place id → "on <build>" | "off" | "asked n" (PreviewRecord).
+    static let previewPlaces = SettingsKey("wheel.previewPlaces", [String: String]())
     static let soundPack = SettingsKey("wheel.soundPack", "off")                // off | soft | click | glass
     static let animationStyle = SettingsKey("wheel.animation", "bloom")         // bloom | pop | fade | instant
     static let animationSpeed = SettingsKey("wheel.animationSpeed", 1.0)        // 0.5 … 2
@@ -173,7 +175,7 @@ nonisolated enum SettingsKeys {
         paused.erased, showInMenuBar.erased, launchAtLogin.erased, onboardingCompleted.erased, lastSeenVersion.erased, hotkeyPanel.erased, hotkeyClipboard.erased,
         triggerKey.erased, toolsKey.erased, actionsKey.erased, keyGuide.erased, triggerMode.erased, triggerDelayMs.erased, shakeEnabled.erased, shakeSensitivity.erased,
         skipFullScreen.erased, serviceShortcutInstalled.erased, excludedApps.erased,
-        wheelLayout.erased, moreHoverDelayMs.erased, smartOrdering.erased, haptics.erased, beforeAfter.erased, soundPack.erased,
+        wheelLayout.erased, moreHoverDelayMs.erased, smartOrdering.erased, haptics.erased, beforeAfter.erased, previewPlaces.erased, soundPack.erased,
         animationStyle.erased, animationSpeed.erased, imageFormatOrder.erased, imageSlots.erased, milestones.erased,
         updatesLastCheck.erased, wheelUsage.erased,
         destination.erased, outputFolder.erased, folderImages.erased, folderPDFs.erased, folderDocuments.erased,

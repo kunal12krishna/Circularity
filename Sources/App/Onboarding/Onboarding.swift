@@ -119,7 +119,7 @@ struct OnboardingView: View {
     private func privacy(_ a: Color) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("WHAT IT DOESN'T TOUCH").font(Halo.mono(20, .heavy)).tracking(1.2).foregroundStyle(a)
-            Text("\(AppIdentity.name) needs no special permission, and macOS won't ask for one.")
+            Text("No Accessibility, Input Monitoring or Screen Recording. macOS may ask about a folder if you turn on previews or watch it.")
                 .font(Halo.rounded(14, .semibold)).foregroundStyle(Halo.text)
             VStack(alignment: .leading, spacing: 10) {
                 privacyLine("keyboard", "No Accessibility or Input Monitoring — it never sees what you type.")

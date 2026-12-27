@@ -58,6 +58,13 @@ targets:
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
         LSUIElement: true
         NSPrincipalClass: NSApplication
+        # Shown inside macOS's own prompt, which only appears after a click (PreviewAccess.turnOn) or for a watched folder.
+        NSDesktopFolderUsageDescription: &previewUse Circularity uses this to show a preview of your file in the wheel.
+        NSDocumentsFolderUsageDescription: *previewUse
+        NSDownloadsFolderUsageDescription: *previewUse
+        NSRemovableVolumesUsageDescription: *previewUse
+        NSNetworkVolumesUsageDescription: *previewUse
+        NSFileProviderDomainUsageDescription: *previewUse
         NSHumanReadableCopyright: "© 2026 Kunal Krishna. MIT licence."
         NSSupportsAutomaticTermination: false
         NSSupportsSuddenTermination: true

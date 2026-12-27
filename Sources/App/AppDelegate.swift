@@ -56,6 +56,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
+        #if DEBUG
+        // Testing only (scripts/folder-prompt-test.sh): as if no folder had ever been asked about.
+        if ProcessInfo.processInfo.environment["CIRCULARITY_FORGET_PREVIEWS"] == "1" { SettingsStore().remove(SettingsKeys.previewPlaces.name) }
+        #endif
         let coordinator = AppCoordinator()
         self.coordinator = coordinator
         coordinator.start()
