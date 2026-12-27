@@ -1,8 +1,8 @@
 {
-  "version": "0.5.0",
-  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.5.0/Circularity.dmg",
-  "notes": "Crop for social, batch rename, one-click updates, and a tour of the three wheels.",
+  "version": "0.5.1",
+  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.5.1/Circularity.dmg",
+  "notes": "No more folder prompts while you drag. You choose whether the wheel shows your photos and files, and a small hint teaches the gesture to new users.",
   "minimumSystem": "13.0",
-  "sha256": "a9a083bbbf1e05b16992c0ceb620870e28efceeb8005b116931170e43f48d69d",
-  "signature": "78104199b50ce0bf822c1b35fe9cd9618fcf39c2cfb5a5df71936a5b324252749813df8f83bff75176653f8bd04b1c5ab85a8f72de677f9dee3d720131640406"
+  "sha256": "9fd9f83d77e187514a2dc5e7434706b51e8e776a8147a74fe73b3c9569165cf6",
+  "signature": "fc543aff4f0d705371e167df45421a64f8099adb97be9b2cdbbcc3cbe920c57264afa913cf57861b53d7ede7820643f28eb86be003f7abdea410bc140533e80b"
 }

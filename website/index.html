@@ -531,7 +531,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .trust li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 11px; font-size: 15px; line-height: 1.45; }
 .trust svg { width: 22px; height: 22px; color: var(--accent-text, var(--accent)); }
 .trust a { white-space: nowrap; }
-.trust a, .unsigned a, .faq a, .all a, .custom-line a { color: var(--fg); text-underline-offset: 3px; }
+.trust a, .unsigned a, .faq a, .all a { color: var(--fg); text-underline-offset: 3px; }
 .unsigned { text-align: left; font-size: 15px; line-height: 1.5; padding: 18px 20px 8px; }
 .unsigned p { color: var(--muted); font-size: inherit; }
 .unsigned details { margin-top: 6px; }
@@ -557,7 +557,18 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .all-body h3 { margin-bottom: 14px; }
 .all-body dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
 .all-body dt { font-weight: 600; } .all-body dd { margin: 0; color: var(--muted); font-size: 15px; }
-.custom-line { margin-top: 20px; color: var(--muted); }
+.yours { display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 14px 20px; min-height: 64px; color: var(--fg); text-decoration: none; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.yours-copy { display: grid; gap: 2px; margin-right: auto; min-width: 0; }
+.yours-copy b { font-size: 18px; font-weight: 650; line-height: 1.35; }
+.yours-copy small { color: var(--muted); font-size: 15px; }
+.swatches { display: flex; gap: 8px; flex: none; }
+.swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fg) 45%, transparent); }
+.yours .go { width: 20px; height: 20px; flex: none; color: var(--accent-text, var(--accent)); transition: transform .12s; }
+.yours:hover { transform: translate(-1px, -1px); }
+.yours:hover .go { transform: translateX(3px); }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .yours:hover { box-shadow: 5px 5px 0 var(--offset); }
+.yours:focus-visible { outline: 3px solid var(--accent-text, var(--accent)); outline-offset: 3px; }
+@media (max-width: 480px) { .yours { gap: 12px; } .swatches { gap: 5px; } .swatches i { width: 16px; height: 16px; } .swatches i:nth-child(n+4) { display: none; } }
 .win-note { color: var(--muted); font-size: 15px; }
 /* Questions: the wheel picks one, the cards answer it */
 .fq { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
@@ -674,7 +685,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       <span class="sticker" style="--c:var(--s-avif);left:80%;top:3%;--r:-3deg;--d:-5s">AVIF</span>
     </div>
     <div class="hero-copy">
-      <a class="announce" href="/changelog"><span class="tag">New in 0.5</span> Crop for social, batch rename, one-click updates →</a>
+      <a class="announce" href="/changelog"><span class="tag">New in 0.5.1</span> No folder prompts while you drag, and a hint for new users →</a>
       <h1 id="heroTitle">Convert files<br><span class="hl">mid-drag.</span></h1>
       <p class="lede">Drag a file, tap Shift, drop it on a format. The new file lands next to the original.</p>
       <div class="cta-row">
@@ -804,7 +815,11 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
         <p><a href="/features">See the features with pictures from the app</a></p>
       </div>
     </details>
-    <p class="custom-line">You can change how the wheel looks, too. <a href="/customize">Skins, themes and Wheel Studio</a></p>
+    <a class="yours slab" href="/customize">
+      <span class="yours-copy"><b>Make the wheel yours</b><small>Skins, themes and Wheel Studio</small></span>
+      <span class="swatches" aria-hidden="true"><i style="background:linear-gradient(135deg,#FF4FA0 0 50%,#2F5BFF 50%)"></i><i style="background:conic-gradient(#C6FF3D 0 60deg,#14171D 60deg)"></i><i style="background:radial-gradient(circle at 50% 30%,#D5ECFF,#1A5CC0)"></i><i style="background:#FFCC33"></i><i style="background:linear-gradient(135deg,#5B4BFF,#FF4FB0,#00C2FF)"></i><i style="background:#008080"></i></span>
+      <svg class="go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+    </a>
   </section>
 
   <section class="wrap" id="privacy" aria-labelledby="privTitle">

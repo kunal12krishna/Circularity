@@ -546,7 +546,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .trust li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 11px; font-size: 15px; line-height: 1.45; }
 .trust svg { width: 22px; height: 22px; color: var(--accent-text, var(--accent)); }
 .trust a { white-space: nowrap; }
-.trust a, .unsigned a, .faq a, .all a, .custom-line a { color: var(--fg); text-underline-offset: 3px; }
+.trust a, .unsigned a, .faq a, .all a { color: var(--fg); text-underline-offset: 3px; }
 .unsigned { text-align: left; font-size: 15px; line-height: 1.5; padding: 18px 20px 8px; }
 .unsigned p { color: var(--muted); font-size: inherit; }
 .unsigned details { margin-top: 6px; }
@@ -572,7 +572,18 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .all-body h3 { margin-bottom: 14px; }
 .all-body dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
 .all-body dt { font-weight: 600; } .all-body dd { margin: 0; color: var(--muted); font-size: 15px; }
-.custom-line { margin-top: 20px; color: var(--muted); }
+.yours { display: flex; align-items: center; gap: 16px; margin-top: 20px; padding: 14px 20px; min-height: 64px; color: var(--fg); text-decoration: none; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.yours-copy { display: grid; gap: 2px; margin-right: auto; min-width: 0; }
+.yours-copy b { font-size: 18px; font-weight: 650; line-height: 1.35; }
+.yours-copy small { color: var(--muted); font-size: 15px; }
+.swatches { display: flex; gap: 8px; flex: none; }
+.swatches i { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--fg) 45%, transparent); }
+.yours .go { width: 20px; height: 20px; flex: none; color: var(--accent-text, var(--accent)); transition: transform .12s; }
+.yours:hover { transform: translate(-1px, -1px); }
+.yours:hover .go { transform: translateX(3px); }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .yours:hover { box-shadow: 5px 5px 0 var(--offset); }
+.yours:focus-visible { outline: 3px solid var(--accent-text, var(--accent)); outline-offset: 3px; }
+@media (max-width: 480px) { .yours { gap: 12px; } .swatches { gap: 5px; } .swatches i { width: 16px; height: 16px; } .swatches i:nth-child(n+4) { display: none; } }
 .win-note { color: var(--muted); font-size: 15px; }
 /* Questions: the wheel picks one, the cards answer it */
 .fq { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
@@ -742,7 +753,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
         <button class="ex-tab" role="tab" type="button" id="ex-t5" aria-controls="ex-p5" aria-selected="false" tabindex="-1">Three looks<span class="bar"></span></button>
       </div>
       <div class="ex-panel" role="tabpanel" id="ex-p0" aria-labelledby="ex-t0">
-        <div class="ex-copy"><h2>Six buttons around your pointer.</h2><p>The formats that fit what you're holding, plus Compress and Resize. Hover one and the centre tells you the size you'll get.</p>
+        <div class="ex-copy"><h2>Six buttons around your pointer.</h2><p>The formats that fit what you're holding, plus Compress and Resize. Hover one and the centre tells you the size you'll get. In folders like Desktop it shows a plain icon until you choose to see your photos and files there.</p>
           <ul class="chip-row"><li>PNG</li><li>JPG</li><li>HEIC</li><li>AVIF</li><li>WebP</li><li>TIFF</li><li>GIF</li><li>BMP</li><li>PDF</li><li>TXT</li><li>DOCX</li><li>HTML</li><li>XLSX → PDF</li><li>PPTX → PDF</li><li>MP4</li><li>MOV</li><li>GIF</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul></div>
         <figure class="plate tilt"><img src="assets/wheel-halo.jpg" alt="The Halo wheel with JPG highlighted: the centre reads Convert to JPG, small, best for photos" width="820" height="820" loading="lazy"></figure>
       </div>
@@ -840,7 +851,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       <div class="card">
         <div class="keys"><kbd>drag</kbd><span>+</span><kbd class="press">⇧ Shift</kbd></div>
         <h3>Tap a key</h3>
-        <p>While dragging from Finder, the desktop or any app: Shift for Convert, ⌘ for Tools, ⌃ for Actions.</p>
+        <p>While dragging from Finder, the desktop or any app: Shift for Convert, ⌘ for Tools, ⌃ for Actions. New to it? Rest while you drag and a small label says which key to tap.</p>
       </div>
       <div class="card">
         <div class="shake-pad" id="shakePad" tabindex="0" role="group" aria-label="Shake pad: wiggle the pointer here, or press the left and right arrow keys quickly"><span id="shakeText" aria-live="polite">shake your pointer here ↔</span><div class="meter" id="shakeMeter"></div></div>
