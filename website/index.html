@@ -1,11 +1,14 @@
 <title>Circularity</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..700&family=Silkscreen:wght@700&display=swap">
+<link rel="preload" href="assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-mono.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Layout: a sticky product nav, a hero that is a working demo, then one idea per section
-   (numbers, a scroll story, tabbed features, use cases, the Studio teaser, lab, changelog).
+/* Fonts are served from this site (SIL Open Font License), so nothing waits for another server. */
+@font-face { font-family: "Geist"; src: url("assets/fonts/geist.woff2") format("woff2"); font-weight: 300 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Geist Mono"; src: url("assets/fonts/geist-mono.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Silkscreen"; src: url("assets/fonts/silkscreen.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Home: hero, demo, how it works, Format lab, what it converts, privacy, FAQ, download.
+   Features, changelog and customize are pages of their own (website/pages, built by scripts/build_site.py).
    "Riso" is the default look (paper, ink, fluorescent pink and blue); Neon and the other styles reskin the whole page. */
 :root {
   /* Riso (default): warm paper, ink, and two fluorescent risograph inks, pink for actions
@@ -190,15 +193,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .nav .links a[aria-current="true"] { color: var(--fg); }
 .nav .right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .nav .btn.primary { padding: 7px 14px; font-size: 14px; }
-.style-menu { position: relative; }
-.nav .style-btn { width: auto; height: 34px; padding: 0 12px; gap: 8px; display: inline-flex; align-items: center; border-radius: 999px; font-size: 13px; font-family: var(--body); white-space: nowrap; }
-.style-dot { width: 12px; height: 12px; border-radius: 50%; background: conic-gradient(#FF4FA0, #2F5BFF, #C6FF3D, #FFCC33, #FF4FA0); }
-.style-pop { position: absolute; right: 0; top: calc(100% + 8px); width: 260px; padding: 8px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; gap: 2px; z-index: 60; }
-.style-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 9px; border: 0; background: transparent; cursor: pointer; text-align: left; font-family: var(--body); font-size: 14px; color: var(--fg); }
-.style-opt:hover, .style-opt:focus-visible { background: var(--panel2); }
-.style-opt[aria-pressed="true"]::after { content: "✓"; margin-left: auto; color: var(--accent-text, var(--accent)); }
-.style-opt i { width: 22px; height: 22px; border-radius: 6px; flex: none; border: 1px solid var(--line); }
-.style-opt small { color: var(--muted); font-size: 12px; }
 .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; text-transform: var(--display-case); font-size: 15px; text-decoration: none; color: var(--fg); }
 :root[data-skin="pixel"] .brand { font-size: 11px; }
 .glyph { width: 26px; height: 26px; color: var(--accent-text, var(--accent)); }
@@ -231,39 +225,7 @@ p, li, figcaption { text-wrap: pretty; }
 .announce .tag { border-radius: 999px; }
 .hero .lede { font-size: clamp(18px, 1.7vw, 21px); max-width: 40ch; margin: 0; }
 .req { color: var(--muted); font-size: 14px; margin-top: -8px; }
-.livekeys { line-height: 2.3; margin: 0; max-width: 46ch; }
-.livekeys kbd + kbd { margin-left: 4px; }
-.livekeys kbd { transition: transform .08s, background .12s, color .12s, border-bottom-width .08s; display: inline-block; min-width: 30px; text-align: center; padding: 2px 8px; font-size: 13px; line-height: 1.6; }
-.livekeys kbd.down { transform: translateY(2px); border-bottom-width: 1px; background: var(--accent); color: var(--on-accent); }
-.livekeys #keysHint { color: var(--fg); }
 .demo-wrap { padding-bottom: 12px; }
-/* Morph: format cards scatter, line up, ring like the wheel, then sweep into an arc as you scroll */
-.morph { height: 170vh; position: relative; padding-block: 0;
-  margin-left: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))); }
-.morph-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 1000px; }
-.morph-intro { position: absolute; left: 50%; top: 50%; translate: -50% -50%; text-align: center; pointer-events: none; z-index: 1;
-  width: min(calc(var(--r, 240px) * 1.45), 88vw); opacity: 0; transition: opacity .8s, filter .8s; filter: blur(8px); }
-.morph-intro.on { opacity: var(--io, 1); filter: blur(0); }
-.morph-intro h2 { font-size: clamp(24px, 3.8vw, 48px); line-height: 1; margin: 10px 0 12px; }
-@media (max-width: 767px) { .morph-intro { width: calc(var(--r, 160px) * 1.25); } .morph-intro h2 { font-size: 22px; } }
-.morph-hint { font: 12px var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
-.morph-copy { position: absolute; left: 50%; top: max(13%, 92px); width: min(620px, calc(100% - 32px)); text-align: center; pointer-events: none; z-index: 1;
-  opacity: var(--co, 0); transform: translate(-50%, calc((1 - var(--co, 0)) * 20px)); }
-.morph-copy h3 { font: var(--display-weight) clamp(26px, 4vw, 48px)/1.05 var(--display); letter-spacing: var(--display-track); margin-bottom: 12px; }
-.morph-copy p { color: var(--muted); font-size: 16px; line-height: 1.6; }
-.morph-cards { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; }
-.mc { position: absolute; left: 50%; top: 50%; width: 60px; height: 85px; margin: -42.5px 0 0 -30px; perspective: 600px; cursor: pointer; will-change: transform, opacity; opacity: 0; }
-.mc-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
-.mc:hover .mc-in, .mc.flip .mc-in { transform: rotateY(180deg); }
-.mc-f, .mc-b { position: absolute; inset: 0; border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 6px; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
-.mc-f { background: var(--c); color: var(--on-c, #0B0D10); }
-.mc-f b { font: 800 13px/1 var(--mono); letter-spacing: -.02em; word-break: break-all; }
-.mc-f i { font: 700 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; font-style: normal; align-self: flex-end; }
-.mc-f::after { content: ""; position: absolute; right: 0; top: 0; width: 14px; height: 14px; background: linear-gradient(225deg, rgba(0,0,0,.0) 50%, rgba(0,0,0,.22) 50%); }
-.mc-b { background: var(--panel2); color: var(--fg); border: 1px solid var(--c); transform: rotateY(180deg); justify-content: center; text-align: center; gap: 4px; }
-.mc-b b { font: 700 8px/1 var(--mono); color: var(--c); letter-spacing: .1em; }
-.mc-b span { font-size: 7.5px; line-height: 1.25; }
-:root:is([data-skin="pixel"], [data-skin="ascii"], [data-skin="win95"]) :is(.mc-f, .mc-b) { border-radius: 0; }
 /* Container scroll: the demo tips back in its bezel and straightens as you scroll to it */
 .cs { padding-block: clamp(24px, 6vw, 72px) 12px; overflow-x: clip; }
 .cs-title { text-align: center; max-width: 18ch; margin: 0 auto clamp(20px, 3vw, 36px); font-size: clamp(30px, 4.6vw, 58px); transform: translateY(var(--ty, 0px)); will-change: transform; }
@@ -365,45 +327,14 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 
 /* Sections */
 .section-head { display: grid; gap: 12px; margin-bottom: 32px; }
-.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .card h3 .tag { font: 600 10px var(--mono); letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 2px 7px; margin-left: 6px; vertical-align: 3px; white-space: nowrap; }
 .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-/* Small things that feel big: the card under the pointer grows, the rest step back */
-.feel .card { position: relative; transition: transform .32s cubic-bezier(.2,1.35,.4,1), box-shadow .3s, opacity .25s, border-color .2s; outline-offset: 4px; }
-.feel .card:hover, .feel .card:focus-visible { transform: scale(1.07) translateY(-4px) rotate(-.6deg); z-index: 2; border-color: var(--fg);
-  box-shadow: 6px 6px 0 var(--offset, color-mix(in srgb, var(--accent) 60%, transparent)), 0 26px 50px rgba(0,0,0,.16); }
-.feel .card:nth-child(even):hover, .feel .card:nth-child(even):focus-visible { transform: scale(1.07) translateY(-4px) rotate(.6deg); }
-.feel:hover .card:not(:hover), .feel:focus-within .card:not(:focus-visible):not(:hover) { transform: scale(.97); opacity: .7; }
-.feel .card h3 { transition: color .2s; }
-.feel .card:hover h3, .feel .card:focus-visible h3 { color: var(--accent-text, var(--accent)); }
-.feel-n { font: 700 11px var(--mono); color: var(--muted); letter-spacing: .1em; transition: color .2s, transform .3s cubic-bezier(.2,1.4,.4,1); justify-self: start; }
-.feel .card:hover .feel-n, .feel .card:focus-visible .feel-n { color: var(--on-accent); background: var(--accent); padding: 1px 6px; transform: rotate(-4deg) scale(1.1); }
-@media (prefers-reduced-motion: reduce) { .feel .card, .feel-n { transition: none; } .feel .card:hover, .feel .card:focus-visible, .feel:hover .card:not(:hover) { transform: none; opacity: 1; } }
 :root[data-skin="pixel"] .card { box-shadow: var(--shadow); }
 :root[data-skin="ascii"] .card { border-style: dashed; }
 .card p { color: var(--muted); font-size: .92em; }
-.keys { display: flex; gap: 6px; flex-wrap: wrap; min-height: 34px; align-items: center; }
-.keys kbd.press { animation: press 2.4s ease-in-out infinite; }
 @keyframes press { 0%, 40%, 60%, 100% { transform: none; border-bottom-width: 3px; } 48% { transform: translateY(2px); border-bottom-width: 1px; background: var(--accent); color: var(--on-accent); } }
-.shake-pad { height: 74px; border: 1.5px dashed var(--line); border-radius: 12px; display: grid; place-items: center; position: relative; overflow: hidden; cursor: ew-resize; font-family: var(--mono); font-size: 12px; color: var(--muted); touch-action: none; }
-:root[data-skin="pixel"] .shake-pad, :root[data-skin="ascii"] .shake-pad { border-radius: 0; font-size: 15px; }
-.shake-pad .meter { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); width: 0; transition: width .2s; }
-.shake-pad.hit { color: var(--on-accent); background: var(--accent); }
 
-/* Wheel Studio teaser: the real Studio, embedded, cycling through its looks */
-.studio-teaser { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); align-items: center; text-decoration: none; color: inherit;
-  padding: clamp(18px, 3vw, 32px); border-radius: calc(var(--radius) + 8px); border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, transform .2s; }
-.studio-teaser:hover { border-color: var(--accent); }
-.studio-teaser:hover .stz-frame { transform: rotate(-1.5deg) scale(1.02); }
-.stz-copy { display: grid; gap: 14px; justify-items: start; }
-.stz-copy h2 { margin: 0; }
-.stz-copy p { color: var(--muted); margin: 0; max-width: 46ch; }
-.stz-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-.stz-list li { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--fg); }
-.stz-frame { aspect-ratio: 1; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 70px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06); transition: transform .4s cubic-bezier(.2,1.3,.4,1); background: #0A0C0F; }
-.stz-frame iframe { width: 100%; height: 100%; border: 0; display: block; pointer-events: none; }
-@media (max-width: 760px) { .studio-teaser { grid-template-columns: minmax(0, 1fr); } }
 /* Panels shared by the format lab */
 .builder { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .tb-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
@@ -439,24 +370,6 @@ input[type="color"] { width: 38px; height: 30px; padding: 0; border: 1px solid v
 :root[data-skin="pixel"] .lab-card .fmt, :root[data-skin="pixel"] .lab-card .sz, :root[data-skin="pixel"] .lab-card .chg { font-size: 17px; }
 .lab-view canvas { width: 100%; height: clamp(260px, 36vw, 380px); display: block; background: var(--bg2); border-radius: calc(var(--radius) - 2px); touch-action: none; cursor: ew-resize; }
 select { font: inherit; color: var(--fg); background: var(--panel2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
-.skin-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.skin-card { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; background: var(--panel); text-align: left; padding: 0; color: var(--fg); transition: transform .2s; }
-.skin-card:hover { transform: translateY(-4px) rotate(-1deg); }
-.skin-card[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
-.skin-card .sw { height: 92px; display: grid; place-items: center; }
-.skin-card .sw span { width: 56px; height: 56px; border-radius: 50%; display: block; }
-.skin-card .lbl { padding: 10px 12px; font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; }
-:root[data-skin="pixel"] .skin-card .lbl { font-size: 15px; }
-.sw-riso { background: #F3EEE4; } .sw-riso span { background: radial-gradient(circle at 42% 50%, #FF4FA0 0 34%, transparent 35%), radial-gradient(circle at 60% 50%, #2F5BFF 0 34%, transparent 35%); mix-blend-mode: multiply; }
-.sw-halo { background: #0B0D11; } .sw-halo span { background: conic-gradient(#C6FF3D 0 60deg, #1B1D23 60deg 360deg); box-shadow: 0 0 18px rgba(198,255,61,.5); }
-.sw-aqua { background: repeating-linear-gradient(0deg, #E8EEF6 0 2px, #D9E3EF 2px 4px); } .sw-aqua span { background: radial-gradient(circle at 50% 30%, #D5ECFF 0 18%, #3D8EF0 45%, #1A5CC0 100%); box-shadow: inset 0 -6px 10px rgba(0,0,0,.2), 0 4px 10px rgba(28,111,224,.45); }
-.sw-ascii { background: #040704; color: #39FF6A; font-family: "VT323", monospace; font-size: 30px; } .sw-ascii span { display: none; }
-.sw-pixel { background: #1B1135; } .sw-pixel span { border-radius: 0; background: #FFCC33; box-shadow: 6px 6px 0 #8A5A00; clip-path: polygon(30% 0, 70% 0, 70% 10%, 90% 10%, 90% 30%, 100% 30%, 100% 70%, 90% 70%, 90% 90%, 70% 90%, 70% 100%, 30% 100%, 30% 90%, 10% 90%, 10% 70%, 0 70%, 0 30%, 10% 30%, 10% 10%, 30% 10%); }
-.sw-glass { background: linear-gradient(135deg, #5B4BFF, #FF4FB0 55%, #00C2FF); } .sw-glass span { background: rgba(255,255,255,.25); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.6); }
-.sw-win95 { background: #008080; } .sw-win95 span { border-radius: 0; width: 64px; height: 46px; background: #C0C0C0; border: 2px solid; border-color: #FFF #808080 #808080 #FFF; box-shadow: inset 0 12px 0 #000080; }
-.sw-blueprint { background-color: #123E7C; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 12px 12px; }
-.sw-blueprint span { border: 1.5px dashed #FFFFFF; background: transparent; }
-.sw-news { background: #EEECE6; color: #141414; font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: 34px; } .sw-news span { display: none; }
 
 .privacy { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .privacy .card b { font-family: var(--mono); color: var(--accent-text, var(--accent)); }
@@ -521,8 +434,6 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .sticker.held { animation: none; scale: 1.08; z-index: 5; }
 @keyframes float { 50% { translate: 0 -8px; } }
 :root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) .stickers { display: none; }
-.psst { font: 500 13px var(--mono); color: var(--muted); }
-.psst kbd { font-size: 12px; }
 
 /* Marquee */
 .marquee { overflow: hidden; border-block: 1px solid var(--line); margin-top: 28px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
@@ -547,41 +458,16 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .checks li.no { color: var(--muted); }
 .windows { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 16px; align-items: start; }
 
-/* The page's own wheel: hold Shift anywhere */
-#buddy { position: fixed; left: 0; top: 0; z-index: 70; pointer-events: none; width: 20px; height: 20px; color: var(--accent-text, var(--accent)); opacity: 0; transition: opacity .2s; }
-#buddy.on { opacity: .9; }
-#buddy svg { width: 100%; height: 100%; animation: spin 8s linear infinite; }
-#mini { position: fixed; left: 0; top: 0; z-index: 71; pointer-events: none; width: 200px; height: 200px; margin: -100px 0 0 -100px; opacity: 0; scale: .6; transition: opacity .15s, scale .25s cubic-bezier(.2,1.5,.4,1); }
-#mini.open { opacity: 1; scale: 1; }
-#mini .ring { position: absolute; inset: 4px; border-radius: 50%; background: #0D0F14; border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
-#mini .seg { position: absolute; left: 50%; top: 50%; width: 52px; height: 26px; margin: -13px 0 0 -26px; display: grid; place-items: center; border-radius: 6px;
-  font: 700 11px var(--mono); color: #ECEEF2; transform: rotate(var(--a)) translateY(-67px) rotate(calc(-1 * var(--a))); transition: background .1s, color .1s, scale .15s; }
-#mini .seg.hot { background: var(--c); color: #0B0D10; scale: 1.12; }
-#mini .core { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; display: grid; place-items: center; text-align: center;
-  font: 600 10px/1.2 var(--mono); color: #A9AFBC; background: #1A1D24; }
-.spark { position: fixed; z-index: 72; width: 6px; height: 6px; pointer-events: none; background: var(--c); border-radius: 1px; animation: spark .7s ease-out forwards; }
-@keyframes spark { to { transform: translate(var(--dx), var(--dy)) rotate(200deg); opacity: 0; } }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* Section titles: one idea per screen */
 .sec-title { margin-bottom: 14px; }
 .sec-sub { color: var(--muted); font-size: 18px; max-width: 52ch; margin-bottom: 36px; }
-
-/* Numbers that count up */
-.numbers { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; padding-block: 28px 8px; border-block: 1px solid var(--line); }
-.num { padding: 18px 16px; border-left: 1px solid var(--line); min-width: 0; }
-.num:first-child { border-left: 0; }
-.num b { font-family: var(--display); font-weight: var(--display-weight); font-size: clamp(30px, 3.6vw, 46px); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.num .unit { font-size: 18px; color: var(--muted); margin-left: 4px; }
-.num p { color: var(--muted); font-size: 14px; margin-top: 4px; }
-.num-note { grid-column: 1 / -1; color: var(--muted); font-size: 13px; padding: 10px 16px 16px; }
 
 /* Scroll story: the picture follows the step you are reading */
 .story-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(24px, 5vw, 72px); align-items: start; }
 .story-stage { position: sticky; top: calc(76px + env(safe-area-inset-top, 0px)); height: min(520px, 70vh); border-radius: 22px; background: var(--plate);
   border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
 .story-steps { list-style: none; margin: 0; padding: 0; }
-.story-step { min-height: 62vh; display: grid; align-content: center; gap: 10px; padding-block: 24px; }
+.story-step { min-height: 46vh; display: grid; align-content: center; gap: 10px; padding-block: 24px; }
 .story-step h3 { transition: color .35s; }
 .story-step:not(.on) h3, .story-step:not(.on) .n { color: var(--muted); }
 .story-step .n { font-family: var(--mono); font-size: 13px; color: var(--accent-text, var(--accent)); }
@@ -615,78 +501,6 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 .stage[data-step="3"] .st-file.result { opacity: 1; transform: scale(1); }
 @keyframes dragmove { 0%, 8% { left: 18%; top: 26%; } 62%, 100% { left: 58%; top: 56%; } }
 
-/* Three wheels: keycaps that switch the real wheel (press the key too) */
-.wk { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
-.wk-side { display: grid; gap: 22px; align-content: start; }
-.wk-keys { display: grid; gap: 10px; }
-.wk-key { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--fg); cursor: pointer; font: inherit; transition: border-color .2s ease-out, background-color .2s ease-out, transform .25s cubic-bezier(.2,.8,.2,1); }
-.wk-key kbd { font-size: 21px; min-width: 52px; text-align: center; padding: 7px 10px; transition: background-color .2s ease-out, color .2s ease-out, transform .2s cubic-bezier(.2,.8,.2,1); }
-.wk-key b { display: block; font-family: var(--display); font-weight: var(--display-weight); font-size: 20px; letter-spacing: -.02em; }
-.wk-key small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
-.wk-key:hover { border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
-.wk-key[aria-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
-.wk-key[aria-selected="true"] kbd { background: var(--accent); color: var(--on-accent); border-color: color-mix(in srgb, var(--fg) 45%, var(--accent)); }
-.wk-key.pressed kbd { transform: translateY(2px); }
-.wk-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.wk-copy { display: grid; gap: 12px; }
-.wk-copy h3 { font-size: clamp(22px, 2.4vw, 30px); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
-.wk-copy p { color: var(--muted); font-size: 17px; max-width: 52ch; }
-.wk-note { color: var(--muted); font-size: 14px; }
-.wk-plate img { transition: opacity .2s ease-out, filter .2s ease-out; }
-.wk-plate.swap img { opacity: 0; filter: blur(8px); }
-.ex-panel .plate.tall { max-width: 420px; justify-self: center; width: 100%; }
-.cards-pair { display: grid; gap: 14px; justify-items: center; }
-.cards-pair .plate { max-width: 440px; width: 100%; }
-@media (max-width: 820px) { .wk { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .wk-key, .wk-key kbd, .wk-plate img { transition: none; } }
-
-/* Feature explorer: tabs that switch real product shots */
-.explorer { display: grid; gap: 22px; }
-.ex-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.ex-tab { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 9px 16px; cursor: pointer; font: 500 14px var(--body); }
-.ex-tab[aria-selected="true"] { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
-.ex-tab .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
-.ex-tab[aria-selected="true"] .bar.run { animation: tabbar var(--dur, 7s) linear forwards; }
-@keyframes tabbar { to { transform: scaleX(1); } }
-:root[data-skin="pixel"] .ex-tab, :root[data-skin="ascii"] .ex-tab, :root[data-skin="win95"] .ex-tab, :root[data-skin="news"] .ex-tab { border-radius: 0; }
-.ex-panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
-.ex-panel[hidden] { display: none; }
-.ex-copy { display: grid; gap: 14px; align-content: start; }
-.ex-copy h3 { font-size: clamp(26px, 2.8vw, 36px); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
-.ex-copy p { color: var(--muted); font-size: 17px; }
-.chip-row { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.chip-row li { font: 500 12px var(--mono); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: var(--panel); }
-.shots-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
-.shots-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.shots-3 figcaption, .shots-2 figcaption { font: 12px var(--mono); color: var(--muted); padding: 8px 2px 0; }
-.ex-panel.enter .plate, .ex-panel.enter .shots-2, .ex-panel.enter .shots-3 { animation: rise .5s cubic-bezier(.2,.8,.2,1); }
-@keyframes rise { from { transform: translateY(14px) scale(.985); } }
-
-/* Use cases */
-.uses { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
-.use-tabs { display: grid; gap: 6px; }
-.use-tab { text-align: left; border: 1px solid transparent; background: transparent; border-radius: 14px; padding: 14px 16px; cursor: pointer; color: var(--muted); font: 500 17px var(--body); display: flex; justify-content: space-between; gap: 10px; }
-.use-tab[aria-selected="true"] { background: var(--panel); border-color: var(--line); color: var(--fg); box-shadow: var(--shadow); }
-.use-card { border-radius: 22px; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); padding: clamp(18px, 3vw, 32px); display: grid; gap: 18px; min-height: 280px; }
-.flow { display: grid; gap: 12px; }
-.flow > * { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; }
-.flow > *:nth-child(2) { animation-delay: .08s; } .flow > *:nth-child(3) { animation-delay: .16s; }
-.file-chip { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel2); border: 1px solid var(--line); min-width: 0; }
-.file-chip i { width: 38px; height: 38px; border-radius: 9px; flex: none; background: var(--plate); display: grid; place-items: center; font: 700 11px var(--mono); color: var(--mark); font-style: normal; }
-.file-chip b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.file-chip span { color: var(--muted); font-size: 13px; font-family: var(--mono); }
-.file-chip.result { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.via { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; padding-left: 18px; }
-.via kbd { font-size: 12px; }
-.use-line { color: var(--muted); font-size: 16px; }
-
-/* Changelog */
-.release { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding-block: 26px; border-top: 1px solid var(--line); }
-.rel-meta { display: grid; gap: 4px; align-content: start; }
-.rel-meta b { font: 600 20px var(--display); letter-spacing: -.02em; }
-.rel-meta time { color: var(--muted); font-size: 14px; }
-.release ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
-.release li::marker { color: var(--accent-text, var(--accent)); }
 
 /* Download */
 .get { text-align: center; display: grid; justify-items: center; gap: 16px; padding-block: clamp(56px, 8vw, 96px); }
@@ -695,14 +509,52 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 #kgrid { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 :root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) #kgrid { display: none; }
 
+/* Trust block and the "not signed yet" note under the hero buttons */
+.assure { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: start; margin-top: clamp(20px, 3vw, 32px); padding-top: 24px; border-top: 1px solid var(--line); position: relative; z-index: 1; }
+.trust { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
+.trust li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 15px; line-height: 1.45; }
+.trust svg { width: 20px; height: 20px; margin-top: 1px; color: var(--accent-text, var(--accent)); }
+.trust a, .unsigned a, .faq a, .all a, .custom-line a { color: var(--fg); text-underline-offset: 3px; }
+.unsigned { text-align: left; font-size: 15px; line-height: 1.5; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 92%, transparent); max-width: 60ch; }
+.unsigned p { color: var(--muted); font-size: inherit; }
+.unsigned details { margin-top: 8px; }
+.unsigned ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
+summary { cursor: pointer; font-weight: 600; padding-block: 6px; border-radius: 6px; }
+summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); outline-offset: 3px; }
+/* How it works: the other keys, and the app itself */
+.how-more { color: var(--muted); font-size: 18px; margin-top: 28px; }
+.how-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: clamp(24px, 5vw, 72px); align-items: center; margin-top: 40px; }
+.how-app-copy { display: grid; gap: 12px; }
+.how-app-copy h3 { font-size: clamp(24px, 2.8vw, 34px); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
+.how-app-copy p { color: var(--muted); font-size: 18px; }
+/* What it converts */
+.jobs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.job .route { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.all { margin-top: 24px; border-block: 1px solid var(--line); padding-block: 10px; }
+.all > summary { font-size: 18px; }
+.all-body { display: grid; gap: 32px; padding-block: 20px; }
+.all-body section { padding: 0; }
+.all-body h3 { margin-bottom: 14px; }
+.all-body dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
+.all-body dt { font-weight: 600; } .all-body dd { margin: 0; color: var(--muted); font-size: 15px; }
+.custom-line { margin-top: 20px; color: var(--muted); }
+.win-note { color: var(--muted); font-size: 15px; }
+.faq { max-width: 760px; border-top: 1px solid var(--line); }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { font-size: 18px; padding-block: 16px; }
+.faq details > div { display: grid; gap: 10px; padding-bottom: 18px; color: var(--muted); }
+.path { overflow-wrap: anywhere; color: var(--fg); font-size: 14px; }
+
+/* @page-css: styles of the page being built go here, before the breakpoints */
 @media (max-width: 960px) {
   .windows { grid-template-columns: minmax(0, 1fr); }
   .status .clock { display: none; }
-  .story-grid, .ex-panel, .uses { grid-template-columns: minmax(0, 1fr); }
+  .story-grid, .ex-panel { grid-template-columns: minmax(0, 1fr); }
   .story-stage { height: 300px; z-index: 2; }
-  .story-step { min-height: 46vh; }
-  .numbers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .num:nth-child(4) { border-left: 0; }
+  .story-step { min-height: 36vh; }
+  .assure, .how-app { grid-template-columns: minmax(0, 1fr); }
+  .how-app .plate { max-width: 320px; }
+  .jobs, .all-body dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .release { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .nav .links { display: none; }
   .hero, .install, .builder, .lab { grid-template-columns: minmax(0, 1fr); }
@@ -719,8 +571,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 @media (max-width: 560px) {
   .grid4, .skin-cards, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3 { grid-template-columns: minmax(0, 1fr); }
-  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .num:nth-child(odd) { border-left: 0; } .num:nth-child(4) { border-left: 1px solid var(--line); }
+  .jobs, .all-body dl, .trust { grid-template-columns: minmax(0, 1fr); }
   .shots-3 { grid-template-columns: 1fr; }
   .nav .style-btn .lbl-text { display: none; }
   .stickers { display: none; }
@@ -735,6 +586,12 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 }
 </style>
 <script>try { var l = localStorage.getItem("circularity-style-pick"); document.documentElement.dataset.skin = ["riso","ink","neon","aqua","ascii","pixel","glass","win95","blueprint","news"].indexOf(l) >= 0 ? l : (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"); } catch (e) { document.documentElement.dataset.skin = matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"; }</script>
+<script>/* Sections that moved to their own pages: old links still work. */
+(function () {
+  var moved = { "#features": "/features#features", "#wheels": "/features#wheels", "#ways": "/features#ways", "#orbit": "/features", "#new": "/features", "#theme": "/customize#theme", "#skins": "/customize#skins", "#changelog": "/changelog", "#uses": "#converts" };
+  function go() { if (moved[location.hash]) location.replace(moved[location.hash]); }
+  go(); addEventListener("hashchange", go);
+})();</script>
 
 <a class="skip" href="#desk">Skip to the demo</a>
 <canvas id="kgrid" aria-hidden="true"></canvas>
@@ -747,25 +604,10 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       Circularity
     </a>
     <nav class="links" aria-label="Sections">
-      <a href="#how">How it works</a><a href="#features">Features</a><a href="#theme">Studio</a><a href="#lab">Format lab</a><a href="#changelog">Changelog</a>
+      <a href="#how">How it works</a><a href="#lab">Format lab</a><a href="#converts">What it converts</a><a href="#faq">FAQ</a><a href="/features">Features</a>
     </nav>
     <div class="right">
       <div class="status" aria-hidden="true"><span id="navGlyph" title="Circularity in the menu bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3 A9 9 0 0 1 20.5 9"/><path d="M20.8 13.5 A9 9 0 0 1 12 21"/><path d="M8.5 20.3 A9 9 0 0 1 3.4 9.5"/></svg></span><span class="clock" id="menuClock">9:41</span></div>
-      <div class="style-menu">
-        <button class="icon-btn style-btn" id="styleBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="stylePop"><span class="style-dot" aria-hidden="true"></span><span class="lbl-text">Style</span></button>
-        <div class="style-pop" id="stylePop" hidden role="group" aria-label="Page style">
-          <button class="style-opt" type="button" data-skin-btn="riso"><i style="background:linear-gradient(135deg,#FF4FA0 0 50%,#2F5BFF 50%)"></i><span>Riso<br><small>paper · light Macs</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="ink"><i style="background:linear-gradient(135deg,#14110D 0 50%,#FF4FA0 50%)"></i><span>Riso Ink<br><small>ink · dark Macs</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="neon"><i style="background:conic-gradient(#C6FF3D 0 60deg,#14171D 60deg)"></i><span>Neon<br><small>lime on graphite</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="aqua"><i style="background:radial-gradient(circle at 50% 30%,#D5ECFF,#1A5CC0)"></i><span>Aqua<br><small>2001 gel</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="ascii"><i style="background:#040704"></i><span>ASCII<br><small>terminal</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="pixel"><i style="background:#FFCC33"></i><span>Pixel<br><small>8-bit</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="glass"><i style="background:linear-gradient(135deg,#5B4BFF,#FF4FB0,#00C2FF)"></i><span>Liquid glass<br><small>frosted</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="win95"><i style="background:#008080"></i><span>Windows 95<br><small>bevels</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="blueprint"><i style="background:#123E7C"></i><span>Blueprint<br><small>drafting</small></span></button>
-          <button class="style-opt" type="button" data-skin-btn="news"><i style="background:#EEECE6"></i><span>Newspaper<br><small>ink on paper</small></span></button>
-        </div>
-      </div>
       <button class="icon-btn" id="soundBtn" type="button" aria-pressed="false" title="Sound" aria-label="Sound off">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path id="soundWaves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" opacity=".25"/></svg>
       </button>
@@ -780,27 +622,35 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
     <div class="stickers" id="stickers" aria-hidden="true">
       <span class="sticker" style="--c:var(--s-heic);left:53%;top:12%;--r:-8deg">HEIC</span>
       <span class="sticker" style="--c:var(--s-png);left:91%;top:20%;--r:6deg;--d:-1.5s">PNG</span>
-      <span class="sticker" style="--c:var(--s-jpg);left:52%;top:74%;--r:-4deg;--d:-3s">JPG</span>
+      <span class="sticker" style="--c:var(--s-jpg);left:52%;top:57%;--r:-4deg;--d:-3s">JPG</span>
       <span class="sticker" style="--c:var(--s-pdf);left:94%;top:58%;--r:9deg;--d:-2s">PDF</span>
       <span class="sticker" style="--c:var(--s-webp);--on-c:var(--on-webp, #0B0D10);left:66%;top:2%;--r:4deg;--d:-4s">WEBP</span>
       <span class="sticker" style="--c:var(--s-avif);left:80%;top:3%;--r:-3deg;--d:-5s">AVIF</span>
     </div>
     <div class="hero-copy">
-      <a class="announce" href="#changelog"><span class="tag">New in 0.5</span> Crop for social, batch rename, one-click updates →</a>
+      <a class="announce" href="/changelog"><span class="tag">New in 0.5</span> Crop for social, batch rename, one-click updates →</a>
       <h1 id="heroTitle">Convert files<br><span class="hl">mid-drag.</span></h1>
-      <p class="lede">Drag any file and tap a key: <kbd>⇧</kbd> to convert it, <kbd>⌘</kbd> for tools, <kbd>⌃</kbd> for actions. Pictures, PDFs, documents, video and audio. The new file lands next to the original. Nothing opens, nothing is uploaded.</p>
+      <p class="lede">Drag a file, tap Shift, drop it on a format. The new file lands next to the original.</p>
       <div class="cta-row">
         <a class="btn primary dl" href="#install">Download for Mac</a>
-        <a class="btn" href="#desk">Try it below</a>
+        <a class="btn" href="#cs">Try it in your browser</a>
       </div>
-      <p class="req">Free · macOS 13 or later · Apple silicon and Intel<span id="dmgSize"> · 3.6 MB</span></p>
-      <p class="psst livekeys" id="psst">psst: hold <kbd data-key="Shift">⇧ Shift</kbd>, <kbd data-key="Meta">⌘</kbd> or <kbd data-key="Control">⌃</kbd> anywhere on this page, move a little, and let go on one. <span id="keysHint"></span></p>
+      <p class="req">Free · macOS 13+ · Apple silicon and Intel<span id="dmgSize"> · 4.8 MB</span></p>
     </div>
     <figure class="hero-wheel">
-      <img src="assets/wheel-halo-hero.png" width="900" height="900" fetchpriority="high"
+      <img src="assets/wheel-halo-hero.webp" width="900" height="900" fetchpriority="high"
            alt="The Circularity wheel open around an iPhone photo, with JPG lit and the centre reading “Convert to JPG, small, best for photos”.">
       <figcaption>the real wheel, rendered by the app</figcaption>
     </figure>
+    <div class="assure">
+      <ul class="trust">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.100-1.800-7-5.400-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>No Accessibility, Input Monitoring or Screen Recording permission</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg><span>Files are converted on your Mac. Nothing is uploaded.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500M4 4l16 16"/></svg><span>No account</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span>Open source, MIT. <a href="https://github.com/kunal12krishna/Circularity">See the source</a></span></li>
+      </ul>
+      <!-- include unsigned-note -->
+    </div>
   </section>
 
   <div class="wrap demo-wrap cs" id="cs">
@@ -827,23 +677,12 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
     </div>
     </div>
     </div>
-    <p class="demo-cap">This is the real thing, in your browser: press on a picture, drag a little, tap ⇧ Shift (or ⌘ for Tools, ⌃ for Actions), let go on one.</p>
+    <p class="demo-cap">This really converts, in your browser. Press on a picture, drag a little, tap ⇧ Shift, and drop it on a format. ⌘ opens Tools and ⌃ opens Actions.</p>
   </div>
   <div class="marquee" aria-hidden="true"><div class="track">
     <span>png · jpg · heic · avif · webp · tiff · gif · bmp</span><span><i>●</i> compress · resize · crop · cut out</span><span>pdf → images · text</span><span>markdown · html · word · excel · powerpoint → pdf</span><span><i>●</i> works in finder, mail, anywhere</span><span>shift · shake · ⌃⌥c</span>
     <span>png · jpg · heic · avif · webp · tiff · gif · bmp</span><span><i>●</i> compress · resize · crop · cut out</span><span>pdf → images · text</span><span>markdown · html · word · excel · powerpoint → pdf</span><span><i>●</i> works in finder, mail, anywhere</span><span>shift · shake · ⌃⌥c</span>
   </div></div>
-
-  <section class="wrap" aria-label="Measured numbers" style="padding-block: 40px 24px">
-    <div class="numbers">
-      <div class="num"><b data-count="12.5" data-dec="1">12.5</b><span class="unit">MB</span><p>memory at rest</p></div>
-      <div class="num"><b data-count="0.02" data-dec="2">0.02</b><span class="unit">%</span><p>CPU when idle</p></div>
-      <div class="num"><b data-count="0" data-dec="0">0</b><p>permissions to grant</p></div>
-      <div class="num"><b data-count="0" data-dec="0">0</b><p>files uploaded, ever</p></div>
-      <div class="num"><b data-count="0.7" data-dec="1">0.7</b><span class="unit">s</span><p>to start</p></div>
-      <p class="num-note">Measured with the app's own performance report on a MacBook Air, November 2026.</p>
-    </div>
-  </section>
 
   <section class="wrap" id="how" aria-labelledby="howTitle">
     <h2 class="sec-title" id="howTitle">How it works</h2>
@@ -855,7 +694,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
           <div class="st-file orig"><i></i>IMG_2041.HEIC</div>
           <div class="st-file ghost"><i></i></div>
           <div class="st-cursor"></div>
-          <img class="st-wheel" src="assets/wheel-halo-hover-jpg.png" alt="" width="760" height="760">
+          <img class="st-wheel" src="assets/wheel-halo-hover-jpg.webp" alt="" loading="lazy" width="760" height="760">
           <div class="st-key"><kbd>⇧ Shift</kbd></div>
           <div class="st-file result"><i></i>IMG_2041.jpg · 1.1 MB</div>
           <div class="st-caption" id="stageCaption">Drag</div>
@@ -864,196 +703,15 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       <ol class="story-steps">
         <li class="story-step on" data-step="1"><span class="n">01</span><h3>Drag.</h3><p>Press on any file and start dragging. Several at once work too, and so do files from other apps.</p></li>
         <li class="story-step" data-step="2"><span class="n">02</span><h3>Tap Shift.</h3><p>A wheel of formats opens around your pointer. Shaking the pointer works too. No Accessibility permission, no key logging.</p></li>
-        <li class="story-step" data-step="3"><span class="n">03</span><h3>Let go.</h3><p>Release on JPG and IMG_2041.jpg appears next to the original a moment later. The original is never changed.</p></li>
+        <li class="story-step" data-step="3"><span class="n">03</span><h3>Let go.</h3><p>Release on JPG and IMG_2041.jpg appears next to the original a moment later. The original isn't changed.</p></li>
       </ol>
     </div>
-  </section>
-
-  <section class="wrap" id="wheels" aria-labelledby="wheelsTitle">
-    <h2 class="sec-title" id="wheelsTitle">Three keys.<br><span class="hl">Three wheels.</span></h2>
-    <p class="sec-sub">Tap one while you drag. Tap another and the wheel switches in place; keycaps above it always show which is which. Try it here: press ⇧, ⌘ or ⌃.</p>
-    <div class="wk">
-      <div class="wk-side">
-        <div class="wk-keys" role="tablist" aria-label="The three wheels">
-          <button class="wk-key" type="button" role="tab" id="wk-t-convert" data-wheel="convert" aria-selected="true" aria-controls="wk-panel"><kbd>⇧</kbd><span><b>Convert</b><small>Shift · the format you need</small></span></button>
-          <button class="wk-key" type="button" role="tab" id="wk-t-tools" data-wheel="tools" aria-selected="false" aria-controls="wk-panel" tabindex="-1"><kbd>⌘</kbd><span><b>Tools</b><small>Command · change the file itself</small></span></button>
-          <button class="wk-key" type="button" role="tab" id="wk-t-actions" data-wheel="actions" aria-selected="false" aria-controls="wk-panel" tabindex="-1"><kbd>⌃</kbd><span><b>Actions</b><small>Control · do something with it</small></span></button>
-        </div>
-        <div class="wk-copy" id="wk-panel" role="tabpanel" aria-labelledby="wk-t-convert">
-          <h3 id="wkTitle">The format you need, at your pointer.</h3>
-          <p id="wkLine">Pictures, PDFs, documents, video and audio, each with the formats that make sense for it. Hover a button and the centre tells you how big the result will be.</p>
-          <ul class="chip-row" id="wkChips"><li>JPG</li><li>PNG</li><li>HEIC</li><li>AVIF</li><li>PDF</li><li>DOCX</li><li>MP4</li><li>MOV</li><li>GIF</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul>
-        </div>
-        <p class="wk-note">Every key can be changed, or turned off, in Settings → Gesture.</p>
-      </div>
-      <figure class="plate wk-plate" id="wkPlate"><img id="wkImg" src="assets/wheel-convert.jpg" width="820" height="820" loading="lazy"
-        alt="The Convert wheel with keycaps above it: Convert lit, Tools and Actions beside it; PNG, JPG, AVIF, Compress, Resize and More around a photo"></figure>
+    <p class="how-more">Two more keys work the same way: tap <kbd>⌘</kbd> for Tools, like Compress and Crop, or <kbd>⌃</kbd> for Actions, like Zip and AirDrop.</p>
+    <div class="how-app">
+      <div class="how-app-copy"><h3>The app itself sits in your menu bar.</h3>
+        <p>This is its panel, shown here with sample files. Drop files on a preset, or find what you converted earlier. The rest of the time it stays out of your way.</p></div>
+      <figure class="plate"><img src="assets/panel-dark.webp" width="600" height="1100" loading="lazy" alt="Circularity's menu bar panel: a command field, presets such as JPG, under 2 MB and PDF, a place to drop files, and recent results with their new sizes"></figure>
     </div>
-  </section>
-
-  <section class="morph" id="orbit" aria-labelledby="orbitTitle">
-    <div class="morph-pin" id="morphPin">
-      <div class="morph-intro" id="morphIntro">
-        <h2 id="orbitTitle">One wheel.<br><span class="hl">Every way out.</span></h2>
-        <p class="morph-hint">scroll ↓</p>
-      </div>
-      <div class="morph-copy" id="morphCopy">
-        <h3>Thirty-two ways out</h3>
-        <p>Images, PDFs, documents, video and audio, plus Make it fit, Text, Social, Trim, Lock, Zip, Rename and Cut out. Hover or tap a card to flip it.</p>
-      </div>
-      <ul class="morph-cards" id="morphCards" aria-label="Formats and tools"></ul>
-    </div>
-  </section>
-
-  <section class="wrap" id="ways">
-    <div class="section-head">
-      <h2>Four ways to open the wheel</h2>
-    </div>
-    <div class="grid4">
-      <div class="card">
-        <div class="keys"><kbd>drag</kbd><span>+</span><kbd class="press">⇧ Shift</kbd></div>
-        <h3>Tap a key</h3>
-        <p>While dragging from Finder, the desktop or any app: Shift for Convert, ⌘ for Tools, ⌃ for Actions.</p>
-      </div>
-      <div class="card">
-        <div class="shake-pad" id="shakePad" tabindex="0" role="group" aria-label="Shake pad: wiggle the pointer here, or press the left and right arrow keys quickly"><span id="shakeText" aria-live="polite">shake your pointer here ↔</span><div class="meter" id="shakeMeter"></div></div>
-        <h3>Shake</h3>
-        <p>Wiggle left and right a few times mid-drag. Try it on the pad above.</p>
-      </div>
-      <div class="card">
-        <div class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd class="press">C</kbd></div>
-        <h3>⌃⌥C in Finder</h3>
-        <p>Select files and press Control-Option-C. The wheel opens where your pointer is.</p>
-      </div>
-      <div class="card">
-        <div class="keys"><kbd>⌃</kbd><kbd>⌥</kbd><kbd class="press">Space</kbd></div>
-        <h3>The panel</h3>
-        <p>Presets you can drop files on, recent results, and ⌘K: type <span class="mono">50kb</span> or <span class="mono">1920w</span>.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap" id="features" aria-labelledby="featTitle">
-    <h2 class="sec-title" id="featTitle">One wheel, a lot inside</h2>
-    <p class="sec-sub">Real pictures from the app. Pick a tab, or let them play.</p>
-    <div class="explorer" id="explorer">
-      <div class="ex-tabs" role="tablist" aria-label="Features">
-        <button class="ex-tab" role="tab" type="button" id="ex-t0" aria-controls="ex-p0" aria-selected="true">The wheel<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t6" aria-controls="ex-p6" aria-selected="false" tabindex="-1">Make it fit<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t7" aria-controls="ex-p7" aria-selected="false" tabindex="-1">Video &amp; audio<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t8" aria-controls="ex-p8" aria-selected="false" tabindex="-1">Text &amp; PDFs<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t10" aria-controls="ex-p10" aria-selected="false" tabindex="-1">Crop for social<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t1" aria-controls="ex-p1" aria-selected="false" tabindex="-1">More<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t2" aria-controls="ex-p2" aria-selected="false" tabindex="-1">Cut out<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t9" aria-controls="ex-p9" aria-selected="false" tabindex="-1">Result card<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t3" aria-controls="ex-p3" aria-selected="false" tabindex="-1">Menu bar panel<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t4" aria-controls="ex-p4" aria-selected="false" tabindex="-1">Settings<span class="bar"></span></button>
-        <button class="ex-tab" role="tab" type="button" id="ex-t5" aria-controls="ex-p5" aria-selected="false" tabindex="-1">Three looks<span class="bar"></span></button>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p0" aria-labelledby="ex-t0">
-        <div class="ex-copy"><h3>Six buttons around your pointer.</h3><p>The formats that fit what you're holding, plus Compress and Resize. Hover one and the centre tells you the size you'll get.</p>
-          <ul class="chip-row"><li>PNG</li><li>JPG</li><li>HEIC</li><li>AVIF</li><li>WebP</li><li>TIFF</li><li>GIF</li><li>BMP</li><li>PDF</li><li>TXT</li><li>DOCX</li><li>HTML</li><li>XLSX → PDF</li><li>PPTX → PDF</li><li>MP4</li><li>MOV</li><li>GIF</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul></div>
-        <figure class="plate tilt"><img src="assets/wheel-halo.jpg" alt="The Halo wheel with JPG highlighted: the centre reads Convert to JPG, small, best for photos" width="820" height="820" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p6" aria-labelledby="ex-t6" hidden>
-        <div class="ex-copy"><h3>Will it send? Make it fit.</h3><p>Pick where it's going: Email, WhatsApp, Discord, a web form or any size. Circularity finds the smallest change that gets under it, quality first and size only if it must. Several files can share one limit.</p>
-          <ul class="chip-row"><li>Email 25 MB</li><li>WhatsApp 16 MB</li><li>Discord 10 MB</li><li>Web form 5 MB</li><li>any size</li></ul></div>
-        <figure class="plate tilt tall"><img src="assets/dialog-fit.jpg" alt="The Make it fit window: Email 25 MB selected, then WhatsApp, Discord, Web form and Strict, with the files sharing the limit" width="920" height="1144" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p7" aria-labelledby="ex-t7" hidden>
-        <div class="ex-copy"><h3>Video and audio, built in.</h3><p>MOV to MP4 in seconds, video to GIF, the sound as M4A, WAV or FLAC. Trim with QuickTime's own handles, compress to HEVC with HDR kept, change the speed, mute, or join clips. Hover GIF and a preview plays in the centre.</p>
-          <ul class="chip-row"><li>MP4</li><li>MOV</li><li>M4V</li><li>GIF</li><li>M4A</li><li>WAV</li><li>AIFF</li><li>FLAC</li><li>Trim</li><li>Speed</li><li>Mute</li><li>Join</li></ul></div>
-        <figure class="plate tilt"><img src="assets/wheel-video.jpg" alt="The Convert wheel for a video: MOV, M4V and GIF on the ring, GIF lit and the centre reading Convert to GIF, a looping GIF, 480 px" width="820" height="820" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p8" aria-labelledby="ex-t8" hidden>
-        <div class="ex-copy"><h3>Text from anything. PDFs your way.</h3><p>Copy the words out of a screenshot, a photo or a scan in about a second, on your Mac. Make scans searchable, lock a PDF with a password, reorder, turn or remove its pages, or split it into one PDF per page.</p>
-          <ul class="chip-row"><li>Text</li><li>OCR</li><li>Lock</li><li>Unlock</li><li>Pages</li><li>Split</li></ul></div>
-        <div class="shots-2">
-          <figure class="plate tilt" style="margin:0"><img src="assets/wheel-text.jpg" alt="The Tools wheel with Text lit: the centre reads Copy the text, the words, even from a photo or scan" width="820" height="820" loading="lazy"></figure>
-          <figure class="plate tilt" style="margin:0"><img src="assets/dialog-pages.jpg" alt="The Pages window: page thumbnails with turn and remove buttons, and Reverse, Turn all and Reset" width="920" height="1150" loading="lazy"></figure>
-        </div>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p1" aria-labelledby="ex-t1" hidden>
-        <div class="ex-copy"><h3>Rest on More for the rest.</h3><p>Crop, Cut out, one PDF from many pictures or one per picture, and the formats that didn't fit on the ring. Buttons you save from Resize or Compress show up here too.</p></div>
-        <figure class="plate tilt"><img src="assets/wheel-halo-more.jpg" alt="The More fan open under the wheel with Crop, Cut, PDF, BMP, GIF and TIFF" width="900" height="900" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p2" aria-labelledby="ex-t2" hidden>
-        <div class="ex-copy"><h3>Cut out the background.</h3><p>Apple's on-device subject lifting keeps the subject and makes everything else transparent, saved as a PNG. Nothing leaves your Mac. Needs macOS 14 or later.</p></div>
-        <figure class="plate tilt"><img src="assets/cutout.jpg" alt="Before and after: an orange mug on a table, then the same mug on a transparent background" width="1500" height="570" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p10" aria-labelledby="ex-t10" hidden>
-        <div class="ex-copy"><h3>Every shape, the subject kept in.</h3><p>One tap gives you 1:1, 4:5, 16:9 and 9:16, each as big as the picture allows and framed around what draws the eye, found on your Mac. See every crop before you make it; pick one or all four.</p>
-          <ul class="chip-row"><li>1:1 Instagram</li><li>4:5 portrait</li><li>16:9 YouTube, X</li><li>9:16 Stories, Reels</li></ul></div>
-        <figure class="plate tilt"><img src="assets/dialog-social.jpg" alt="The Crop for social window: the same photo cropped 1:1, 4:5, 16:9 and 9:16, each with the sun and mountains kept in frame" width="920" height="766" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p9" aria-labelledby="ex-t9" hidden>
-        <div class="ex-copy"><h3>Every result, one click from undone.</h3><p>The result floats by your pointer: drag it into Mail, see how much smaller it got, or Undo it, and an original sent to the Trash comes back. Esc closes the card. The Stash collects files from anywhere so you can drag them out together.</p>
-          <ul class="chip-row"><li>Undo</li><li>Esc</li><li>−62%</li><li>Stash</li><li>Zip</li><li>AirDrop</li></ul></div>
-        <div class="cards-pair">
-          <figure class="plate" style="margin:0"><img src="assets/card-result.png" alt="The result card: IMG_2041 card.heic, 67% smaller, with Copy, Show and Undo" width="600" height="224" loading="lazy"></figure>
-          <figure class="plate" style="margin:0"><img src="assets/card-stash.png" alt="The Stash: two files collected, drop more here, drag all out, with Copy, Show and Clear" width="600" height="224" loading="lazy"></figure>
-        </div>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p3" aria-labelledby="ex-t3" hidden>
-        <div class="ex-copy"><h3>A panel in the menu bar.</h3><p>Drop files on a preset, type commands like <span class="mono">50kb</span> or <span class="mono">1920w</span> after ⌘K, and find every result in Recent. Dark, light, or three layouts.</p>
-          <ul class="chip-row"><li>⌃⌥Space</li><li>⌘K</li><li>&lt; 2mb</li><li>1920w</li><li>no gps</li></ul></div>
-        <div class="shots-2">
-          <figure class="plate tilt" style="margin:0"><img src="assets/panel-dark.jpg" alt="The Stack+ panel in dark: stats, a job in progress, preset tiles and recent results" width="600" height="1100" loading="lazy"></figure>
-          <figure class="plate tilt" style="margin:0"><img src="assets/panel-light.jpg" alt="The Tabs panel in light: today, space saved, quick presets" width="731" height="1100" loading="lazy"></figure>
-        </div>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p4" aria-labelledby="ex-t4" hidden>
-        <div class="ex-copy"><h3>Settings that show what they do.</h3><p>Layouts, colours, sizes, shortcuts, output folder and naming. Every change previews live and applies at once.</p></div>
-        <figure class="plate tilt"><img src="assets/settings.jpg" alt="The Settings window on the General page: startup, shortcuts and help" width="1500" height="1108" loading="lazy"></figure>
-      </div>
-      <div class="ex-panel" role="tabpanel" id="ex-p5" aria-labelledby="ex-t5" hidden>
-        <div class="ex-copy"><h3>Halo, Ring or Orbit.</h3><p>The same wheel in three designs. Halo is the default; Ring sits on frosted glass; Orbit floats separate buttons.</p></div>
-        <div class="shots-3">
-          <figure style="margin:0"><div class="plate tilt"><img src="assets/wheel-halo.jpg" alt="Halo layout" width="820" height="820" loading="lazy"></div><figcaption>Halo</figcaption></figure>
-          <figure style="margin:0"><div class="plate tilt"><img src="assets/wheel-ring.jpg" alt="Ring layout" width="820" height="820" loading="lazy"></div><figcaption>Ring</figcaption></figure>
-          <figure style="margin:0"><div class="plate tilt"><img src="assets/wheel-orbit.jpg" alt="Orbit layout" width="820" height="820" loading="lazy"></div><figcaption>Orbit</figcaption></figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="wrap" id="uses" aria-labelledby="usesTitle">
-    <h2 class="sec-title" id="usesTitle">What will you convert?</h2>
-    <p class="sec-sub">Pick one. These are typical examples, sizes included.</p>
-    <div class="uses">
-      <div class="use-tabs" role="tablist" aria-label="Examples" id="useTabs"></div>
-      <div class="use-card" role="tabpanel" id="usePanel" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <section class="wrap" id="new">
-    <div class="section-head">
-      <h2>Small things that feel big</h2>
-    </div>
-    <div class="grid3 feel" role="list">
-      <div class="card" role="listitem" tabindex="0"><span class="feel-n" aria-hidden="true">01</span><h3>Quiet, and up to date</h3><p>Updates stay off unless you turn them on; then it checks once a day and installs in one click, signed. It sleeps until you drag a file. No account.</p></div>
-      <div class="card" role="listitem" tabindex="0"><span class="feel-n" aria-hidden="true">02</span><h3>The result card</h3><p>The result floats by your pointer: drag it into Mail, see how much smaller it got, or Undo it. Esc closes it.</p></div>
-      <div class="card" role="listitem" tabindex="0"><span class="feel-n" aria-hidden="true">03</span><h3>Before and after</h3><p>Hover JPG, HEIC or Compress and a magnifier shows a piece of your picture, half as it is and half as it will be.</p></div>
-      <div class="card" role="listitem" tabindex="0"><span class="feel-n" aria-hidden="true">04</span><h3>Your own buttons</h3><p>Choose what sits in each of the six spots on the wheel. Everything else waits under More.</p></div>
-      <div class="card" role="listitem" tabindex="0"><span class="feel-n" aria-hidden="true">05</span><h3>Milestones</h3><p>Your first conversion, 1 GB saved, 10,000 files. A small celebration in the menu bar each time.</p></div>
-      <div class="card" role="listitem" tabindex="0"><span class="feel-n" aria-hidden="true">06</span><h3>Themes from here</h3><p>Design a wheel in the Wheel Studio below, copy it, and paste it into the app in one click.</p></div>
-    </div>
-  </section>
-
-  <section class="wrap" id="theme" aria-labelledby="studioTitle">
-    <a class="studio-teaser" href="studio.html">
-      <div class="stz-copy">
-        <h2 id="studioTitle">Wheel Studio</h2>
-        <p>A whole page for one wheel, and every knob is something the app really draws: fills from stickers to outline, colours, rounded corners, glow, a wheel that breathes, a ring of orbiting dots, a twirl as it opens, sparks. Paste it into Circularity and it looks exactly like this.</p>
-        <ul class="stz-list" aria-label="Some of the knobs">
-          <li>38 knobs, all in the app</li><li>19 presets</li><li>🎲 surprise me</li><li>breathe · orbit · twirl</li>
-        </ul>
-        <span class="btn primary">Open the Studio →</span>
-      </div>
-      <div class="stz-frame" aria-hidden="true">
-        <iframe src="studio.html#embed" title="Wheel Studio preview" loading="lazy" tabindex="-1"></iframe>
-      </div>
-    </a>
   </section>
 
   <section class="wrap" id="lab">
@@ -1078,129 +736,65 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
     </div>
   </section>
 
-  <section class="wrap" id="skins">
-    <div class="section-head">
-      <h2>Pick a skin. Everything follows.</h2>
-      <p style="color:var(--muted)">The app ships with themes and three wheel layouts. This page does the same trick: the wheel and every button redraw in the style you choose. Secret: type <span class="mono">shift</span> anywhere.</p>
-    </div>
-    <div class="skin-cards">
-      <button class="skin-card" data-skin-btn="riso"><div class="sw sw-riso"><span></span></div><div class="lbl">Riso · light</div></button>
-      <button class="skin-card" data-skin-btn="ink"><div class="sw sw-riso" style="background:#14110D"><span style="mix-blend-mode:screen"></span></div><div class="lbl">Riso Ink · dark</div></button>
-      <button class="skin-card" data-skin-btn="neon"><div class="sw sw-halo"><span></span></div><div class="lbl">Neon</div></button>
-      <button class="skin-card" data-skin-btn="aqua"><div class="sw sw-aqua"><span></span></div><div class="lbl">Aqua · 2001</div></button>
-      <button class="skin-card" data-skin-btn="ascii"><div class="sw sw-ascii">[(o)]<span></span></div><div class="lbl">ASCII · tty</div></button>
-      <button class="skin-card" data-skin-btn="pixel"><div class="sw sw-pixel"><span></span></div><div class="lbl">Pixel · 8-bit</div></button>
-      <button class="skin-card" data-skin-btn="glass"><div class="sw sw-glass"><span></span></div><div class="lbl">Liquid glass</div></button>
-      <button class="skin-card" data-skin-btn="win95"><div class="sw sw-win95"><span></span></div><div class="lbl">Windows 95</div></button>
-      <button class="skin-card" data-skin-btn="blueprint"><div class="sw sw-blueprint"><span></span></div><div class="lbl">Blueprint</div></button>
-      <button class="skin-card" data-skin-btn="news"><div class="sw sw-news">Aa<span></span></div><div class="lbl">Newspaper</div></button>
-    </div>
+  <section class="wrap" id="converts" aria-labelledby="convTitle">
+    <h2 class="sec-title" id="convTitle">What it converts</h2>
+    <p class="sec-sub">Six common jobs. Each one is the same move with a different button.</p>
+    <ul class="jobs">
+      <li class="card job"><h3>HEIC to JPG</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>JPG</kbd></p><p>For websites, forms and friends whose apps won't open HEIC.</p></li>
+      <li class="card job"><h3>Word to PDF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>PDF</kbd></p><p>You don't need Microsoft Office. Excel and PowerPoint files work too.</p></li>
+      <li class="card job"><h3>Compress a PDF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⌘ Command</kbd><span aria-hidden="true">→</span><kbd>Compress</kbd></p><p>Every page is checked against the original before the smaller file is kept.</p></li>
+      <li class="card job"><h3>MOV to MP4</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>MP4</kbd></p><p>Takes seconds when the video doesn't need re-encoding.</p></li>
+      <li class="card job"><h3>Video to GIF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>GIF</kbd></p><p>A looping GIF for a chat, a document or a bug report.</p></li>
+      <li class="card job"><h3>Copy text from a screenshot</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⌘ Command</kbd><span aria-hidden="true">→</span><kbd>Text</kbd></p><p>Then paste the words anywhere. They're read on your Mac.</p></li>
+    </ul>
+    <details class="all">
+      <summary>See everything it does: 18 tools, 12 actions and all formats</summary>
+      <div class="all-body">
+        <section aria-labelledby="allF"><h3 id="allF">Formats it can make</h3><dl><div><dt>Pictures</dt><dd>PNG, JPG, HEIC, AVIF, TIFF, GIF, BMP, and WebP where macOS can write it</dd></div><div><dt>Documents</dt><dd>PDF, TXT, HTML and DOCX</dd></div><div><dt>Video</dt><dd>MP4, MOV, M4V and GIF</dd></div><div><dt>Audio</dt><dd>M4A, WAV, AIFF and FLAC</dd></div><div><dt>Also opens</dt><dd>Word, Excel, PowerPoint and OpenDocument files, RTF, CSV, Markdown, 3GP and MP3</dd></div></dl></section>
+        <section aria-labelledby="allT"><h3 id="allT">18 tools <kbd>⌘</kbd></h3><dl><div><dt>Compress</dt><dd>smaller pictures, PDFs, Office files, video and audio</dd></div><div><dt>Make it fit</dt><dd>under the limit for Email, WhatsApp, Discord or any size</dd></div><div><dt>Copy text</dt><dd>from a screenshot, photo or scan</dd></div><div><dt>Crop for social</dt><dd>1:1, 4:5, 16:9 and 9:16 around the subject</dd></div><div><dt>Crop</dt><dd>pictures and PDFs</dd></div><div><dt>Resize</dt><dd>pictures, and PDFs to A4 or Letter</dd></div><div><dt>Cut out</dt><dd>remove the background (macOS 14 or later)</dd></div><div><dt>Remove location</dt><dd>take the GPS data out of a photo</dd></div><div><dt>Combine</dt><dd>pictures and PDFs into one PDF</dd></div><div><dt>Searchable PDF</dt><dd>make a scan searchable</dd></div><div><dt>Extract text</dt><dd>a PDF or document as plain text</dd></div><div><dt>Split</dt><dd>one PDF per page</dd></div><div><dt>Pages</dt><dd>reorder, turn or remove PDF pages</dd></div><div><dt>Lock or unlock</dt><dd>a PDF with a password</dd></div><div><dt>Trim</dt><dd>video and audio</dd></div><div><dt>Speed</dt><dd>0.25× to 4×</dd></div><div><dt>Mute</dt><dd>remove the sound from a video</dd></div><div><dt>Join</dt><dd>several clips into one</dd></div></dl></section>
+        <section aria-labelledby="allA"><h3 id="allA">12 actions <kbd>⌃</kbd>, for any file or folder</h3><dl><div><dt>AirDrop</dt><dd>send it nearby</dd></div><div><dt>Copy</dt><dd>paste it as a file or a picture</dd></div><div><dt>Zip</dt><dd>a clean archive</dd></div><div><dt>Copy path</dt><dd>its location as text</dd></div><div><dt>Stash</dt><dd>collect files, then drag them out together</dd></div><div><dt>Mail</dt><dd>attach it to a new message</dd></div><div><dt>Rename</dt><dd>a whole batch, with a pattern</dd></div><div><dt>Terminal</dt><dd>open its folder there</dd></div><div><dt>Move to</dt><dd>another folder</dd></div><div><dt>Copy to</dt><dd>another folder</dd></div><div><dt>Quick Look</dt><dd>a big preview</dd></div><div><dt>Show in Finder</dt><dd>where it is</dd></div></dl></section>
+        <p><a href="/features">See the features with pictures from the app</a></p>
+      </div>
+    </details>
+    <p class="custom-line">You can change how the wheel looks, too. <a href="/customize">Skins, themes and Wheel Studio</a></p>
   </section>
 
-  <section class="wrap" id="privacy">
-    <div class="section-head">
-      <h2>Small, quiet, private</h2>
-    </div>
+  <section class="wrap" id="privacy" aria-labelledby="privTitle">
+    <h2 class="sec-title" id="privTitle">Privacy and permissions</h2>
+    <p class="sec-sub">Small, quiet, private.</p>
     <div class="windows">
-      <div class="win">
-        <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>promises.txt</span><span></span></div>
+      <div class="win"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>promises.txt</span><span></span></div>
         <div class="win-body"><ul class="checks">
-          <li>0 permissions: no Accessibility, no Input Monitoring, no Screen Recording. macOS never asks.</li>
-          <li>works on your Mac with Apple's own ImageIO, PDFKit and WebKit</li>
-          <li>never changes your original file</li>
-          <li>reads the clipboard only when you press ⌃⌥V (Control-Option-V)</li>
-          <li class="no">uploads your files (it can't: there is no server)</li>
-          <li class="no">checks for updates, unless you turn that on</li>
+          <li>files are converted on your Mac, with Apple's own frameworks. Nothing is uploaded.</li>
+          <li>no account and no analytics</li>
+          <li>your original isn't changed, unless you turn on “Move the original to the Trash”</li>
+          <li>reads the clipboard only when you ask it to, for example with ⌃⌥V (Control-Option-V)</li>
+          <li>goes online only for updates, and only if you turn them on</li>
+          <li>AirDrop and Mail send a file only when you choose them</li>
         </ul></div>
       </div>
-      <div class="win">
-        <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>why.txt</span><span></span></div>
-        <div class="win-body"><p style="font:14px/1.7 var(--mono);color:var(--muted)">converting a file usually means: open an app, find export, pick a format, pick a folder, close the app.</p>
-          <p style="font:14px/1.7 var(--mono)">circularity makes it one move, right where the file already is.</p></div>
+      <div class="win"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>permissions.txt</span><span></span></div>
+        <div class="win-body"><ul class="checks">
+          <li class="no">Accessibility</li>
+          <li class="no">Input Monitoring</li>
+          <li class="no">Screen Recording</li>
+        </ul>
+        <p class="win-note">It needs none of these. macOS can still ask you about two optional things: notifications, if you turn them on, and access to a protected folder such as Desktop or Downloads, if Circularity watches it for new files.</p></div>
       </div>
     </div>
   </section>
 
-  <section class="wrap" id="changelog" aria-labelledby="logTitle">
-    <h2 class="sec-title" id="logTitle">Changelog</h2>
-    <p class="sec-sub">What changed, and when.</p>
-    <div class="win"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>changelog.txt</span><span></span></div><div class="win-body">
-    <article class="release" style="border-top:0">
-      <div class="rel-meta"><b>0.5.0</b><time datetime="2026-11-23">23 November 2026</time></div>
-      <ul>
-        <li>Crop for social: 1:1, 4:5, 16:9 and 9:16 in one go, framed around the subject by on-device saliency, with a preview of each crop.</li>
-        <li>Batch rename on the Actions wheel: a pattern like Trip {n} or {date} {name}, or find and replace, with a live preview. Nothing is renamed if a name would clash, and Undo puts the old names back.</li>
-        <li>One-click updates: turn them on and Circularity checks once a day and installs in place. Only an update signed with Circularity's release key installs.</li>
-        <li>The welcome and tutorial teach all three wheels, and a What's new window shows up once after each update.</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.4.1</b><time datetime="2026-11-23">23 November 2026</time></div>
-      <ul>
-        <li>Wheel Studio themes with big labels or wide letter spacing never cut a word: labels shrink, switch to their short form, or break onto two lines.</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.4.0</b><time datetime="2026-11-23">23 November 2026</time></div>
-      <ul>
-        <li>Three wheels, one key each: ⇧ Convert, ⌘ Tools, ⌃ Actions. Keycaps above the wheel show which is which, and another tap switches.</li>
-        <li>Video and audio: MOV, MP4 and M4V in seconds, video to GIF, the sound as M4A, WAV, AIFF or FLAC, Trim, Compress to HEVC (HDR stays HDR), Speed 0.25× to 4×, Mute and Join.</li>
-        <li>Make it fit: pick Email, WhatsApp, Discord or any size and get the smallest change that fits, for several files together too.</li>
-        <li>Text from anything: copy the words from a screenshot, photo or scan; make scanned PDFs searchable.</li>
-        <li>PDF tools: lock or unlock with a password, reorder, turn or remove pages, split into pages.</li>
-        <li>Actions for any file or folder: AirDrop, Copy, Zip, Copy path, Stash, Mail, Terminal, Move to and Copy to.</li>
-        <li>The result card: see how much smaller a file got, Undo it, and close it with Esc (or turn it off).</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.3.2</b><time datetime="2026-11-20">20 November 2026</time></div>
-      <ul>
-        <li>Compress for Office files works like PowerPoint's Compress Pictures: each picture is resampled for the size it's shown at (220, 150 or 96 ppi), so decks with small pictures get smaller too.</li>
-        <li>When a file can't get any smaller, or something goes wrong, a short message appears by your pointer.</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.3.1</b><time datetime="2026-11-20">20 November 2026</time></div>
-      <ul>
-        <li>Office files get two buttons: PDF and Compress.</li>
-        <li>Compress for Word, Excel and PowerPoint (DOCX, XLSX, PPTX, ODT, ODS, ODP): the pictures inside get smaller, the file stays the same kind of file.</li>
-        <li>Long spreadsheets keep every row; slide backgrounds, photos and fonts come through better in PDFs.</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.3.0</b><time datetime="2026-11-20">20 November 2026</time></div>
-      <ul>
-        <li>Excel to PDF: XLSX, XLS, ODS and CSV, every sheet fitted to the page.</li>
-        <li>PowerPoint to PDF: PPTX, PPT and ODP, one page per slide.</li>
-        <li>Word: DOCX, DOC, RTF and ODT to PDF, DOCX and TXT.</li>
-        <li>All with nothing extra installed: no Office, no permissions.</li>
-        <li>The More fan follows your theme, and a pasted theme replaces the whole look.</li>
-        <li>Downloads now come from GitHub Releases.</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.2.0</b><time datetime="2026-11-18">18 November 2026</time></div>
-      <ul>
-        <li>Cut out: remove a photo's background on your Mac (macOS 14 or later).</li>
-        <li>Drop shelf: the result floats by your pointer, ready to drag into Mail or a chat.</li>
-        <li>Before and after: hover JPG, HEIC or Compress for a magnified preview.</li>
-        <li>Choose your own six wheel buttons for pictures.</li>
-        <li>Milestones in Stats, from your first conversion to 100 GB saved.</li>
-        <li>Paste a theme from this website into Settings → Appearance.</li>
-        <li>Update checks, off unless you turn them on.</li>
-        <li>The menu bar panel is readable in every colour setting; long file names no longer overflow the wheel.</li>
-      </ul>
-    </article>
-    <article class="release">
-      <div class="rel-meta"><b>0.1.0</b><time datetime="2026-11-17">17 November 2026</time></div>
-      <ul>
-        <li>The wheel in three looks, opened with Shift, a shake or ⌃⌥C in Finder.</li>
-        <li>Images, PDFs and documents converted with Apple's own frameworks.</li>
-        <li>Menu bar panel with presets, ⌘K, history and stats; watch folders; clipboard conversion.</li>
-        <li>Settings with themes, shortcuts and output naming; a welcome and an interactive tutorial.</li>
-      </ul>
-    </article>
-    </div></div>
+  <section class="wrap" id="faq" aria-labelledby="faqTitle">
+    <h2 class="sec-title" id="faqTitle">Questions</h2>
+    <div class="faq">
+      <!-- include unsigned-faq -->
+      <details><summary>Is it really free?</summary><div><p>Yes. There is no paid version, no trial and no ads. The code is open source under the MIT licence.</p></div></details>
+      <details><summary>Are my files uploaded?</summary><div><p>No. Files are converted on your Mac. Nothing is uploaded. A file leaves your Mac only if you send it yourself, with AirDrop or Mail.</p></div></details>
+      <details><summary>Does it change my original file?</summary><div><p>No. The result is a new file next to the original. If you turn on “Move the original to the Trash” in Settings, the original goes to the Trash after a successful conversion, and Undo brings it back.</p></div></details>
+      <details><summary>Which formats aren't supported?</summary><div><p>It can't make MP3, MKV or WebM files. It uses the converters built into macOS, and they don't write those. It can open an MP3 and save it as M4A, WAV, AIFF or FLAC.</p></div></details>
+      <details><summary>How do I uninstall it?</summary><div><p>If “Open at login” is on, turn it off in Settings → General. Quit Circularity, then drag it from Applications to the Trash.</p>
+        <p>To remove its settings and history too, delete these in Finder with Go → Go to Folder: <span class="mono path">~/Library/Application Support/Circularity</span> and <span class="mono path">~/Library/Preferences/com.kunal.circularity.plist</span></p></div></details>
+    </div>
   </section>
 
   <section class="wrap get" id="install" aria-labelledby="getTitle">
@@ -1209,23 +803,22 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
     <p>Free for macOS 13 or later, on Apple silicon and Intel. Open the disk image and drag Circularity to Applications.</p>
     <a class="btn primary dl" id="downloadBtn" href="#install">Download Circularity 0.5.0</a>
     <p id="downloadNote" role="status"></p>
-    <p style="font-size:14px">The first time, macOS asks before opening it, because this early build isn't signed with an Apple Developer ID yet. On macOS 15 and later, open it once, then go to System Settings → Privacy &amp; Security → Open Anyway. On macOS 13 and 14, right-click the app and choose Open.</p>
+    <!-- include unsigned-note -->
   </section>
 
   <footer class="wrap">
+    <nav aria-label="More pages"><a href="/features">Features</a> · <a href="/customize">Customize</a> · <a href="studio.html">Wheel Studio</a> · <a href="/changelog">Changelog</a></nav>
     <span>Circularity · MIT licence · made for macOS 13 and later · <a href="https://github.com/kunal12krishna/Circularity">Source on GitHub</a></span>
     <span>Inspired by Circularity for Windows by Atharv Gogia. The Tangerine theme follows the Tangerine design by LEAP STUDIO.</span>
   </footer>
 </main>
 
-<div id="buddy" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3 A9 9 0 0 1 20.5 9"/><path d="M20.8 13.5 A9 9 0 0 1 12 21"/><path d="M8.5 20.3 A9 9 0 0 1 3.4 9.5"/></svg></div>
-<div id="mini" aria-hidden="true"><div class="ring"></div><span class="seg" data-fmt="PNG" style="--a:0deg;--c:var(--s-png)">PNG</span><span class="seg" data-fmt="JPG" style="--a:60deg;--c:var(--s-jpg)">JPG</span><span class="seg" data-fmt="WEBP" style="--a:120deg;--c:var(--s-webp)">WEBP</span><span class="seg" data-fmt="PDF" style="--a:180deg;--c:var(--s-pdf)">PDF</span><span class="seg" data-fmt="AVIF" style="--a:240deg;--c:var(--s-avif)">AVIF</span><span class="seg" data-fmt="TIFF" style="--a:300deg;--c:var(--s-tiff)">TIFF</span><div class="core" id="miniCore">let go<br>on one</div></div>
-
 <div id="wheel" aria-hidden="true"><div class="disc"></div><canvas id="wheelCanvas"></canvas></div>
 <div id="ghost"><img alt=""></div>
-<div id="hint">tap ⇧ ⌘ or ⌃ · shake · or hold still</div>
+<div id="hint">tap ⇧ ⌘ or ⌃ · or shake</div>
 <button class="shift-touch" id="shiftTouch" type="button">⇧ Shift</button>
 <div class="modal" id="modal" hidden><div class="modal-box"><div class="modal-head"><span id="modalTitle"></span><button class="copy" id="modalClose" type="button">close</button></div><div id="modalBody"></div></div></div>
+<p id="fileHelp" hidden>Drag it and tap Shift, Command or Control, or press Return to open the wheel.</p>
 <div class="toast" id="toast" role="status"></div>
 <div class="sr-only" id="sr" aria-live="polite"></div>
 
@@ -1290,7 +883,7 @@ const loadStyleFonts = (() => { let done = false; return () => {
 // The hero wheel is the app's own render: its Neon theme under Neon, Riso everywhere else.
 function syncHeroWheel() {
   const img = $(".hero-wheel img"); if (!img) return;
-  const want = root.dataset.skin === "neon" ? "assets/wheel-neon-hero.png" : "assets/wheel-halo-hero.png";
+  const want = root.dataset.skin === "neon" ? "assets/wheel-neon-hero.webp" : "assets/wheel-halo-hero.webp";
   if (img.getAttribute("src") !== want) img.setAttribute("src", want);
 }
 function setSkin(name, announce) {
@@ -1305,23 +898,7 @@ function setSkin(name, announce) {
   if (document.startViewTransition && !reduceMotion && announce !== "silent") document.startViewTransition(apply); else apply();
   if (announce === true) { toast("Style: " + ($(`.style-opt[data-skin-btn="${name}"] span`)?.firstChild?.textContent || name)); sfx.skin(); }
 }
-$$("[data-skin-btn]").forEach((b) => b.addEventListener("click", () => setSkin(b.dataset.skinBtn, true)));
 syncHeroWheel();
-$("#styleBtn").addEventListener("pointerenter", loadStyleFonts, { once: true });
-$("#styleBtn").addEventListener("focus", loadStyleFonts, { once: true });
-if ("IntersectionObserver" in window) { const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { loadStyleFonts(); io.disconnect(); } }, { rootMargin: "800px 0px" }); io.observe($("#skins")); } else loadStyleFonts();
-
-// Easter eggs: type "shift" for ASCII, the Konami code for Pixel.
-let typed = "";
-const konami = ["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];
-let kIndex = 0;
-document.addEventListener("keydown", (e) => {
-  if (e.target.closest && e.target.closest("input, textarea")) return;
-  kIndex = e.key === konami[kIndex] ? kIndex + 1 : (e.key === konami[0] ? 1 : 0);
-  if (kIndex === konami.length) { kIndex = 0; setSkin("pixel", true); toast("↑↑↓↓←→←→BA · PIXEL MODE"); }
-  if (e.key.length === 1) { typed = (typed + e.key.toLowerCase()).slice(-5); if (typed === "shift") { setSkin("ascii", true); toast("you found it · ASCII MODE"); } }
-});
-
 // ---------- Files on the pretend desktop ----------
 const files = [];
 let onFilesChanged = () => {};
@@ -1409,7 +986,7 @@ function renderFile(f) {
     delta = pct <= 0 ? ` <span class="down">${pct}%</span>` : ` <span class="up">+${pct}%</span>`;
   }
   el.innerHTML = `<span class="thumb">${thumb}</span><span class="fname" title="${f.name}">${middleTruncate(f.name, 30)}</span><span class="fsize">${fmtBytes(f.bytes)}${delta}</span>`;
-  el.setAttribute("aria-label", `${f.name}, ${fmtBytes(f.bytes)}. Drag it and tap Shift, Command or Control, or click it to open the wheel.`);
+  el.setAttribute("aria-describedby", "fileHelp");
   $("#files").insertBefore(el, $("#dropNote"));
   el.addEventListener("pointerdown", (e) => startPress(e, f, el));
   el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(f); if (f.kind !== "image") { preview(f); return; } const r = el.getBoundingClientRect(); openWheel(f, r.left + r.width / 2, r.top + r.height / 2, "click"); } });
@@ -1833,7 +1410,7 @@ function renameDialog() {
         for (const it of plan) {
           it.f.name = it.name;
           const el = $(`.file[data-id="${it.f.id}"]`);
-          if (el) { const n = $(".fname", el); n.textContent = middleTruncate(it.name, 30); n.title = it.name; el.setAttribute("aria-label", `${it.name}, ${fmtBytes(it.f.bytes)}. Drag it and tap Shift, Command or Control, or click it to open the wheel.`); }
+          if (el) { const n = $(".fname", el); n.textContent = middleTruncate(it.name, 30); n.title = it.name; }
         }
         settled = true; closeModal(); toast(`Renamed ${plan.length} file${plan.length === 1 ? "" : "s"}`); sfx.drop(); resolve(null);
       };
@@ -2251,7 +1828,7 @@ function drawAsciiWheel(ctx, c, style) {
 
 // ---------- Dragging files (pointer events, so it works with a mouse, pen or finger) ----------
 const ghost = $("#ghost"), hint = $("#hint");
-const D = { active: false, f: null, el: null, x: 0, y: 0, sx: 0, sy: 0, moved: false, stillTimer: 0, lastMove: 0, shake: [], pointerId: null };
+const D = { active: false, f: null, el: null, x: 0, y: 0, sx: 0, sy: 0, moved: false, lastMove: 0, shake: [], pointerId: null };
 
 function startPress(e, f, el) {
   if (e.button !== 0) return;
@@ -2285,15 +1862,13 @@ document.addEventListener("pointermove", (e) => {
   if (D.f.kind !== "image") return;
   let reversals = 0, lastDir = 0, anchor = null;
   for (const s of D.shake) { if (s.dir !== lastDir) { if (lastDir && anchor !== null && Math.abs(s.x - anchor) >= 18) reversals++; lastDir = s.dir; anchor = s.x; } }
-  if (reversals >= 3) { openWheel(D.f, px, py, "drag"); return; }
-  clearTimeout(D.stillTimer);
-  D.stillTimer = setTimeout(() => { if (D.active && D.moved && !W.open) openWheel(D.f, D.x, D.y, "drag"); }, 750);
+  if (reversals >= 3) openWheel(D.f, px, py, "drag");
+
 });
 document.addEventListener("pointerup", (e) => { if (D.active && e.pointerId === D.pointerId) endPress(e.clientX, e.clientY); });
 document.addEventListener("pointercancel", (e) => { if (D.active && e.pointerId === D.pointerId) { cleanupDrag(); closeWheel(); } });
 
 function endPress(x, y) {
-  clearTimeout(D.stillTimer);
   const f = D.f, wasDrag = D.moved;
   if (f.kind !== "image" && !W.open) { cleanupDrag(); closeWheel(); preview(f); if (wasDrag) toast("Tap ⌃ while dragging for its Actions. The Mac app converts PDFs and documents too."); return; }
   if (!wasDrag) { cleanupDrag(); openWheel(f, x, y, "click"); return; } // a click opens the wheel at the file
@@ -2303,7 +1878,7 @@ function endPress(x, y) {
     cleanupDrag(key && key !== "more");
     closeWheel();
     if (key && key !== "more") runAction(f, key); else sfx.cancel();
-  } else { cleanupDrag(); toast("Tip: while dragging, tap ⇧ Shift, ⌘ or ⌃ (or shake, or hold still)"); }
+  } else { cleanupDrag(); toast("Tip: while dragging, tap ⇧ Shift, ⌘ or ⌃ (or shake)"); }
 }
 function flyGhostTo(x, y) { ghost.classList.add("fly"); ghost.style.transform = "translate(-50%, -50%) scale(.2)"; }
 function cleanupDrag(keepGhost) {
@@ -2371,28 +1946,6 @@ cmdInput.addEventListener("keydown", (e) => {
 });
 document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); cmdInput.focus(); } });
 
-// ---------- Shake pad ----------
-(() => {
-  const pad = $("#shakePad"), meter = $("#shakeMeter"), text = $("#shakeText");
-  let samples = [], lastX = null, done = 0;
-  pad.addEventListener("pointermove", (e) => {
-    const now = performance.now();
-    if (lastX !== null && Math.abs(e.clientX - lastX) > 2) samples.push({ t: now, dir: Math.sign(e.clientX - lastX) });
-    lastX = e.clientX; samples = samples.filter((s) => now - s.t < 800);
-    let rev = 0; for (let i = 1; i < samples.length; i++) if (samples[i].dir !== samples[i - 1].dir) rev++;
-    meter.style.width = Math.min(100, rev / 4 * 100) + "%";
-    if (rev >= 4 && now - done > 1200) { done = now; pad.classList.add("hit"); text.textContent = "wheel opened ✦"; sfx.open(); samples = [];
-      setTimeout(() => { pad.classList.remove("hit"); text.textContent = "shake your pointer here ↔"; meter.style.width = "0"; }, 1100); }
-  });
-  pad.addEventListener("pointerleave", () => { lastX = null; samples = []; meter.style.width = "0"; });
-  pad.addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-    e.preventDefault();
-    const r = pad.getBoundingClientRect(); lastX = lastX ?? r.left + r.width / 2;
-    pad.dispatchEvent(new PointerEvent("pointermove", { clientX: lastX + (e.key === "ArrowRight" ? 30 : -30), bubbles: true }));
-  });
-})();
-
 // ---------- Format lab ----------
 const lab = (() => {
   const FORMATS = [
@@ -2434,7 +1987,6 @@ const lab = (() => {
       if (r && file) { const pct = Math.round((r.size / file.bytes - 1) * 100); change = `${pct > 0 ? "+" : ""}${pct}% vs original`; }
       if (ok === false) change = "the Mac app can write it";
       b.innerHTML = `<span class="fmt">${f.name}${f.lossy ? "" : " · lossless"}</span><span class="sz">${size}</span><span class="chg">${change}</span>`;
-      b.setAttribute("aria-label", `${f.name}: ${size}${change ? ", " + change : ""}`);
       b.addEventListener("click", () => { chosen = f.key; renderCards(); draw(); announce(`Comparing ${f.name}`); });
       cards.append(b);
     }
@@ -2532,20 +2084,20 @@ $$(".copy").forEach((b) => { if (b.id === "modalClose") return; b.addEventListen
   setTimeout(() => (b.textContent = "copy"), 1500);
 }); });
 const touchOnly = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
-if (touchOnly) $("#statHint").textContent = "tap a file to open the wheel without dragging";
-if (innerWidth < 600) cmdInput.placeholder = "try: webp · 50kb · pdf";
+if (touchOnly && $("#statHint")) $("#statHint").textContent = "tap a file to open the wheel without dragging";
+if (innerWidth < 600 && $("#cmdInput")) $("#cmdInput").placeholder = "try: webp · 50kb · pdf";
 // On a phone or tablet a .dmg is no use: offer to send the page to the Mac instead.
 const sendToMac = touchOnly; // no Mac is touch-only
 $$(".dl").forEach((dl) => {
   if (sendToMac) {
-    dl.textContent = dl.closest(".nav") ? "Send to Mac" : "Send the link to my Mac";
+    const inNav = !!dl.closest(".nav"), label = inNav ? "Copy link" : "Copy link to open on your Mac";
+    dl.textContent = label; dl.setAttribute("role", "button");
     dl.addEventListener("click", async (e) => {
       e.preventDefault();
-      const url = location.origin + location.pathname, note = $("#downloadNote");
-      try { if (navigator.share) { await navigator.share({ title: "Circularity for Mac", url }); return; } } catch (err) { if (err?.name === "AbortError") return; }
-      try { await navigator.clipboard.writeText(url); note.textContent = "Link copied. Open it on your Mac to download."; }
-      catch { note.textContent = `Open ${url} on your Mac to download.`; }
-      $("#install").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+      const url = location.origin + "/";
+      try { await navigator.clipboard.writeText(url); dl.textContent = inNav ? "Copied" : "Copied. Now open it on your Mac"; if ($("#sr")) announce("Link copied"); }
+      catch { dl.textContent = url.replace(/^https?:\/\//, "").replace(/\/$/, ""); }
+      setTimeout(() => (dl.textContent = label), 3000);
     });
     return;
   }
@@ -2689,104 +2241,6 @@ const kgridRedraw = () => dispatchEvent(new Event("resize"));
   update();
 })();
 
-// ---------- Morph: scatter → line → circle (the wheel) → arc on scroll ----------
-(() => {
-  const sec = $("#orbit"), pin = $("#morphPin"), list = $("#morphCards"), intro = $("#morphIntro"), copy = $("#morphCopy");
-  const CARDS = [
-    ["HEIC", "image", "--s-heic", "iPhone photos at half the size"], ["PNG", "image", "--s-png", "lossless, keeps transparency"],
-    ["JPG", "image", "--s-jpg", "opens everywhere"], ["PDF", "image", "--s-pdf", "one page per picture"],
-    ["WEBP", "image", "--s-webp", "small, for the web"], ["AVIF", "image", "--s-avif", "the smallest of all"],
-    ["TIFF", "image", "--s-tiff", "uncompressed, for print"], ["GIF", "image", "--s-png", "256 colours"],
-    ["BMP", "image", "--s-tiff", "for old software"], ["MD", "doc", "--s-webp", "Markdown to PDF, HTML, text"],
-    ["HTML", "doc", "--s-heic", "a web page to PDF"], ["RTF", "doc", "--s-jpg", "rich text to PDF"],
-    ["DOCX", "doc", "--s-png", "Word to PDF, or smaller"], ["TXT", "doc", "--s-avif", "plain text out of anything"],
-    ["XLSX", "doc", "--s-tiff", "Excel to PDF, or smaller"], ["PPTX", "doc", "--s-heic", "slides to PDF, or smaller"],
-    ["COMPRESS", "tool", "--accent", "to a quality or a size: < 2 MB"], ["RESIZE", "tool", "--accent", "1920w, A4, Letter or a scale"],
-    ["CROP", "tool", "--accent", "trim pictures and PDF pages"], ["COMBINE", "tool", "--accent", "many files into one PDF"],
-    ["CUT OUT", "tool", "--accent", "lift the subject off its background"], ["PAGES", "tool", "--accent", "reorder, turn or remove PDF pages"],
-    ["MP4", "media", "--s-heic", "MOV to MP4 in seconds"], ["GIF", "media", "--s-jpg", "a looping GIF from any video"],
-    ["M4A", "media", "--s-png", "just the sound, small"], ["FIT", "tool", "--accent", "under 25 MB for email, 16 MB for WhatsApp"],
-    ["TEXT", "tool", "--accent", "the words in a screenshot or scan"], ["TRIM", "tool", "--accent", "keep just the part you want"],
-    ["LOCK", "tool", "--accent", "a PDF with a password"], ["ZIP", "action", "--blue", "clean archives, no __MACOSX"],
-    ["SOCIAL", "tool", "--accent", "1:1 to 9:16, the subject kept in"], ["RENAME", "action", "--blue", "Trip {n}, {date}, find and replace"],
-  ];
-  const N = CARDS.length, rnd = (a) => (Math.random() - 0.5) * a;
-  const cards = CARDS.map(([name, kind, color, what]) => {
-    const li = document.createElement("li");
-    li.className = "mc"; li.style.setProperty("--c", `var(${color})`);
-    if (color === "--s-webp") li.style.setProperty("--on-c", "var(--on-webp, #0B0D10)");
-    li.innerHTML = `<div class="mc-in"><div class="mc-f"><b>${name}</b><i>${kind}</i></div><div class="mc-b"><b>${name}</b><span>${what}</span></div></div>`;
-    li.addEventListener("click", () => li.classList.toggle("flip"));
-    list.append(li);
-    return { el: li, x: rnd(1500), y: rnd(1000), r: rnd(180), s: 0.6, o: 0, scatter: { x: rnd(1500), y: rnd(1000), r: rnd(180), s: 0.6, o: 0 } };
-  });
-  let phase = reduceMotion ? "circle" : "scatter", W = 0, H = 0, raf = 0, near = false, started = false;
-  let morph = 0, rot = 0, par = 0, morphT = 0, rotT = 0, parT = 0;
-  const K = reduceMotion ? 1 : 0.075, clamp = (v) => Math.min(1, Math.max(0, v)), lerp = (a, b, t) => a + (b - a) * t;
-
-  const ringRadius = () => W < 768 ? Math.min(W * 0.42, H * 0.3) : Math.min(Math.min(W, H) * 0.35, 350);
-  function measure() {
-    W = pin.clientWidth; H = pin.clientHeight;
-    pin.style.setProperty("--r", ringRadius() + "px");
-    readScroll();
-  }
-  function readScroll() {
-    const r = sec.getBoundingClientRect(), p = clamp(-r.top / Math.max(1, r.height - innerHeight));
-    morphT = clamp(p / 0.3); rotT = clamp((p - 0.3) / 0.7);
-  }
-  function target(i) {
-    if (phase === "scatter") return cards[i].scatter;
-    if (phase === "line") { const gap = Math.min(70, (W - 32) / N); return { x: (i - (N - 1) / 2) * gap, y: 0, r: 0, s: gap / 70, o: 1 }; }
-    const mobile = W < 768, cr = ringRadius(), ca = (i / N) * 360, cad = ca * Math.PI / 180;
-    const circ = { x: Math.cos(cad) * cr, y: Math.sin(cad) * cr, r: ca + 90, s: mobile ? 0.62 : 1 };
-    const ar = mobile ? W * 1.25 : Math.min(W, H * 1.5) * 1.1, apex = H * (mobile ? 0.1 : 0.22), spread = mobile ? 130 : 130;
-    const a = -90 - spread / 2 + i * (spread / (N - 1)) - rot * spread * 0.6, ad = a * Math.PI / 180;
-    // Turn the short way round, so no card spins upside down on the way to the arc.
-    const ra = a + 90 + 360 * Math.round((circ.r - (a + 90)) / 360);
-    const arc = { x: Math.cos(ad) * ar + par, y: Math.sin(ad) * ar + apex + ar, r: ra, s: mobile ? 0.95 : 1.8 };
-    return { x: lerp(circ.x, arc.x, morph), y: lerp(circ.y, arc.y, morph), r: lerp(circ.r, arc.r, morph), s: lerp(circ.s, arc.s, morph), o: 1 };
-  }
-  function frame() {
-    raf = 0;
-    morph = lerp(morph, morphT, K * 1.2); rot = lerp(rot, rotT, K * 1.2); par = lerp(par, parT, K * 0.8);
-    let moving = Math.abs(morph - morphT) + Math.abs(rot - rotT) + Math.abs(par - parT) > 0.002;
-    const k = phase === "circle" ? K : K * 0.7;
-    cards.forEach((c, i) => {
-      const t = target(i);
-      c.x = lerp(c.x, t.x, k); c.y = lerp(c.y, t.y, k); c.r = lerp(c.r, t.r, k); c.s = lerp(c.s, t.s, k); c.o = lerp(c.o, t.o, k);
-      if (Math.abs(c.x - t.x) + Math.abs(c.y - t.y) + Math.abs(c.r - t.r) > 0.3 || Math.abs(c.o - t.o) > 0.01) moving = true;
-      c.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) rotate(${c.r.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
-      c.el.style.opacity = c.o.toFixed(3);
-    });
-    intro.classList.toggle("on", phase === "circle");
-    intro.style.setProperty("--io", clamp(1 - morph * 2).toFixed(3));
-    copy.style.setProperty("--co", clamp((morph - 0.8) / 0.2).toFixed(3));
-    if (moving && near) raf = requestAnimationFrame(frame);
-  }
-  const wake = () => { if (!raf && near) raf = requestAnimationFrame(frame); };
-  const go = (ph) => { phase = ph; wake(); };
-
-  new IntersectionObserver(([e]) => {
-    near = e.isIntersecting;
-    if (near && !started) {
-      started = true;
-      readScroll();
-      // Arriving part-way (a link, a jump, a fast scroll): no intro, straight to where the scroll is.
-      if (phase === "scatter" && (morphT > 0.02 || sec.getBoundingClientRect().top < -40)) go("circle");
-      else if (phase === "scatter") { setTimeout(() => go("line"), 300); setTimeout(() => go("circle"), 2100); }
-    }
-    if (near) { measure(); wake(); }
-  }, { rootMargin: "100px 0px" }).observe(sec);
-  addEventListener("scroll", () => { if (near) { readScroll(); wake(); } }, { passive: true });
-  addEventListener("resize", () => { if (near) { measure(); wake(); } });
-  pin.addEventListener("pointermove", (e) => {
-    if (reduceMotion || e.pointerType === "touch") return;
-    const r = pin.getBoundingClientRect(); parT = ((e.clientX - r.left) / r.width * 2 - 1) * 100; wake();
-  });
-  pin.addEventListener("pointerleave", () => { parT = 0; wake(); });
-  measure(); frame();
-})();
-
 // ---------- Menu bar clock ----------
 (() => {
   const clock = $("#menuClock");
@@ -2811,102 +2265,6 @@ const kgridRedraw = () => dispatchEvent(new Event("resize"));
   }
 })();
 
-// ---------- The page's own wheel: hold Shift anywhere, let go on a format ----------
-(() => {
-  if (!matchMedia("(pointer: fine)").matches) { $("#psst").innerHTML = "psst: on a Mac it opens around your pointer. try the demo below."; return; }
-  const buddy = $("#buddy"), mini = $("#mini"), segs = $$("#mini .seg"), core = $("#miniCore");
-  let x = -100, y = -100, bx = -100, by = -100, raf = 0, open = false, hot = null, anchor = null, seen = false, jokes = 0, openKey = null;
-  const C = ["--s-png", "--s-jpg", "--s-webp", "--s-pdf", "--s-avif", "--s-tiff"];
-  const SETS = {
-    Shift: { name: "convert", segs: ["PNG", "JPG", "WEBP", "PDF", "AVIF", "TIFF"], say: (s) => `make it<br>.${s.toLowerCase()}` },
-    Meta: { name: "tools", segs: ["FIT", "TEXT", "SOCIAL", "SQZ", "CROP", "SIZE"], say: (s) => ({ FIT: "make it<br>fit", TEXT: "copy the<br>text", SOCIAL: "crop for<br>social", SQZ: "make it<br>smaller", CROP: "crop<br>it", SIZE: "resize<br>it" })[s] },
-    Control: { name: "actions", segs: ["COPY", "ZIP", "SEND", "RENAME", "STASH", "PATH"], say: (s) => ({ COPY: "copy<br>it", ZIP: "zip<br>it", SEND: "airdrop<br>it", RENAME: "rename<br>it", STASH: "stash<br>it", PATH: "copy the<br>path" })[s] },
-  };
-  const idle = () => `${{ Shift: "⇧ convert", Meta: "⌘ tools", Control: "⌃ actions" }[openKey] || ""}<br>let go<br>on one`;
-  const fill = (key) => segs.forEach((el, i) => { const t = SETS[key].segs[i]; el.dataset.fmt = t; el.textContent = t; el.style.setProperty("--c", `var(${C[i]})`); });
-  const typing = () => document.activeElement?.closest?.("input, textarea, select, [contenteditable]");
-  const loop = () => {
-    raf = 0; bx += (x - bx) * 0.2; by += (y - by) * 0.2;
-    buddy.style.transform = `translate(${bx + 16}px, ${by + 16}px)`;
-    if (Math.hypot(x - bx, y - by) > 0.5) raf = requestAnimationFrame(loop);
-  };
-  const pick = () => {
-    const dx = x - anchor.x, dy = y - anchor.y; let next = null;
-    if (Math.hypot(dx, dy) > 38) { let deg = Math.atan2(dx, -dy) * 180 / Math.PI; if (deg < 0) deg += 360; next = segs[Math.floor((deg + 30) / 60) % 6]; }
-    if (next === hot) return;
-    hot?.classList.remove("hot"); hot = next; hot?.classList.add("hot");
-    core.innerHTML = hot ? SETS[openKey].say(hot.dataset.fmt) : idle();
-    if (hot) sfx.tick();
-  };
-  addEventListener("pointermove", (e) => {
-    x = e.clientX; y = e.clientY;
-    if (!seen && !reduceMotion) { seen = true; buddy.classList.add("on"); }
-    buddy.classList.toggle("on", !reduceMotion && !open && !D.active && !W.open);
-    if (open) pick();
-    if (!raf && !reduceMotion) raf = requestAnimationFrame(loop);
-  }, { passive: true });
-  addEventListener("keydown", (e) => {
-    if (open && e.key !== openKey) { close(false); return; } // part of a shortcut such as ⌘⇧4 or ⌘C
-    if (!SETS[e.key] || e.repeat || open || typing() || D.active || W.open || x < 0) return;
-    const held = { Shift: e.shiftKey, Meta: e.metaKey, Control: e.ctrlKey, Alt: e.altKey };
-    if (Object.entries(held).some(([k, v]) => v && k !== e.key)) return; // only that one key
-    open = true; anchor = { x, y }; openKey = e.key; fill(openKey); core.innerHTML = idle();
-    mini.style.left = x + "px"; mini.style.top = y + "px"; mini.classList.add("open"); buddy.classList.remove("on");
-    sfx.open(); pick();
-  });
-  function close(fire) {
-    if (!open) return; open = false; mini.classList.remove("open");
-    if (fire && hot) {
-      const c = getComputedStyle(hot).getPropertyValue("--c") || "var(--accent)";
-      for (let i = 0; i < 16; i++) {
-        const sp = document.createElement("span"), a = Math.random() * Math.PI * 2, d = 50 + Math.random() * 90;
-        sp.className = "spark"; sp.style.left = anchor.x + "px"; sp.style.top = anchor.y + "px"; sp.style.setProperty("--c", c);
-        sp.style.setProperty("--dx", Math.cos(a) * d + "px"); sp.style.setProperty("--dy", Math.sin(a) * d + "px");
-        document.body.append(sp); setTimeout(() => sp.remove(), 800);
-      }
-      const fmt = hot.dataset.fmt.toLowerCase();
-      const lines = openKey === "Shift"
-        ? [`this page is now a .${fmt}. (it isn't. your files can be, though.)`, `converted this page to .${fmt}. kidding. try a real file below.`, `.${fmt}! that's the gesture. in the app it works on any file.`]
-        : openKey === "Meta"
-          ? [`⌘ ${fmt}: that's the Tools wheel. drag a picture below and tap ⌘ to really do it.`, `${fmt}, on this whole page? bold. try a file below instead.`]
-          : [`⌃ ${fmt}: that's the Actions wheel. it works on any file, even folders.`, `${fmt}! drag a file below and tap ⌃ to do it for real.`];
-      toast(lines[jokes++ % lines.length]); sfx.drop();
-    } else sfx.cancel();
-    hot?.classList.remove("hot"); hot = null; openKey = null;
-  }
-  addEventListener("keyup", (e) => { if (open && e.key === openKey) close(true); });
-  addEventListener("blur", () => close(false));
-})();
-
-// ---------- Style menu (all page styles) ----------
-(() => {
-  const btn = $("#styleBtn"), pop = $("#stylePop");
-  const close = (focus) => { pop.hidden = true; btn.setAttribute("aria-expanded", "false"); if (focus) btn.focus(); };
-  btn.addEventListener("click", () => {
-    const open = pop.hidden; pop.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    if (open) ($(".style-opt[aria-pressed='true']", pop) || $(".style-opt", pop)).focus();
-  });
-  pop.addEventListener("click", (e) => { if (e.target.closest(".style-opt")) close(true); });
-  pop.addEventListener("keydown", (e) => {
-    const opts = $$(".style-opt", pop), i = opts.indexOf(document.activeElement);
-    if (e.key === "Escape") { e.stopPropagation(); close(true); }
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); opts[(i + (e.key === "ArrowDown" ? 1 : opts.length - 1)) % opts.length].focus(); }
-  });
-  document.addEventListener("pointerdown", (e) => { if (!pop.hidden && !e.target.closest(".style-menu")) close(false); });
-})();
-
-// ---------- Live keycaps: press a key anywhere and it lights up ----------
-(() => {
-  const caps = $$(".livekeys kbd"); let used = false;
-  const set = (key, down) => { for (const k of caps) if (k.dataset.key === key) k.classList.toggle("down", down); };
-  document.addEventListener("keydown", (e) => {
-    set(e.key, true);
-    if (!used && caps.some((k) => k.dataset.key === e.key) && $("#keysHint")) { used = true; $("#keysHint").textContent = "now try it on a file below: drag it, then tap ⇧, ⌘ or ⌃"; }
-  });
-  document.addEventListener("keyup", (e) => set(e.key, false));
-  addEventListener("blur", () => caps.forEach((k) => k.classList.remove("down")));
-})();
-
 // ---------- Nav: scroll progress and the section you are in ----------
 (() => {
   const nav = $("#nav"), links = $$(".nav .links a");
@@ -2921,23 +2279,7 @@ const kgridRedraw = () => dispatchEvent(new Event("resize"));
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) if (en.isIntersecting) links.forEach((a) => a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + en.target.id)));
   }, { rootMargin: "-45% 0px -50% 0px" });
-  links.forEach((a) => { const sec = $(a.getAttribute("href")); if (sec) io.observe(sec); });
-})();
-
-// ---------- Numbers count up when they arrive ----------
-(() => {
-  const nums = $$(".num b[data-count]");
-  if (reduceMotion) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const en of entries) {
-      if (!en.isIntersecting) continue;
-      io.unobserve(en.target);
-      const el = en.target, to = parseFloat(el.dataset.count), dec = +el.dataset.dec, t0 = performance.now();
-      const tick = (t) => { const k = Math.min(1, (t - t0) / 1100), e = 1 - Math.pow(1 - k, 3); el.textContent = (to * e).toFixed(dec); if (k < 1) requestAnimationFrame(tick); };
-      requestAnimationFrame(tick);
-    }
-  }, { threshold: 0.6 });
-  nums.forEach((n) => io.observe(n));
+  links.forEach((a) => { const h = a.getAttribute("href"), sec = h.startsWith("#") && $(h); if (sec) io.observe(sec); });
 })();
 
 // ---------- How it works: the stage follows the step being read ----------
@@ -2952,146 +2294,6 @@ const kgridRedraw = () => dispatchEvent(new Event("resize"));
     }
   }, { rootMargin: "-45% 0px -45% 0px" });
   steps.forEach((st) => io.observe(st));
-})();
-
-// ---------- Three wheels: keycaps (and the real keys) switch the wheel ----------
-(() => {
-  const sec = document.getElementById("wheels");
-  if (!sec) return;
-  const keys = [...sec.querySelectorAll(".wk-key")], panel = document.getElementById("wk-panel"), plate = document.getElementById("wkPlate"), img = document.getElementById("wkImg");
-  const title = document.getElementById("wkTitle"), line = document.getElementById("wkLine"), chips = document.getElementById("wkChips");
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const W = {
-    convert: { img: "assets/wheel-convert.jpg", alt: "The Convert wheel with keycaps above it, Convert lit: PNG, JPG, AVIF, Compress, Resize and More around a photo",
-      title: "The format you need, at your pointer.",
-      line: "Pictures, PDFs, documents, video and audio, each with the formats that make sense for it. Hover a button and the centre tells you how big the result will be.",
-      chips: ["JPG", "PNG", "HEIC", "AVIF", "PDF", "DOCX", "MP4", "MOV", "GIF", "M4A", "WAV", "FLAC"] },
-    tools: { img: "assets/wheel-tools.jpg", alt: "The Tools wheel for a PDF, Tools lit: Compress, Fit, Text, Pages, Lock and More",
-      title: "Change the file itself.",
-      line: "Make it fit an email or WhatsApp, copy the text out of a screenshot, crop for Instagram or Stories around the subject, trim a video or change its speed, lock a PDF or reorder its pages.",
-      chips: ["Make it fit", "Text", "Social 1:1 → 9:16", "OCR", "Compress", "Crop", "Resize", "Trim", "Speed", "Mute", "Pages", "Lock", "Split", "No GPS", "Cut out"] },
-    actions: { img: "assets/wheel-actions.jpg", alt: "The Actions wheel for a folder, Actions lit: AirDrop, Copy, Zip, Path, Stash and More",
-      title: "Do something with it.",
-      line: "For any file or folder, even ones nothing can convert: send it, copy it, zip it, rename a whole batch, collect it in the Stash, or open its folder in Terminal.",
-      chips: ["AirDrop", "Copy", "Zip", "Copy path", "Stash", "Rename", "Mail", "Terminal", "Move to", "Copy to", "Quick Look"] },
-  };
-  Object.values(W).forEach((w) => { const i = new Image(); i.src = w.img; }); // switch without a blank frame
-  let current = "convert", swapTimer = 0;
-  function select(name, focus) {
-    if (!W[name]) return;
-    keys.forEach((k) => {
-      const on = k.dataset.wheel === name;
-      k.setAttribute("aria-selected", String(on)); k.tabIndex = on ? 0 : -1;
-      if (on) { panel.setAttribute("aria-labelledby", k.id); if (focus) k.focus(); }
-    });
-    if (name === current) return;
-    current = name;
-    const w = W[name];
-    title.textContent = w.title; line.textContent = w.line;
-    chips.innerHTML = w.chips.map((c) => `<li>${c}</li>`).join("");
-    if (reduce) { img.src = w.img; img.alt = w.alt; return; }
-    clearTimeout(swapTimer);
-    plate.classList.add("swap");
-    swapTimer = setTimeout(() => { img.src = w.img; img.alt = w.alt; plate.classList.remove("swap"); }, 170);
-  }
-  keys.forEach((k, i) => {
-    k.addEventListener("click", () => select(k.dataset.wheel));
-    k.addEventListener("keydown", (e) => {
-      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-      if (d) { e.preventDefault(); select(keys[(i + d + keys.length) % keys.length].dataset.wheel, true); }
-    });
-  });
-  // The real keys, only while this section is on screen (the hero and the demo use them too).
-  let visible = false;
-  new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { threshold: 0.35 }).observe(sec);
-  const byKey = { Shift: "convert", Meta: "tools", Control: "actions" };
-  addEventListener("keydown", (e) => {
-    const name = byKey[e.key];
-    if (!visible || !name || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "")) return;
-    select(name);
-    const k = keys.find((x) => x.dataset.wheel === name);
-    k?.classList.add("pressed");
-  });
-  addEventListener("keyup", (e) => { const name = byKey[e.key]; if (name) keys.find((x) => x.dataset.wheel === name)?.classList.remove("pressed"); });
-  addEventListener("blur", () => keys.forEach((k) => k.classList.remove("pressed")));
-})();
-
-// ---------- Feature explorer: tabs that play by themselves ----------
-(() => {
-  const root = $("#explorer"), tabs = $$(".ex-tab", root), panels = $$(".ex-panel", root);
-  const DUR = 7000; let current = 0, timer = 0, paused = false, visible = false;
-  function show(i, focus) {
-    current = (i + tabs.length) % tabs.length;
-    tabs.forEach((t, k) => { const on = k === current; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; $(".bar", t).classList.remove("run"); });
-    panels.forEach((p, k) => { p.hidden = k !== current; p.classList.remove("enter"); });
-    const panel = panels[current]; void panel.offsetWidth; panel.classList.add("enter");
-    if (focus) tabs[current].focus();
-    schedule();
-  }
-  function schedule() {
-    clearTimeout(timer);
-    if (reduceMotion || paused || !visible) return;
-    const bar = $(".bar", tabs[current]); bar.style.setProperty("--dur", DUR + "ms"); void bar.offsetWidth; bar.classList.add("run");
-    timer = setTimeout(() => show(current + 1), DUR);
-  }
-  tabs.forEach((t, k) => {
-    t.addEventListener("click", () => { paused = true; show(k); });
-    t.addEventListener("keydown", (e) => {
-      const d = { ArrowRight: 1, ArrowLeft: -1, Home: -current, End: tabs.length - 1 - current }[e.key];
-      if (d === undefined) return; e.preventDefault(); paused = true; show(current + d, true);
-    });
-  });
-  root.addEventListener("pointerenter", () => { paused = true; clearTimeout(timer); $$(".bar", root).forEach((b) => b.classList.remove("run")); });
-  root.addEventListener("focusin", () => { paused = true; clearTimeout(timer); });
-  new IntersectionObserver((en) => { visible = en[0].isIntersecting; schedule(); }, { threshold: 0.35 }).observe(root);
-})();
-
-// ---------- Use cases ----------
-(() => {
-  const USES = [
-    { tab: "Photos from an iPhone", icon: "HEIC", from: ["IMG_2041.HEIC", "3.2 MB"], via: ["drag", "⇧", "JPG"], to: ["IMG_2041.jpg", "1.1 MB"],
-      line: "For websites, forms and friends whose apps won't open HEIC." },
-    { tab: "Screenshots", icon: "PNG", from: ["Screenshot 2026-11-18 at 09.41.png", "4.8 MB"], via: ["⌘K", "< 500kb"], to: ["Screenshot 2026-11-18 at 09.41 (compressed).jpg", "486 KB"],
-      line: "Small enough for any chat or email, without opening an editor." },
-    { tab: "Scans and PDFs", icon: "PDF", from: ["Lease scan.pdf", "18.4 MB"], via: ["drag", "⇧", "Compress", "Balanced"], to: ["Lease scan (compressed).pdf", "4.1 MB"],
-      line: "Every page is checked against the original before the smaller file is kept." },
-    { tab: "Notes and documents", icon: "MD", from: ["Meeting notes.md", "6 KB"], via: ["drag", "⇧", "PDF"], to: ["Meeting notes.pdf", "A4, selectable text"],
-      line: "Markdown, HTML, Word, Excel and PowerPoint, printed with proper margins." },
-    { tab: "Product photos", icon: "PNG", from: ["Mug.png", "2.1 MB"], via: ["drag", "⇧", "More", "Cut out"], to: ["Mug (cut out).png", "transparent background"],
-      line: "Ready for a listing or a slide, cut out on your Mac." },
-    { tab: "A video for WhatsApp", icon: "MOV", from: ["Beach day.MOV", "84 MB"], via: ["drag", "⌘", "Fit", "WhatsApp"], to: ["Beach day (to send).mov", "15.2 MB"],
-      line: "The smallest change that gets under the limit, so it sends the first time." },
-    { tab: "Text in a screenshot", icon: "PNG", from: ["Boarding pass.png", "1.2 MB"], via: ["drag", "⌘", "Text"], to: ["on your clipboard", "3 lines, in a second"],
-      line: "Paste the words anywhere. Read on your Mac, nothing uploaded." },
-    { tab: "A whole folder", icon: "DIR", from: ["Screenshots", "folder"], via: ["Watch folder", "JPG"], to: ["each new screenshot.jpg", "a second later"],
-      line: "Turn it on once and new files convert themselves." },
-  ];
-  const tabsEl = $("#useTabs"), panel = $("#usePanel"); let current = 0;
-  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  function render() {
-    const u = USES[current];
-    panel.setAttribute("aria-labelledby", "use-t" + current);
-    panel.innerHTML = `<div class="flow">
-      <div class="file-chip"><i>${u.icon}</i><div style="min-width:0"><b title="${esc(u.from[0])}">${esc(u.from[0])}</b><span>${esc(u.from[1])}</span></div></div>
-      <div class="via">↓ ${u.via.map((v) => `<kbd>${esc(v)}</kbd>`).join(" ")}</div>
-      <div class="file-chip result"><i>${esc((u.to[0].split(".").pop() || "").slice(0, 4).toUpperCase())}</i><div style="min-width:0"><b title="${esc(u.to[0])}">${esc(u.to[0])}</b><span>${esc(u.to[1])}</span></div></div>
-    </div><p class="use-line">${esc(u.line)}</p>`;
-  }
-  USES.forEach((u, i) => {
-    const b = document.createElement("button");
-    b.className = "use-tab"; b.type = "button"; b.setAttribute("role", "tab"); b.id = "use-t" + i; b.setAttribute("aria-controls", "usePanel");
-    b.innerHTML = `<span>${esc(u.tab)}</span><span aria-hidden="true">→</span>`;
-    b.addEventListener("click", () => select(i));
-    b.addEventListener("keydown", (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); select((current + d + USES.length) % USES.length, true); } });
-    tabsEl.append(b);
-  });
-  function select(i, focus) {
-    current = i;
-    $$(".use-tab", tabsEl).forEach((b, k) => { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-    if (focus) $$(".use-tab", tabsEl)[i].focus();
-    render();
-  }
-  select(0);
 })();
 
 // ---------- Polish: product shots tilt toward the pointer; sections rise in ----------

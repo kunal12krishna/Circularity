@@ -1,0 +1,54 @@
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.keys { display: flex; gap: 6px; flex-wrap: wrap; min-height: 34px; align-items: center; }
+.keys kbd.press { animation: press 2.4s ease-in-out infinite; }
+.shake-pad { height: 74px; border: 1.5px dashed var(--line); border-radius: 12px; display: grid; place-items: center; position: relative; overflow: hidden; cursor: ew-resize; font-family: var(--mono); font-size: 12px; color: var(--muted); touch-action: none; }
+:root[data-skin="pixel"] .shake-pad, :root[data-skin="ascii"] .shake-pad { border-radius: 0; font-size: 15px; }
+.shake-pad .meter { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); width: 0; transition: width .2s; }
+.shake-pad.hit { color: var(--on-accent); background: var(--accent); }
+/* Three wheels: keycaps that switch the real wheel (press the key too) */
+.wk { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+.wk-side { display: grid; gap: 22px; align-content: start; }
+.wk-keys { display: grid; gap: 10px; }
+.wk-key { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; text-align: left; padding: 12px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--fg); cursor: pointer; font: inherit; transition: border-color .2s ease-out, background-color .2s ease-out, transform .25s cubic-bezier(.2,.8,.2,1); }
+.wk-key kbd { font-size: 21px; min-width: 52px; text-align: center; padding: 7px 10px; transition: background-color .2s ease-out, color .2s ease-out, transform .2s cubic-bezier(.2,.8,.2,1); }
+.wk-key b { display: block; font-family: var(--display); font-weight: var(--display-weight); font-size: 20px; letter-spacing: -.02em; }
+.wk-key small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+.wk-key:hover { border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+.wk-key[aria-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); }
+.wk-key[aria-selected="true"] kbd { background: var(--accent); color: var(--on-accent); border-color: color-mix(in srgb, var(--fg) 45%, var(--accent)); }
+.wk-key.pressed kbd { transform: translateY(2px); }
+.wk-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wk-copy { display: grid; gap: 12px; }
+.wk-copy h3 { font-size: clamp(22px, 2.4vw, 30px); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
+.wk-copy p { color: var(--muted); font-size: 17px; max-width: 52ch; }
+.wk-note { color: var(--muted); font-size: 14px; }
+.wk-plate img { transition: opacity .2s ease-out, filter .2s ease-out; }
+.wk-plate.swap img { opacity: 0; filter: blur(8px); }
+.ex-panel .plate.tall { max-width: 420px; justify-self: center; width: 100%; }
+.cards-pair { display: grid; gap: 14px; justify-items: center; }
+.cards-pair .plate { max-width: 440px; width: 100%; }
+@media (max-width: 820px) { .wk { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .wk-key, .wk-key kbd, .wk-plate img { transition: none; } }
+
+/* Feature explorer: tabs that switch real product shots */
+.explorer { display: grid; gap: 22px; }
+.ex-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.ex-tab { position: relative; overflow: hidden; border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 999px; padding: 9px 16px; cursor: pointer; font: 500 14px var(--body); }
+.ex-tab[aria-selected="true"] { color: var(--fg); border-color: color-mix(in srgb, var(--fg) 30%, transparent); }
+.ex-tab .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--accent); transform: scaleX(0); transform-origin: 0 50%; }
+.ex-tab[aria-selected="true"] .bar.run { animation: tabbar var(--dur, 7s) linear forwards; }
+@keyframes tabbar { to { transform: scaleX(1); } }
+:root[data-skin="pixel"] .ex-tab, :root[data-skin="ascii"] .ex-tab, :root[data-skin="win95"] .ex-tab, :root[data-skin="news"] .ex-tab { border-radius: 0; }
+.ex-panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 56px); align-items: center; }
+.ex-panel[hidden] { display: none; }
+.ex-copy { display: grid; gap: 14px; align-content: start; }
+.ex-copy h2 { font-size: clamp(26px, 2.8vw, 36px); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
+.ex-copy p { color: var(--muted); font-size: 17px; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+.chip-row li { font: 500 12px var(--mono); padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: var(--panel); }
+.shots-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+.shots-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.shots-3 figcaption, .shots-2 figcaption { font: 12px var(--mono); color: var(--muted); padding: 8px 2px 0; }
+.ex-panel.enter .plate, .ex-panel.enter .shots-2, .ex-panel.enter .shots-3 { animation: rise .5s cubic-bezier(.2,.8,.2,1); }
+@keyframes rise { from { transform: translateY(14px) scale(.985); } }
+

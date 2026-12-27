@@ -1,0 +1,7 @@
+/* Changelog */
+.release { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 24px; padding-block: 26px; border-top: 1px solid var(--line); }
+.rel-meta { display: grid; gap: 4px; align-content: start; }
+.rel-meta b { font: 600 20px var(--display); letter-spacing: -.02em; }
+.rel-meta time { color: var(--muted); font-size: 14px; }
+.release ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.release li::marker { color: var(--accent-text, var(--accent)); }
