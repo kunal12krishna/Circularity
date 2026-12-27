@@ -5,7 +5,9 @@ import Combine
 enum AppSupport {
     static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let dir = base.appendingPathComponent(AppIdentity.name, isDirectory: true)
+        // A test build with its own identity (scripts/folder-prompt-test.sh) keeps its own history and stats.
+        let folder = AppIdentity.bundleID.hasSuffix(".trial") ? "\(AppIdentity.name) Trial" : AppIdentity.name
+        let dir = base.appendingPathComponent(folder, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

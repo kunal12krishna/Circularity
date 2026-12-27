@@ -6,7 +6,7 @@ import SwiftUI
 
 /// Where files handed to the app came from.
 enum FileSource: String {
-    case launch, openEvent, handOff, service, statusIcon
+    case launch, openEvent, handOff, service, statusIcon, panel
 }
 
 /// The composition root (PLAN.md §1): owns every long-lived controller and
@@ -44,6 +44,7 @@ final class AppCoordinator: PanelHost {
     init(settings: SettingsStore = SettingsStore()) {
         self.settings = settings
         wheel = WheelController(settings: settings)
+        PreviewAccess.shared = wheel.previews
         gesture = GestureController(settings: settings, wheel: wheel)
         jobs = JobCenter(settings: settings)
         watch = WatchFolderService(settings: settings, jobs: jobs)
@@ -67,7 +68,7 @@ final class AppCoordinator: PanelHost {
         wheel.onFinished = { [weak self] choice in self?.handle(choice) }
         wheel.onShown = { [weak self] in
             self?.tutorial?.wheelShown()
-            self?.shelf.hide() // a new wheel: the last result card makes way (and lets go of Esc)
+            self?.shelf.wheelOpened() // the last result card makes way (and lets go of Esc)
         }
         fileActions.record = { [weak self] item in self?.jobs.history.add(item) }
         shelf.onUndo = { [weak self] outputs in
@@ -77,6 +78,11 @@ final class AppCoordinator: PanelHost {
             return nil
         }
         wheel.onSwitched = { [weak self] kind in self?.tutorial?.wheelSwitched(kind) }
+        shelf.onPreviewAnswer = { [weak self] place, yes in
+            guard let self else { return false }
+            guard yes else { wheel.previews.turnOff(place); return false }
+            return await wheel.previews.turnOn(place)
+        }
         shelf.onTurnOff = { [weak self] in
             guard let self else { return }
             settings.set(false, for: SettingsKeys.afterShelf)
@@ -112,7 +118,8 @@ final class AppCoordinator: PanelHost {
                     // Undo puts the result in the Trash and brings back an original that went there.
                     let oneToOne = r.outputs.count == r.outcomes.filter { !$0.outputs.isEmpty }.count
                     shelf.show(r.outputs, accent: accent, bytesIn: oneToOne ? r.outcomes.filter { !$0.outputs.isEmpty }.reduce(0) { $0 + $1.bytesIn } : nil,
-                               undoable: true)
+                               undoable: true,
+                               offer: r.outcomes.first { !$0.outputs.isEmpty }?.inputs.first.flatMap(wheel.previews.offer(after:)))
                 } else if event.interactive, r.outputs.isEmpty, let note = r.notes.first {
                     // Nothing written (already small, say): say so where the user is looking.
                     let detail = note.hasPrefix("Kept the original: ") ? String(note.dropFirst("Kept the original: ".count)) : note
@@ -187,6 +194,8 @@ final class AppCoordinator: PanelHost {
     func receive(_ urls: [URL], from source: FileSource) {
         guard !urls.isEmpty else { return }
         recentFiles = urls
+        // Opened with the app or dropped on its icon: that is permission to read them.
+        if [.launch, .openEvent, .statusIcon].contains(source) { PreviewAccess.handOver(urls) }
         Log.app.notice("Received \(urls.count, privacy: .public) file(s) via \(source.rawValue, privacy: .public): \(urls.map(\.lastPathComponent).joined(separator: ", "), privacy: .private)")
         // Files handed over by Open, Open With, a second launch, the Service or
         // the menu bar icon open the wheel in click mode at the pointer.
@@ -315,11 +324,12 @@ final class AppCoordinator: PanelHost {
         open.message = "Choose files to convert"
         guard open.runModal() == .OK, !open.urls.isEmpty else { return }
         recentFiles = open.urls
+        PreviewAccess.handOver(open.urls)
         then(open.urls)
     }
 
     func panelOpenWheel(files: [URL]) {
-        receive(files, from: .openEvent)
+        receive(files, from: .panel)
     }
 
     func panelOpenDialog(_ action: WheelAction, files: [URL]) {

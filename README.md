@@ -57,7 +57,7 @@ There are **three wheels**, one per key, and keycaps above the wheel always show
 | **⌃ Control** | **Actions** | AirDrop, Copy, Zip, Copy path, **Stash**, **Rename**, Mail, Terminal, Move to… *(works on folders too)* |
 
 Tap another key while the wheel is open and it switches in place. Every key can be changed or
-turned off in Settings.
+turned off in Settings. New to it? Rest for a moment while you drag and a small label says which key to tap.
 
 ## Why not just use a website?
 
@@ -162,8 +162,9 @@ click *Copy for the app*, paste it into Settings → Appearance.
 
 **Your files never leave your Mac.** No uploads, no account, no analytics.
 
-- Needs **no Accessibility, Input Monitoring or Screen Recording permission**. The first time you drag a
-  file from a folder like Desktop, Documents or Downloads, macOS may ask to let Circularity use that folder.
+- Needs **no Accessibility, Input Monitoring or Screen Recording permission**. Dropping a
+  file on the wheel is all it takes to convert it. If you choose to see your photos and files in the wheel
+  while you drag, macOS asks first, once for each folder like Desktop, Documents or Downloads.
 - Converts with Apple's own frameworks (ImageIO, PDFKit, AVFoundation, Vision, WebKit,
   `textutil`, Quick Look's Office engine). No bundled FFmpeg, nothing downloaded.
 - Goes online for one thing only, **updates**, which are **off unless you turn them on**. Then it
@@ -198,6 +199,14 @@ and a half-finished file is never left behind.
 <summary><b>Will ⌘ or ⇧ interfere with normal Finder drags?</b></summary>
 No. A key you're already holding when the drag starts (Finder's ⌘-drag to move, say) is ignored until
 you let go and tap it again. You can change every key, add a delay, or exclude apps.
+</details>
+
+<details>
+<summary><b>Why does the wheel show a plain icon instead of my photo?</b></summary>
+macOS protects folders like Desktop, Documents and Downloads, so Circularity doesn't open a file there until
+you drop it. After your first conversion the result card asks <b>"Show your photos and files in the wheel?"</b>
+Click <b>Show them</b> and macOS asks once for that folder. You can change your mind in Settings → Wheel.
+Converting works either way.
 </details>
 
 <details>

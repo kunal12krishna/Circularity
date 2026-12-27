@@ -26,7 +26,7 @@ Optional live log in a second Terminal window (use the full path: zsh has its ow
 
 | # | Do this | Expect |
 |---|---|---|
-| 1 | Drag any image from Finder. Partway through the drag, tap **Shift** (press and release). Keep the mouse button down. | The wheel blooms at the pointer. No Accessibility, Input Monitoring or Screen Recording dialog appears. The first time for a file in Desktop, Documents or Downloads, macOS may ask to let Circularity use that folder. |
+| 1 | Drag any image from Finder. Partway through the drag, tap **Shift** (press and release). Keep the mouse button down. | The wheel blooms at the pointer. No dialog appears, in any folder. |
 | 2 | Still dragging, move over the segments. | The hovered segment turns orange and bulges, the others dim, the centre says e.g. "CONVERT TO / JPG". You feel a light tick on each change (Force Touch trackpads). |
 | 3 | Rest on **More** (bottom). | Six (or five) round chips fan out below the ring. Near the bottom of the screen they appear above it instead. |
 | 4 | Release over **JPG**. | The thumbnail flies into the segment and the wheel fades. The menu bar menu now says "Last choice: Convert to JPG — <name>". **No file is converted yet** (milestone d). The original is untouched. |
@@ -50,7 +50,7 @@ Optional live log in a second Terminal window (use the full path: zsh has its ow
 | # | Do this | Expect |
 |---|---|---|
 | 19 | Menu → **Use ⌃⌥C for Finder Selection…** | A dialog says "⌃⌥C is ready" and offers **Relaunch Finder** (Finder only reads new shortcuts when it starts; its windows reopen by themselves). Afterwards the menu item shows a tick. If macOS refused the change, Keyboard Shortcuts settings open instead: go to **Services → Files and Folders → Convert with Circularity** and set ⌃⌥C yourself. |
-| 20 | Select an image in Finder and press **⌃⌥C**. | The wheel opens at the pointer in click mode (macOS may ask for the folder the first time). Hover and click a segment, or use the arrow keys and Return; Esc or a click outside cancels. |
+| 20 | Select an image in Finder and press **⌃⌥C**. | The wheel opens at the pointer in click mode, with no prompt. Hover and click a segment, or use the arrow keys and Return; Esc or a click outside cancels. |
 | 21 | Right-click an image in Finder → **Quick Actions** (or **Services**) → **Convert with Circularity**. | Same click-mode wheel. If the entry is missing, run `/System/Library/CoreServices/pbs -update` once and try again. |
 | 22 | `open -a "$APP" ~/Desktop/<file>` | Same click-mode wheel. |
 
@@ -155,3 +155,28 @@ Quit the app first and relaunch the new build (`open build/DerivedData/Build/Pro
 | 81 | On the website: Theme builder → choose a look → **Copy theme**. In the app: Settings → Appearance → **Paste theme**. | The wheel takes the accent, layout, sizes and fonts; nothing else changes. |
 | 82 | Settings → Menu Bar → Layout Tabs, then Colours Automatic / Dark / Light / Match macOS (with the neon accent). | Every combination is readable: the frosted window, cards and text change together, live while the panel is open. Links and "Space saved" stay readable on light. |
 | 83 | Build the website: `./scripts/build-website.sh`, open `website/public/index.html`. | A complete page with an icon; the Download button uses DOWNLOAD_URL (or the GitHub remote). |
+
+## Folder prompts (0.5.1)
+
+Run `scripts/folder-prompt-test.sh start` first (it needs a Debug build), and `finish` afterwards.
+
+| # | Do this | Expect |
+|---|---|---|
+| F1 | Drag `one.jpg` from the test folder on the Desktop, tap Shift, hover JPG. | No prompt. The centre shows the file type's icon and the name; no "about … MB", no before/after close-up. |
+| F2 | Drop it on PNG. | It converts, still with no prompt. The result card asks "Show your photos and files in the wheel?" and stays until you answer or close it. |
+| F3 | Click **Show them**, then **Allow** in macOS's prompt (it says why). | The card says "Done". The next Desktop drag shows the picture, sizes and close-up. |
+| F4 | In Downloads: convert a file, then click **No thanks**. | No prompt, and no question after the next conversion there. Settings → Wheel has the switch. |
+| F5 | Settings → Wheel → Show your photos and files in the wheel: turn Documents on, then choose **Don't Allow**. | The switch goes back off, with a button to System Settings. |
+
+## Gesture hint
+
+Same setup: `scripts/folder-prompt-test.sh build`, then `start`, and `finish` afterwards.
+
+| # | Do this | Expect |
+|---|---|---|
+| H1 | Drag a photo and rest for about half a second. | "Tap ⇧ to convert" appears beside the pointer, with no prompt from macOS. |
+| H2 | Keep holding still for 2 seconds, then rest again in the same drag. | It goes, and doesn't come back in this drag. |
+| H3 | Drag again, rest, then tap Shift. | The label goes as the wheel opens. |
+| H4 | Drag a photo onto a Finder folder while the label shows, and drop. | The file moves as usual: the label is never in the way. |
+| H5 | Drag a folder and rest. | No label. |
+| H6 | Convert twice from the wheel, then drag and rest. | No label, ever again, until Settings → Gesture → Reset. |

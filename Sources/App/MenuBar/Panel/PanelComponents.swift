@@ -247,7 +247,7 @@ struct FileThumb: View {
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: corner))
         .task(id: url) {
-            guard let url, DraggedFiles.type(of: url).conforms(to: .image) else { return }
+            guard let url, DraggedFiles.type(of: url).conforms(to: .image), PreviewAccess.mayShow(url) else { return }
             let px = Int(size * 2)
             let made = await Task.detached(priority: .utility) { UncheckedSendable(Thumbnails.image(url, maxPixel: px)) }.value
             image = made.value

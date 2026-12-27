@@ -6,6 +6,25 @@ import CircularityEngine
 /// its NSDraggingDestination methods with a simulated drag carrying a real
 /// file. Needs no permission. Level 2 (real synthetic mouse events) needs
 /// Accessibility for the test runner and is documented in docs/MANUAL-TESTS.md.
+/// Stands in for macOS's folder prompt: counts how often it would appear.
+nonisolated private final class AskCounter: @unchecked Sendable {
+    private let lock = NSLock()
+    private var times = 0
+    private var says = true
+    var count: Int { lock.withLock { times } }
+    var allow: Bool {
+        get { lock.withLock { says } }
+        set { lock.withLock { says = newValue } }
+    }
+    func answer() -> Bool { lock.withLock { times += 1; return says } }
+}
+
+@MainActor private func savePicture(of view: NSView?, to url: URL) {
+    guard let view, let layer = view.layer ?? view.superview?.layer,
+          let image = renderImage(size: view.bounds.size, scale: 2, { layer.render(in: $0) }) else { return }
+    try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?.write(to: url)
+}
+
 enum DragTest {
     static func run() {
         Task { @MainActor in
@@ -406,6 +425,171 @@ enum DragTest {
         wheel.hide(animated: false)
         try? await Task.sleep(nanoseconds: 200_000_000)
 
+        // A guarded folder (Desktop, say) that isn't allowed: nothing is read before the drop.
+        let guarded = PreviewPlace(id: "desktop", name: "Desktop", root: file.deletingLastPathComponent())
+        let asked = AskCounter()
+        wheel.previews.place = { _ in guarded }
+        wheel.previews.ask = { _ in asked.answer() }
+        let pictures = ProcessInfo.processInfo.environment["CIRCULARITY_SHELF_PNG"].map { URL(fileURLWithPath: $0) }
+        for layout in ["halo", "ring", "orbit"] {
+            settings.set(layout, for: SettingsKeys.wheelLayout)
+            await show()
+            wheel.dragPointer(at: segment(1))
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            check(wheel.filesOpened == 0 && !wheel.isLoupeVisible, "\(layout): not allowed yet, so dragging opens no file (\(wheel.filesOpened))")
+            if let pictures { savePicture(of: NSApp.windows.first { $0 is WheelPanel }?.contentView, to: pictures.appendingPathComponent("wheel-icon-\(layout).png")) }
+            wheel.switchTo(.tools)
+            check(wheel.filesOpened == 0, "\(layout): …nor does switching wheels")
+            wheel.hide(animated: false)
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
+        for mode in [WheelController.Mode.drag, .click] {
+            let folder = URL(fileURLWithPath: file.deletingLastPathComponent().path, isDirectory: true)
+            PreviewAccess.handOver([folder])
+            wheel.show(DraggedFiles(urls: [folder]), at: center, mode: mode)
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            check(wheel.filesOpened == 0, "a folder is never opened for its picture (\(mode))")
+            wheel.show(DraggedFiles(urls: [file, smaller, file]), at: center, mode: .drag)
+            try? await Task.sleep(nanoseconds: 200_000_000)
+            check(wheel.filesOpened == 0, "…nor are several files")
+            wheel.hide(animated: false)
+            try? await Task.sleep(nanoseconds: 150_000_000)
+        }
+        settings.remove(SettingsKeys.wheelLayout.name)
+        await show()
+        wheel.dragPointer(at: segment(1))
+        check(wheel.performDrop(info, at: segment(1)) && finished?.files == [file] && finished?.action == .convert(.jpg),
+              "…and dropping there still converts the file")
+        try? await Task.sleep(nanoseconds: 400_000_000)
+        check(asked.count == 0, "…without macOS being asked for the folder")
+
+        // The question on the result card. A no is final; only a yes lets macOS ask.
+        shelf.onPreviewAnswer = { place, yes in
+            guard yes else { wheel.previews.turnOff(place); return false }
+            return await wheel.previews.turnOn(place)
+        }
+        let offer = wheel.previews.offer(after: file)
+        shelf.show([smaller], accent: .systemPink, undoable: true, offer: offer)
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        check(shelf.question == "Show your photos and files in the wheel?", "after a conversion the card asks (\(shelf.question ?? "nothing"))")
+        try? await Task.sleep(nanoseconds: UInt64((DropShelf.lifetime + 1.5) * 1_000_000_000))
+        check(shelf.question != nil && !shelf.holdsEscape, "it waits for an answer instead of leaving after \(Int(DropShelf.lifetime)) s, and gives Esc back meanwhile")
+        shelf.wheelOpened()
+        check(shelf.question != nil, "…even when the next drag opens the wheel")
+        shelf.show([file], accent: .systemPink, undoable: true)
+        check(shelf.question != nil, "…and through the next conversion")
+        if let pictures { savePicture(of: shelf.contentForTests, to: pictures.appendingPathComponent("shelf-offer.png")) }
+        shelf.answer(false)
+        try? await Task.sleep(nanoseconds: 200_000_000)
+        check(asked.count == 0 && shelf.question == nil && wheel.previews.offer(after: file) == nil, "No thanks: macOS isn't asked, and neither is the user again")
+        shelf.hide()
+        shelf.show([smaller], accent: .systemPink, undoable: true)
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        check(shelf.question == nil && shelf.isShowing, "the next card has no question")
+        shelf.hide()
+
+        settings.remove(SettingsKeys.previewPlaces.name)
+        asked.allow = false
+        shelf.show([smaller], accent: .systemPink, undoable: true, offer: wheel.previews.offer(after: file))
+        shelf.answer(true)
+        check(!shelf.holdsEscape, "while macOS asks, Esc belongs to its prompt")
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        check(asked.count == 1 && !wheel.previews.mayRead(file) && wheel.previews.offer(after: file) == nil, "Show them, then Don't Allow: stays off, not asked again")
+        shelf.hide()
+
+        asked.allow = true
+        let allowed = await wheel.previews.turnOn(guarded) // the switch in Settings
+        await show()
+        wheel.dragPointer(at: segment(1))
+        for _ in 0..<20 where !wheel.isLoupeVisible { try? await Task.sleep(nanoseconds: 100_000_000) }
+        check(allowed && wheel.filesOpened > 0 && wheel.isLoupeVisible, "allowed: the picture, sizes and close-up are back")
+        wheel.hide(animated: false)
+        check(!PreviewAccess(settings: settings, identity: "another build").isOn(guarded), "an update that macOS treats as a new app starts from the icon again")
+        settings.remove(SettingsKeys.previewPlaces.name)
+        wheel.previews.place = PreviewAccess.place(of:)
+        check(PreviewAccess.place(of: file) == nil, "a temporary folder needs no permission")
+        check(PreviewAccess.place(of: FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop/x.png"))?.id == "desktop"
+              && PreviewAccess.appIdentity.count > 12, "Desktop is recognised, and the app knows which build it is (\(PreviewAccess.appIdentity.prefix(14))…)")
+        for key in ["NSDesktopFolderUsageDescription", "NSDocumentsFolderUsageDescription", "NSDownloadsFolderUsageDescription"] {
+            check(Bundle.main.object(forInfoDictionaryKey: key) as? String == "Circularity uses this to show a preview of your file in the wheel.", "\(key) explains why")
+        }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+
+        // The gesture hint: "Tap ⇧ to convert" when a file drag pauses. The file doesn't even exist, so nothing can be read.
+        for key in [SettingsKeys.hintDrags.name, SettingsKeys.hintConversions.name, SettingsKeys.wheelUsage.name] { settings.remove(key) }
+        let hint = GestureHint(settings: settings)
+        check(settings.value(SettingsKeys.hintConversions) == 0, "hint: someone new starts at zero")
+        let board = NSPasteboard(name: NSPasteboard.Name("\(AppIdentity.bundleID).hint-test"))
+        func drag(_ paths: [String]) {
+            board.clearContents()
+            board.declareTypes([NSPasteboard.PasteboardType("NSFilenamesPboardType")], owner: nil)
+            board.setPropertyList(paths, forType: NSPasteboard.PasteboardType("NSFilenamesPboardType"))
+        }
+        var clock: TimeInterval = 1000
+        /// Moves for a moment, then rests for `rest` seconds.
+        func pointer(rest: TimeInterval) {
+            for i in 0..<20 { clock += 0.016; hint.moved(to: CGPoint(x: center.x + CGFloat(i) * 9, y: center.y), time: clock) }
+            let end = clock + rest
+            while clock < end { clock += 0.016; hint.moved(to: CGPoint(x: center.x + 171, y: center.y), time: clock) }
+        }
+        let nowhere = "/Users/nobody/Desktop/holiday.heic"
+        drag([nowhere])
+        hint.dragBegan(board, key: "shift")
+        pointer(rest: 0.3)
+        check(!hint.isShowing, "hint: not before the pointer rests")
+        // Whether the app is active depends on what else is going on; the hint must not change it.
+        let before = (active: NSApp.isActive, key: NSApp.keyWindow, front: NSWorkspace.shared.frontmostApplication?.processIdentifier)
+        pointer(rest: 0.45)
+        let after = (active: NSApp.isActive, key: NSApp.keyWindow, front: NSWorkspace.shared.frontmostApplication?.processIdentifier)
+        check(hint.textForTests == "Tap ⇧ to convert", "hint: shows after 0.4 s, for a file that isn't even there (\(hint.textForTests ?? "nothing"))")
+        let hintPanel = hint.panelForTests
+        check(hintPanel?.ignoresMouseEvents == true && hintPanel?.canBecomeKey == false && hintPanel?.styleMask.contains(.nonactivatingPanel) == true
+              && before.active == after.active && before.key === after.key && before.front == after.front && after.key !== hintPanel,
+              "hint: the mouse and the drag go straight through it, and it takes no focus")
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        if let pictures, let view = hintPanel?.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: pictures.appendingPathComponent("hint.png"))
+        }
+        pointer(rest: 2.1)
+        check(!hint.isShowing, "hint: gone after 2 s")
+        pointer(rest: 1)
+        check(!hint.isShowing && settings.value(SettingsKeys.hintDrags) == 1, "hint: once per drag")
+        hint.dragBegan(board, key: "option")
+        pointer(rest: 0.5)
+        check(hint.textForTests == "Tap ⌥ to convert", "hint: names the user's own key")
+        hint.end() // what opening the wheel and letting go both do
+        check(!hint.isShowing, "hint: goes when the wheel opens or the drag ends")
+        for (label, paths, key) in [("a folder", ["/Users/nobody/Desktop/Folder"], "shift"), ("a zip", ["/a/b.zip"], "shift"), ("no key", [nowhere], nil)] as [(String, [String], String?)] {
+            drag(paths)
+            hint.dragBegan(board, key: key)
+            pointer(rest: 0.6)
+            check(!hint.isShowing, "hint: none for \(label)")
+        }
+        drag([nowhere])
+        settings.set(false, for: SettingsKeys.hintEnabled)
+        hint.dragBegan(board, key: "shift")
+        pointer(rest: 0.6)
+        check(!hint.isShowing, "hint: none when it's switched off")
+        settings.remove(SettingsKeys.hintEnabled.name)
+        for _ in 0..<6 { hint.dragBegan(board, key: "shift"); pointer(rest: 0.5); hint.end() }
+        check(settings.value(SettingsKeys.hintDrags) == 5, "hint: on five drags at most (\(settings.value(SettingsKeys.hintDrags)))")
+        settings.set(0, for: SettingsKeys.hintDrags)
+        for _ in 0..<2 {
+            await show()
+            _ = wheel.performDrop(info, at: segment(1))
+            try? await Task.sleep(nanoseconds: 350_000_000)
+        }
+        hint.dragBegan(board, key: "shift")
+        pointer(rest: 0.6)
+        check(!hint.isShowing && settings.value(SettingsKeys.hintConversions) == 2, "hint: over for good after two conversions from the wheel")
+        settings.set(["convert.jpg": 12], for: SettingsKeys.wheelUsage)
+        settings.remove(SettingsKeys.hintConversions.name)
+        _ = GestureHint(settings: settings)
+        check(settings.value(SettingsKeys.hintConversions) == 2, "hint: never for someone who already used the wheel")
+        settings.remove(SettingsKeys.wheelUsage.name)
+        board.releaseGlobally()
+
         // 2. Drop on the centre cancels.
         await show()
         wheel.dragPointer(at: point(.zero))
@@ -457,12 +641,20 @@ enum DragTest {
               "release over PNG without a delivered drop still converts to PNG (got \(finished?.label ?? "nothing"))")
 
         // 6. Click mode (⌃⌥C, Open With): hover then click a segment.
-        finished = nil
-        wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
-        try? await Task.sleep(nanoseconds: 350_000_000)
-        wheel.clickPointer(at: segment(1))
-        wheel.click(at: segment(1))
-        try? await Task.sleep(nanoseconds: 300_000_000)
+        // In click mode the wheel listens to the real keyboard: if someone presses ⌘ or ⌃ just now it rightly
+        // switches, so that round doesn't count.
+        for round in 1...4 {
+            finished = nil
+            wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard wheel.isVisible else { print("      (round \(round): a real click elsewhere closed the wheel, trying again)"); continue }
+            let kind = wheel.kind
+            wheel.clickPointer(at: segment(1))
+            wheel.click(at: segment(1))
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if kind == .convert { break }
+            print("      (round \(round): a real key press switched to \(kind), trying again)")
+        }
         check(finished?.action == .convert(.jpg), "click mode: clicking JPG chooses JPG (got \(finished?.label ?? "nothing"))")
 
         // Text from a picture, through JobCenter exactly as the Text button runs it.
@@ -530,9 +722,14 @@ enum DragTest {
         try? await Task.sleep(nanoseconds: 400_000_000)
 
         // Click mode: a wheel key switches too.
-        finished = nil
-        wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
-        try? await Task.sleep(nanoseconds: 350_000_000)
+        for round in 1...4 {
+            finished = nil
+            wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            if wheel.isVisible { break }
+            print("      (round \(round): a real click elsewhere closed the wheel, trying again)")
+        }
+        wheel.modifiersChanged([]) // whatever is held on the real keyboard doesn't count
         wheel.modifiersChanged(.control)
         check(wheel.kind == .actions, "click mode: ⌃ switches to Actions")
         wheel.modifiersChanged([])

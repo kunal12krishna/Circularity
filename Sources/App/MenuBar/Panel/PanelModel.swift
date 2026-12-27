@@ -358,6 +358,7 @@ final class PanelModel: ObservableObject {
         dropTargeted = false
         dropMode = false
         guard !files.isEmpty else { return }
+        PreviewAccess.handOver(files)
         guard let index, let slot = miniSlots[index] else {
             host?.panelOpenWheel(files: files) // centre "Drop": the full wheel
             return

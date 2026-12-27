@@ -29,11 +29,14 @@ final class GestureController {
     private var checkedChangeCount = -1
     private var report = DragReport()
     private var selfCheckLogged = false
+    /// "Tap ⇧ to convert" for people new to the gesture.
+    let hint: GestureHint
 
     init(settings: SettingsStore, wheel: WheelController) {
         self.settings = settings
         self.wheel = wheel
         policy = TriggerPolicy(settings: settings)
+        hint = GestureHint(settings: settings)
         wheel.onDragDismissed = { [weak self] in self?.wheelDismissed() }
     }
 
@@ -140,6 +143,7 @@ final class GestureController {
         }
         Log.gesture.notice("File drag detected: \(verdict.reason, privacy: .public)")
         send(.fileDragDetected(allowed: verdict.isAllowed, time: now))
+        if machine.phase == .fileDrag { hint.dragBegan(pasteboard, key: keyMap.key(for: .convert)) }
     }
 
     private func sample() {
@@ -155,6 +159,7 @@ final class GestureController {
         checkPasteboard()
         send(.keysChanged(keysDown, time: t))
         send(.tick(time: t))
+        if machine.phase == .fileDrag { hint.moved(to: location, time: t) } else { hint.end() }
     }
 
     private func wheelDismissed() {
@@ -173,11 +178,13 @@ final class GestureController {
             startSampling()
         case .stopSampling:
             stopSampling()
+            hint.end()
             if report.fileDrag {
                 Log.gesture.notice("Drag ended: \(self.report.draggedEvents, privacy: .public) global drag events, \(self.report.samples, privacy: .public) samples, wheel \(self.report.opened?.rawValue ?? "not opened", privacy: .public)")
                 onDragReport?(report)
             }
         case let .showWheel(point, reason, kind):
+            hint.end()
             let files = DraggedFiles.read(NSPasteboard(name: .drag))
             report.opened = reason
             report.items = files.count

@@ -59,8 +59,12 @@ final class WheelController {
     /// never closes a newer one.
     private var generation = 0
 
+    /// Which folders the wheel may read before a drop.
+    let previews: PreviewAccess
+
     init(settings: SettingsStore) {
         self.settings = settings
+        previews = PreviewAccess(settings: settings)
     }
 
     /// Creates the (hidden, empty) panel at launch so it is a known drop target
@@ -79,6 +83,7 @@ final class WheelController {
         self.kind = kind
         previewTask?.cancel()
         previewFrames = nil
+        filesOpened = 0
         clickKeysDown = GestureController.keyMap(settings).kinds(down: GestureController.names(NSEvent.modifierFlags))
         finishing = false
         lastDragPoint = nil
@@ -369,8 +374,27 @@ final class WheelController {
                           detail: size.isEmpty ? "" : "\(size) total", count: count, thumbnail: nil, clickMode: clickMode)
     }
 
+    /// Whether the wheel may open the file now, before it is dropped (picture, estimates, close-ups).
+    /// In a guarded folder that isn't allowed yet, reading would bring up macOS's prompt mid-drag.
+    /// Click mode usually has files that were already dropped or opened, which is permission enough.
+    private var readsBeforeDrop: Bool {
+        guard let url = files.urls.first else { return false }
+        return (mode == .click && PreviewAccess.wasHandedOver(url)) || previews.mayRead(url)
+    }
+
+    /// For tests: how many times the wheel opened a file since it was shown.
+    private(set) var filesOpened = 0
+
     private func requestThumbnail(size: CGFloat, scale: CGFloat) {
         guard let url = files.urls.first else { return }
+        // A folder's picture is a folder icon either way, and asking for it would open the folder.
+        guard readsBeforeDrop, !DraggedFiles.type(of: url).conforms(to: .folder) else {
+            renderer?.setThumbnail(PreviewAccess.typeIcon(for: url, side: size, scale: scale))
+            Log.wheel.notice("The centre shows an icon, nothing was opened (\(PreviewAccess.place(of: url)?.id ?? "a folder", privacy: .public))")
+            return
+        }
+        filesOpened += 1
+        Log.wheel.notice("The centre shows the file itself")
         // Images: a tiny ImageIO decode. QuickLook (heavier) only for documents.
         if DraggedFiles.type(of: url).conforms(to: .image) {
             let maxPixel = Int(size * scale)
@@ -421,7 +445,7 @@ final class WheelController {
     /// Hovering GIF on a video plays a little preview in the centre.
     private func updateGIFPreview() {
         let hoversGIF = menu.slot(for: state.hover)?.action == .convert(.gif)
-        guard hoversGIF, files.urls.count == 1, let url = files.urls.first,
+        guard readsBeforeDrop, hoversGIF, files.urls.count == 1, let url = files.urls.first,
               SlotProvider.kind(of: DraggedFiles.type(of: url)) == .video else {
             renderer?.playThumbnail(nil)
             return
@@ -431,6 +455,7 @@ final class WheelController {
             return
         }
         guard previewTask == nil else { return }
+        filesOpened += 1
         let size = geometry.orbDiameter * geometry.scale * contentsScale
         previewTask = Task { [weak self] in
             let frames = await MediaSupport.previewFrames(url, count: 16, maxPixel: size)
@@ -442,13 +467,16 @@ final class WheelController {
 
     /// "about 2.9 MB" for each format slot, computed off the main thread.
     private func requestEstimates() {
+        guard readsBeforeDrop else { return }
         if files.urls.count == 1, let url = files.urls.first,
            [.video, .audio].contains(SlotProvider.kind(of: DraggedFiles.type(of: url))) {
+            filesOpened += 1
             requestMediaEstimates(url)
             return
         }
         guard files.urls.count == 1, let url = files.urls.first,
               DraggedFiles.type(of: url).conforms(to: .image) else { return }
+        filesOpened += 1
         let formats = (menu.ring.compactMap { $0 } + menu.fan).compactMap { slot -> OutputFormat? in
             if case let .convert(f) = slot.action { return f }
             return nil
@@ -596,7 +624,7 @@ final class WheelController {
 
     /// The before/after close-up beside a hovered JPG / HEIC / Compress segment.
     private func updateLoupe() {
-        guard settings.value(SettingsKeys.beforeAfter), !state.fanOpen, files.urls.count == 1, let url = files.urls.first,
+        guard readsBeforeDrop, settings.value(SettingsKeys.beforeAfter), !state.fanOpen, files.urls.count == 1, let url = files.urls.first,
               case let .segment(i) = state.hover, let slot = menu.ring[i],
               let spec = BeforeAfterLoupe.spec(for: slot.action, url: url, settings: settings) else {
             loupe.hide()
@@ -605,6 +633,7 @@ final class WheelController {
         if loupe.layer.superlayer == nil || loupe.layer.superlayer?.sublayers?.last !== loupe.layer {
             layerView?.layer?.addSublayer(loupe.layer) // on top of the renderer
         }
+        filesOpened += 1
         let s = geometry.scale, size = geometry.size, half = 68 * s + 6
         let o = WheelGeometry.offset(radius: geometry.outerExtent + 70 * s, angle: WheelGeometry.midAngle(ofSlot: i))
         let center = CGPoint(x: min(max(size / 2 + o.x, half), size - half), y: min(max(size / 2 - o.y, half), size - half))
@@ -638,6 +667,7 @@ final class WheelController {
         guard isVisible, !finishing else { return false }
         let t = target(at: point)
         let dropped = DraggedFiles.read(info.draggingPasteboard)
+        PreviewAccess.handOver(dropped.urls) // from here on, reading them never prompts
         guard let slot = menu.slot(for: t), slot.action != .more else {
             finish(WheelChoice(action: nil, label: "Cancel", files: [], count: files.count), target: t, cursor: nil)
             return false // nothing happens; the source animates the drag back
@@ -769,6 +799,10 @@ final class WheelController {
         var counts = settings.value(SettingsKeys.wheelUsage)
         counts[action.usageKey, default: 0] += 1
         settings.set(counts, for: SettingsKeys.wheelUsage)
+        // The hint's job is done once someone converts by dragging.
+        if mode == .drag, kind != .actions {
+            settings.set(max(0, settings.value(SettingsKeys.hintConversions)) + 1, for: SettingsKeys.hintConversions)
+        }
     }
 
     // MARK: Outside clicks (click mode)
@@ -805,9 +839,15 @@ final class WheelController {
 
     // MARK: Accessibility
 
+    /// Kept while the wheel shows: VoiceOver only borrows them, so without this they were gone before it could press one.
+    private var spokenButtons: [WheelAccessibilityElement] = []
+    private var spokenFor = ""
+
     func accessibilityElements() -> [Any] {
-        guard isVisible, let host, let window = host.window else { return [] }
-        var elements: [Any] = []
+        guard isVisible, let host, let window = host.window else { spokenButtons = []; spokenFor = ""; return [] }
+        let now = "\(generation) \(kind) \(state.fanOpen)"
+        if now == spokenFor { return spokenButtons }
+        var elements: [WheelAccessibilityElement] = []
         let s = geometry.scale
         func screenRect(_ offset: CGPoint, _ size: CGFloat) -> CGRect {
             let p = CGPoint(x: geometry.size / 2 + offset.x, y: geometry.size / 2 - offset.y)
@@ -830,6 +870,8 @@ final class WheelController {
         elements.append(WheelAccessibilityElement(label: "Cancel", frame: screenRect(.zero, geometry.orbDiameter * s), parent: host) { [weak self] in
             self?.choose(.centre)
         })
+        spokenButtons = elements
+        spokenFor = now
         return elements
     }
 }

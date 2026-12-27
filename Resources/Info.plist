@@ -36,10 +36,22 @@
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Circularity uses this to show a preview of your file in the wheel.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Circularity uses this to show a preview of your file in the wheel.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Circularity uses this to show a preview of your file in the wheel.</string>
+	<key>NSFileProviderDomainUsageDescription</key>
+	<string>Circularity uses this to show a preview of your file in the wheel.</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>© 2026 Kunal Krishna. MIT licence.</string>
+	<key>NSNetworkVolumesUsageDescription</key>
+	<string>Circularity uses this to show a preview of your file in the wheel.</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>Circularity uses this to show a preview of your file in the wheel.</string>
 	<key>NSServices</key>
 	<array>
 		<dict>
