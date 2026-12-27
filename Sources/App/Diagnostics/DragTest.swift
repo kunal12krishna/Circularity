@@ -537,10 +537,14 @@ enum DragTest {
         hint.dragBegan(board, key: "shift")
         pointer(rest: 0.3)
         check(!hint.isShowing, "hint: not before the pointer rests")
+        // Whether the app is active depends on what else is going on; the hint must not change it.
+        let before = (active: NSApp.isActive, key: NSApp.keyWindow, front: NSWorkspace.shared.frontmostApplication?.processIdentifier)
         pointer(rest: 0.45)
+        let after = (active: NSApp.isActive, key: NSApp.keyWindow, front: NSWorkspace.shared.frontmostApplication?.processIdentifier)
         check(hint.textForTests == "Tap ⇧ to convert", "hint: shows after 0.4 s, for a file that isn't even there (\(hint.textForTests ?? "nothing"))")
         let hintPanel = hint.panelForTests
-        check(hintPanel?.ignoresMouseEvents == true && hintPanel?.canBecomeKey == false && hintPanel?.styleMask.contains(.nonactivatingPanel) == true && !NSApp.isActive,
+        check(hintPanel?.ignoresMouseEvents == true && hintPanel?.canBecomeKey == false && hintPanel?.styleMask.contains(.nonactivatingPanel) == true
+              && before.active == after.active && before.key === after.key && before.front == after.front && after.key !== hintPanel,
               "hint: the mouse and the drag go straight through it, and it takes no focus")
         try? await Task.sleep(nanoseconds: 250_000_000)
         if let pictures, let view = hintPanel?.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
@@ -637,12 +641,20 @@ enum DragTest {
               "release over PNG without a delivered drop still converts to PNG (got \(finished?.label ?? "nothing"))")
 
         // 6. Click mode (⌃⌥C, Open With): hover then click a segment.
-        finished = nil
-        wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
-        try? await Task.sleep(nanoseconds: 350_000_000)
-        wheel.clickPointer(at: segment(1))
-        wheel.click(at: segment(1))
-        try? await Task.sleep(nanoseconds: 300_000_000)
+        // In click mode the wheel listens to the real keyboard: if someone presses ⌘ or ⌃ just now it rightly
+        // switches, so that round doesn't count.
+        for round in 1...4 {
+            finished = nil
+            wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard wheel.isVisible else { print("      (round \(round): a real click elsewhere closed the wheel, trying again)"); continue }
+            let kind = wheel.kind
+            wheel.clickPointer(at: segment(1))
+            wheel.click(at: segment(1))
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            if kind == .convert { break }
+            print("      (round \(round): a real key press switched to \(kind), trying again)")
+        }
         check(finished?.action == .convert(.jpg), "click mode: clicking JPG chooses JPG (got \(finished?.label ?? "nothing"))")
 
         // Text from a picture, through JobCenter exactly as the Text button runs it.
@@ -710,9 +722,14 @@ enum DragTest {
         try? await Task.sleep(nanoseconds: 400_000_000)
 
         // Click mode: a wheel key switches too.
-        finished = nil
-        wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
-        try? await Task.sleep(nanoseconds: 350_000_000)
+        for round in 1...4 {
+            finished = nil
+            wheel.show(DraggedFiles(urls: [file]), at: center, mode: .click)
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            if wheel.isVisible { break }
+            print("      (round \(round): a real click elsewhere closed the wheel, trying again)")
+        }
+        wheel.modifiersChanged([]) // whatever is held on the real keyboard doesn't count
         wheel.modifiersChanged(.control)
         check(wheel.kind == .actions, "click mode: ⌃ switches to Actions")
         wheel.modifiersChanged([])

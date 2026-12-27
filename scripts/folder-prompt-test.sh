@@ -44,7 +44,12 @@ start)
     done
     date "+%Y-%m-%d %H:%M:%S" > "$STAMP"
     # Through LaunchServices, so macOS judges the app itself and not the Terminal that started it.
-    open -n "$APP" ;;
+    open -n "$APP"
+    # `open` alone doesn't always bring a Finder window up, so ask Finder for one and check.
+    for folder in "${@:-Desktop}"; do
+        osascript -e 'on run a' -e 'tell application "Finder"' -e 'make new Finder window to (POSIX file (item 1 of a) as alias)' \
+            -e 'activate' -e 'return "Finder window: " & name of front Finder window' -e 'end tell' -e 'end run' "$HOME/$folder/$NAME"
+    done ;;
 results)
     /usr/bin/log show --start "$(cat "$STAMP")" --style compact --predicate \
       "(subsystem == '$ID' AND (eventMessage CONTAINS 'Opening the' OR eventMessage CONTAINS 'Drag ended' OR eventMessage CONTAINS 'Hint shown' OR eventMessage CONTAINS 'The centre' OR eventMessage CONTAINS 'result card' OR eventMessage CONTAINS 'answer about' OR eventMessage CONTAINS 'Previews for' OR eventMessage CONTAINS 'Wheel choice' OR eventMessage CONTAINS ' done: ' OR eventMessage CONTAINS ' failed: '))

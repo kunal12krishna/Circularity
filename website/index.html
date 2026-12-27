@@ -1105,7 +1105,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       <div class="win">
         <div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>promises.txt</span><span></span></div>
         <div class="win-body"><ul class="checks">
-          <li>No Accessibility, Input Monitoring or Screen Recording permission. macOS may ask once per folder, like Desktop or Downloads, so the wheel can preview your file.</li>
+          <li>No Accessibility, Input Monitoring or Screen Recording permission. macOS asks for a folder, like Desktop or Downloads, only if you choose to see your photos in the wheel or watch it.</li>
           <li>works on your Mac with Apple's own ImageIO, PDFKit and WebKit</li>
           <li>never changes your original file</li>
           <li>reads the clipboard only when you press ⌃⌥V (Control-Option-V)</li>
@@ -1126,6 +1126,15 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
     <p class="sec-sub">What changed, and when.</p>
     <div class="win"><div class="win-bar"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span><span>changelog.txt</span><span></span></div><div class="win-body">
     <article class="release" style="border-top:0">
+      <div class="rel-meta"><b>0.5.1</b><time datetime="2026-12-27">27 December 2026</time></div>
+      <ul>
+        <li>No more folder prompts while you drag. In folders like Desktop and Downloads the wheel shows a plain icon until you choose to see your photos and files there. Converting works either way.</li>
+        <li>You choose once per folder, on the result card after your first conversion or in Settings, Wheel.</li>
+        <li>A hint for new users: rest while you drag a file and a small label says which key to tap. It stops by itself.</li>
+        <li>VoiceOver can press the wheel's buttons again.</li>
+      </ul>
+    </article>
+    <article class="release">
       <div class="rel-meta"><b>0.5.0</b><time datetime="2026-11-23">23 November 2026</time></div>
       <ul>
         <li>Crop for social: 1:1, 4:5, 16:9 and 9:16 in one go, framed around the subject by on-device saliency, with a preview of each crop.</li>
@@ -1207,7 +1216,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
     <svg class="glyph" style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3 A9 9 0 0 1 20.5 9"/><path d="M20.8 13.5 A9 9 0 0 1 12 21"/><path d="M8.5 20.3 A9 9 0 0 1 3.4 9.5"/></svg>
     <h2 id="getTitle">Drag. Tap. Done.</h2>
     <p>Free for macOS 13 or later, on Apple silicon and Intel. Open the disk image and drag Circularity to Applications.</p>
-    <a class="btn primary dl" id="downloadBtn" href="#install">Download Circularity 0.5.0</a>
+    <a class="btn primary dl" id="downloadBtn" href="#install">Download Circularity 0.5.1</a>
     <p id="downloadNote" role="status"></p>
     <p style="font-size:14px">The first time, macOS asks before opening it, because this early build isn't signed with an Apple Developer ID yet. On macOS 15 and later, open it once, then go to System Settings → Privacy &amp; Security → Open Anyway. On macOS 13 and 14, right-click the app and choose Open.</p>
   </section>
