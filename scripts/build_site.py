@@ -4,10 +4,11 @@
   index.html        the home page; also the one copy of the CSS, nav, footer and shared scripts
   pages/NAME.html   a page's sections, with its title and description in the first comment
   pages/NAME.css|js that page's own styles and script (optional)
-  partials/*.html   pieces used in several places: <!-- include NAME -->
+  partials/*.html   pieces used in several places: <!-- include NAME --> or <!-- include NAME else OTHER -->
 
 The "not signed yet" note is partials/unsigned-note.html and unsigned-faq.html. Once the app is
-notarized, delete those two files: an include whose file is gone leaves nothing behind.
+notarized, delete those two files: the note disappears, and the FAQ shows faq-updates.html instead
+(its wheel has six segments, so it keeps six questions).
 """
 import pathlib, re, sys
 
@@ -18,9 +19,12 @@ read = lambda p: p.read_text(encoding="utf-8")
 
 def include(text):
     def piece(m):
-        f = web / "partials" / f"{m[1]}.html"
-        return read(f).rstrip() if f.exists() else ""
-    return re.sub(r"<!-- include ([\w-]+) -->", piece, text)
+        for name in (m[1], m[2]):
+            f = web / "partials" / f"{name}.html"
+            if name and f.exists():
+                return read(f).rstrip()
+        return ""
+    return re.sub(r"<!-- include ([\w-]+)(?: else ([\w-]+))? -->", piece, text)
 
 src = include(read(web / "index.html"))
 cut = src.index("</style>") + len("</style>")

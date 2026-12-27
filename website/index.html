@@ -43,7 +43,7 @@
   color-scheme: dark;
 }
 /* Every other style: buttons take the style's accent, headings its own weight. */
-:root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) { --cta: var(--accent); --on-cta: var(--on-accent); --display-weight: 800; --nav: color-mix(in srgb, var(--bg) 84%, transparent); }
+:root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) { --accent-text: var(--accent); --cta: var(--accent); --on-cta: var(--on-accent); --display-weight: 800; --nav: color-mix(in srgb, var(--bg) 84%, transparent); }
 :root[data-skin="aqua"] {
   --bg: #D9E3EF; --bg2: #E8EEF6; --panel: #F7F9FC; --panel2: #EAF0F7; --line: rgba(30,50,80,.16);
   --fg: #16202E; --muted: #4E5B6E; --accent: #1C6FE0; --on-accent: #FFFFFF; --danger: #C62828;
@@ -206,7 +206,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .icon-btn { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer; color: var(--fg); }
 :root[data-skin="pixel"] .icon-btn, :root[data-skin="ascii"] .icon-btn { border-radius: 0; }
 
-section { padding-block: clamp(56px, 8vw, 96px); }
+section { padding-block: clamp(56px, 8vw, 96px); scroll-margin-top: 24px; }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; column-gap: clamp(24px, 4vw, 56px); padding-block: clamp(40px, 7vw, 88px) 36px; }
@@ -435,14 +435,6 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 @keyframes float { 50% { translate: 0 -8px; } }
 :root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) .stickers { display: none; }
 
-/* Marquee */
-.marquee { overflow: hidden; border-block: 1px solid var(--line); margin-top: 28px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-.marquee .track { display: flex; width: max-content; gap: 34px; padding: 12px 0; font: 500 13px var(--mono); color: var(--muted); animation: marquee 38s linear infinite; }
-.marquee:hover .track { animation-play-state: paused; }
-.marquee b { color: var(--fg); font-weight: 600; }
-.marquee i { font-style: normal; color: var(--accent-text, var(--accent)); }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
 /* Windows: cards that are little Mac windows */
 .win { border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
 .win-bar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--panel2); font: 500 12px var(--mono); color: var(--muted); }
@@ -503,47 +495,96 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 
 
 /* Download */
-.get { text-align: center; display: grid; justify-items: center; gap: 16px; padding-block: clamp(56px, 8vw, 96px); }
-.get .glyph { width: 56px; height: 56px; }
-.get p { color: var(--muted); max-width: 54ch; }
+.get { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(28px, 5vw, 64px); align-items: center; padding: clamp(24px, 5vw, 64px); }
+.get-main { display: grid; justify-items: start; gap: 16px; }
+.get .glyph { width: 48px; height: 48px; }
+.get-main p { color: var(--muted); max-width: 48ch; }
+:root .get .unsigned.slab { border: 1.5px solid color-mix(in srgb, var(--fg) 22%, transparent); box-shadow: none; background: var(--panel2); }
+#downloadNote:empty { display: none; }
 #kgrid { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 :root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) #kgrid { display: none; }
 
+/* Slabs: solid cards with our buttons' ink outline and hard shadow, so the page grid never runs behind their text.
+   Each style draws them its own way. */
+.slab { background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; box-shadow: 0 3px 10px rgba(0,0,0,.16); min-width: 0; }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .slab { border: 2px solid var(--fg); box-shadow: 4px 4px 0 var(--offset); }
+:root:is([data-skin="pixel"], [data-skin="ascii"], [data-skin="win95"], [data-skin="news"]) .slab { border-radius: 0; }
+:root[data-skin="ascii"] .slab { border-style: dashed; box-shadow: none; }
+:root[data-skin="pixel"] .slab { border-width: 2px; box-shadow: 4px 4px 0 #0C0720; }
+:root[data-skin="blueprint"] .slab { background: #0F3569; border: 1.5px dashed var(--line); border-radius: 2px; box-shadow: none; }
+:root[data-skin="news"] .slab { border: 1.5px solid var(--fg); box-shadow: none; }
+:root[data-skin="glass"] .slab { background: #1A1C3A; }
+:root[data-skin="win95"] .slab { border: 2px solid; border-color: #FFFFFF #808080 #808080 #FFFFFF; box-shadow: 1px 1px 0 #000; }
+/* Our own + and − on everything that opens (native <details>, so it works without JavaScript) */
+.pm summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; cursor: pointer; font-weight: 650; border-radius: 10px; }
+.pm summary::-webkit-details-marker { display: none; }
+.pm summary::after { content: ""; flex: none; width: 16px; height: 16px; color: var(--accent-text, var(--accent)); transition: background-size .2s;
+  background: linear-gradient(currentColor, currentColor) center / 100% 3px no-repeat, linear-gradient(currentColor, currentColor) center / 3px 100% no-repeat; }
+.pm[open] > summary::after, .pm > [open] > summary::after { background-size: 100% 3px, 3px 0; }
+.pm summary:focus-visible { outline: 3px solid var(--accent-text, var(--accent)); outline-offset: 2px; }
+.ftag { font: 600 .84em var(--mono); padding: 2px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--fg) 35%, transparent); background: var(--panel2); color: var(--fg); white-space: nowrap; }
+:root:is([data-skin="pixel"], [data-skin="ascii"], [data-skin="win95"], [data-skin="news"]) .ftag { border-radius: 0; }
 /* Trust block and the "not signed yet" note under the hero buttons */
-.assure { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); align-items: start; margin-top: clamp(20px, 3vw, 32px); padding-top: 24px; border-top: 1px solid var(--line); position: relative; z-index: 1; }
-.trust { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; }
-.trust li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; font-size: 15px; line-height: 1.45; }
-.trust svg { width: 20px; height: 20px; margin-top: 1px; color: var(--accent-text, var(--accent)); }
+.assure { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: stretch; padding-bottom: clamp(16px, 3vw, 32px); }
+.assure:not(:has(.unsigned)) { grid-template-columns: minmax(0, 1fr); }
+.trust { list-style: none; margin: 0; padding: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px 22px; align-content: center; }
+.trust li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 11px; font-size: 15px; line-height: 1.45; }
+.trust svg { width: 22px; height: 22px; color: var(--accent-text, var(--accent)); }
+.trust a { white-space: nowrap; }
 .trust a, .unsigned a, .faq a, .all a, .custom-line a { color: var(--fg); text-underline-offset: 3px; }
-.unsigned { text-align: left; font-size: 15px; line-height: 1.5; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 92%, transparent); max-width: 60ch; }
+.unsigned { text-align: left; font-size: 15px; line-height: 1.5; padding: 18px 20px 8px; }
 .unsigned p { color: var(--muted); font-size: inherit; }
-.unsigned details { margin-top: 8px; }
-.unsigned ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; }
-summary { cursor: pointer; font-weight: 600; padding-block: 6px; border-radius: 6px; }
-summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); outline-offset: 3px; }
+.unsigned details { margin-top: 6px; }
+.unsigned ul { margin: 0; padding: 0 0 12px 18px; display: grid; gap: 6px; }
 /* How it works: the other keys, and the app itself */
 .how-more { color: var(--muted); font-size: 18px; margin-top: 28px; }
 .how-app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: clamp(24px, 5vw, 72px); align-items: center; margin-top: 40px; }
 .how-app-copy { display: grid; gap: 12px; }
 .how-app-copy h3 { font-size: clamp(24px, 2.8vw, 34px); font-weight: var(--display-weight); letter-spacing: var(--display-track); }
 .how-app-copy p { color: var(--muted); font-size: 18px; }
+.how-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.how-list li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 16px 20px; }
+.how-list b { font: 700 14px var(--mono); color: var(--accent-text, var(--accent)); }
 /* What it converts */
 .jobs { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.job { padding: 20px; display: grid; gap: 12px; align-content: start; }
+.job p { color: var(--muted); font-size: 15px; }
 .job .route { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.all { margin-top: 24px; border-block: 1px solid var(--line); padding-block: 10px; }
-.all > summary { font-size: 18px; }
-.all-body { display: grid; gap: 32px; padding-block: 20px; }
+.all { margin-top: 20px; }
+.all > summary { font-size: 18px; padding: 14px 20px; }
+.all-body { display: grid; gap: 32px; padding: 8px 20px 24px; }
 .all-body section { padding: 0; }
 .all-body h3 { margin-bottom: 14px; }
 .all-body dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 24px; }
 .all-body dt { font-weight: 600; } .all-body dd { margin: 0; color: var(--muted); font-size: 15px; }
 .custom-line { margin-top: 20px; color: var(--muted); }
 .win-note { color: var(--muted); font-size: 15px; }
-.faq { max-width: 760px; border-top: 1px solid var(--line); }
-.faq details { border-bottom: 1px solid var(--line); }
-.faq summary { font-size: 18px; padding-block: 16px; }
-.faq details > div { display: grid; gap: 10px; padding-bottom: 18px; color: var(--muted); }
-.path { overflow-wrap: anywhere; color: var(--fg); font-size: 14px; }
+/* Questions: the wheel picks one, the cards answer it */
+.fq { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.fq-side { display: grid; gap: clamp(20px, 3vw, 36px); position: sticky; top: calc(84px + env(safe-area-inset-top, 0px)); }
+.fq-wheel { position: relative; width: 100%; max-width: 440px; aspect-ratio: 1; }
+.fq-wheel canvas { position: absolute; inset: -14%; width: 128%; height: 128%; pointer-events: none; }
+.fq-wheel svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fq-seg { cursor: pointer; outline: none; }
+.fq-seg .hit { fill: transparent; stroke: none; transition: fill .15s; }
+.fq-seg:hover .hit { fill: color-mix(in srgb, currentColor 9%, transparent); }
+.fq-seg:focus-visible .hit { stroke: currentColor; stroke-width: 3; }
+.fq-seg .icon { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.fq-seg .icon > g { transition: transform .2s cubic-bezier(.2, 1.4, .4, 1); }
+.fq-seg:hover .icon > g { transform: scale(1.14); }
+:root[data-skin="ascii"] .fq-seg .icon { display: none; } /* the ASCII wheel spells them: [!] [$] */
+:root[data-skin="glass"] .fq-wheel::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(255,255,255,.08); backdrop-filter: blur(18px) saturate(1.6); -webkit-backdrop-filter: blur(18px) saturate(1.6); }
+.faq { display: grid; gap: 16px; }
+.faq details { transition: transform .12s, box-shadow .12s, border-color .12s; }
+.faq details:hover { transform: translate(-1px, -1px); }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .faq details:hover { box-shadow: 5px 5px 0 var(--offset); }
+:root .faq details[open] { border-color: var(--accent); }
+.faq summary { font-size: 18px; line-height: 1.35; padding: 15px 20px; }
+.faq details > div { display: grid; gap: 12px; padding: 0 20px 20px; color: var(--muted); line-height: 1.6; }
+.faq details > div p { max-width: 66ch; }
+.paths { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font: 500 14px/1.5 var(--mono); color: var(--fg); }
+.paths li { overflow-wrap: anywhere; padding: 6px 10px; border-radius: 8px; background: var(--panel2); }
+:root:is([data-skin="pixel"], [data-skin="ascii"], [data-skin="win95"], [data-skin="news"]) .paths li { border-radius: 0; }
 
 /* @page-css: styles of the page being built go here, before the breakpoints */
 @media (max-width: 960px) {
@@ -568,7 +609,13 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
   .skin-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .privacy { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 720px) {
+  .fq { grid-template-columns: minmax(0, 1fr); }
+  .fq-side { position: static; }
+  .fq-wheel { display: none; }
+}
 @media (max-width: 560px) {
+  .st-file.result { left: 46%; }
   .grid4, .skin-cards, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3 { grid-template-columns: minmax(0, 1fr); }
   .jobs, .all-body dl, .trust { grid-template-columns: minmax(0, 1fr); }
@@ -580,7 +627,6 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
   .files { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .marquee .track { animation: none; flex-wrap: wrap; width: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
 }
@@ -622,7 +668,7 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
     <div class="stickers" id="stickers" aria-hidden="true">
       <span class="sticker" style="--c:var(--s-heic);left:53%;top:12%;--r:-8deg">HEIC</span>
       <span class="sticker" style="--c:var(--s-png);left:91%;top:20%;--r:6deg;--d:-1.5s">PNG</span>
-      <span class="sticker" style="--c:var(--s-jpg);left:52%;top:57%;--r:-4deg;--d:-3s">JPG</span>
+      <span class="sticker" style="--c:var(--s-jpg);left:52%;top:74%;--r:-4deg;--d:-3s">JPG</span>
       <span class="sticker" style="--c:var(--s-pdf);left:94%;top:58%;--r:9deg;--d:-2s">PDF</span>
       <span class="sticker" style="--c:var(--s-webp);--on-c:var(--on-webp, #0B0D10);left:66%;top:2%;--r:4deg;--d:-4s">WEBP</span>
       <span class="sticker" style="--c:var(--s-avif);left:80%;top:3%;--r:-3deg;--d:-5s">AVIF</span>
@@ -642,16 +688,17 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
            alt="The Circularity wheel open around an iPhone photo, with JPG lit and the centre reading “Convert to JPG, small, best for photos”.">
       <figcaption>the real wheel, rendered by the app</figcaption>
     </figure>
-    <div class="assure">
-      <ul class="trust">
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.100-1.800-7-5.400-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>No Accessibility, Input Monitoring or Screen Recording permission</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg><span>Files are converted on your Mac. Nothing is uploaded.</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500M4 4l16 16"/></svg><span>No account</span></li>
-        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span>Open source, MIT. <a href="https://github.com/kunal12krishna/Circularity">See the source</a></span></li>
-      </ul>
-      <!-- include unsigned-note -->
-    </div>
   </section>
+
+  <div class="wrap assure">
+    <ul class="trust slab">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.100-1.800-7-5.400-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span>No Accessibility, Input Monitoring or Screen Recording permission</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="11" rx="2"/><path d="M2 20h20"/></svg><span>Files are converted on your Mac. Nothing is uploaded.</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20c1-4 4-5.500 7-5.500s6 1.500 7 5.500M4 4l16 16"/></svg><span>No account</span></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg><span>Open source, MIT. <a href="https://github.com/kunal12krishna/Circularity">See the source</a></span></li>
+    </ul>
+    <!-- include unsigned-note -->
+  </div>
 
   <div class="wrap demo-wrap cs" id="cs">
     <h2 class="cs-title" id="csTitle">Try it. <span class="hl">It's not a video.</span></h2>
@@ -679,10 +726,6 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
     </div>
     <p class="demo-cap">This really converts, in your browser. Press on a picture, drag a little, tap ⇧ Shift, and drop it on a format. ⌘ opens Tools and ⌃ opens Actions.</p>
   </div>
-  <div class="marquee" aria-hidden="true"><div class="track">
-    <span>png · jpg · heic · avif · webp · tiff · gif · bmp</span><span><i>●</i> compress · resize · crop · cut out</span><span>pdf → images · text</span><span>markdown · html · word · excel · powerpoint → pdf</span><span><i>●</i> works in finder, mail, anywhere</span><span>shift · shake · ⌃⌥c</span>
-    <span>png · jpg · heic · avif · webp · tiff · gif · bmp</span><span><i>●</i> compress · resize · crop · cut out</span><span>pdf → images · text</span><span>markdown · html · word · excel · powerpoint → pdf</span><span><i>●</i> works in finder, mail, anywhere</span><span>shift · shake · ⌃⌥c</span>
-  </div></div>
 
   <section class="wrap" id="how" aria-labelledby="howTitle">
     <h2 class="sec-title" id="howTitle">How it works</h2>
@@ -709,7 +752,12 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
     <p class="how-more">Two more keys work the same way: tap <kbd>⌘</kbd> for Tools, like Compress and Crop, or <kbd>⌃</kbd> for Actions, like Zip and AirDrop.</p>
     <div class="how-app">
       <div class="how-app-copy"><h3>The app itself sits in your menu bar.</h3>
-        <p>This is its panel, shown here with sample files. Drop files on a preset, or find what you converted earlier. The rest of the time it stays out of your way.</p></div>
+        <p>This is its panel, shown here with sample files.</p>
+        <ul class="how-list">
+          <li class="slab"><b>Drop</b><span>Drop files on a preset, like JPG or under 2 MB.</span></li>
+          <li class="slab"><b>Type</b><span>Press <kbd>⌘</kbd> <kbd>K</kbd> and type a size, like <span class="ftag">1920w</span> or <span class="ftag">50kb</span></span></li>
+          <li class="slab"><b>Undo</b><span>Every result is listed under Recent, and you can undo it there.</span></li>
+        </ul></div>
       <figure class="plate"><img src="assets/panel-dark.webp" width="600" height="1100" loading="lazy" alt="Circularity's menu bar panel: a command field, presets such as JPG, under 2 MB and PDF, a place to drop files, and recent results with their new sizes"></figure>
     </div>
   </section>
@@ -740,14 +788,14 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
     <h2 class="sec-title" id="convTitle">What it converts</h2>
     <p class="sec-sub">Six common jobs. Each one is the same move with a different button.</p>
     <ul class="jobs">
-      <li class="card job"><h3>HEIC to JPG</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>JPG</kbd></p><p>For websites, forms and friends whose apps won't open HEIC.</p></li>
-      <li class="card job"><h3>Word to PDF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>PDF</kbd></p><p>You don't need Microsoft Office. Excel and PowerPoint files work too.</p></li>
-      <li class="card job"><h3>Compress a PDF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⌘ Command</kbd><span aria-hidden="true">→</span><kbd>Compress</kbd></p><p>Every page is checked against the original before the smaller file is kept.</p></li>
-      <li class="card job"><h3>MOV to MP4</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>MP4</kbd></p><p>Takes seconds when the video doesn't need re-encoding.</p></li>
-      <li class="card job"><h3>Video to GIF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>GIF</kbd></p><p>A looping GIF for a chat, a document or a bug report.</p></li>
-      <li class="card job"><h3>Copy text from a screenshot</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⌘ Command</kbd><span aria-hidden="true">→</span><kbd>Text</kbd></p><p>Then paste the words anywhere. They're read on your Mac.</p></li>
+      <li class="job slab"><h3>HEIC to JPG</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>JPG</kbd></p><p>For websites, forms and friends whose apps won't open HEIC.</p></li>
+      <li class="job slab"><h3>Word to PDF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>PDF</kbd></p><p>You don't need Microsoft Office. Excel and PowerPoint files work too.</p></li>
+      <li class="job slab"><h3>Compress a PDF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⌘ Command</kbd><span aria-hidden="true">→</span><kbd>Compress</kbd></p><p>Every page is checked against the original before the smaller file is kept.</p></li>
+      <li class="job slab"><h3>MOV to MP4</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>MP4</kbd></p><p>If the video already fits in an MP4, it isn't re‑encoded, so no quality is lost.</p></li>
+      <li class="job slab"><h3>Video to GIF</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⇧ Shift</kbd><span aria-hidden="true">→</span><kbd>GIF</kbd></p><p>A looping GIF for a chat, a document or a bug report.</p></li>
+      <li class="job slab"><h3>Copy text from a screenshot</h3><p class="route"><kbd>drag</kbd><span aria-hidden="true">→</span><kbd>⌘ Command</kbd><span aria-hidden="true">→</span><kbd>Text</kbd></p><p>Then paste the words anywhere. They're read on your Mac.</p></li>
     </ul>
-    <details class="all">
+    <details class="all slab pm">
       <summary>See everything it does: 18 tools, 12 actions and all formats</summary>
       <div class="all-body">
         <section aria-labelledby="allF"><h3 id="allF">Formats it can make</h3><dl><div><dt>Pictures</dt><dd>PNG, JPG, HEIC, AVIF, TIFF, GIF, BMP, and WebP where macOS can write it</dd></div><div><dt>Documents</dt><dd>PDF, TXT, HTML and DOCX</dd></div><div><dt>Video</dt><dd>MP4, MOV, M4V and GIF</dd></div><div><dt>Audio</dt><dd>M4A, WAV, AIFF and FLAC</dd></div><div><dt>Also opens</dt><dd>Word, Excel, PowerPoint and OpenDocument files, RTF, CSV, Markdown, 3GP and MP3</dd></div></dl></section>
@@ -785,25 +833,34 @@ summary:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); ou
   </section>
 
   <section class="wrap" id="faq" aria-labelledby="faqTitle">
-    <h2 class="sec-title" id="faqTitle">Questions</h2>
-    <div class="faq">
-      <!-- include unsigned-faq -->
-      <details><summary>Is it really free?</summary><div><p>Yes. There is no paid version, no trial and no ads. The code is open source under the MIT licence.</p></div></details>
-      <details><summary>Are my files uploaded?</summary><div><p>No. Files are converted on your Mac. Nothing is uploaded. A file leaves your Mac only if you send it yourself, with AirDrop or Mail.</p></div></details>
-      <details><summary>Does it change my original file?</summary><div><p>No. The result is a new file next to the original. If you turn on “Move the original to the Trash” in Settings, the original goes to the Trash after a successful conversion, and Undo brings it back.</p></div></details>
-      <details><summary>Which formats aren't supported?</summary><div><p>It can't make MP3, MKV or WebM files. It uses the converters built into macOS, and they don't write those. It can open an MP3 and save it as M4A, WAV, AIFF or FLAC.</p></div></details>
-      <details><summary>How do I uninstall it?</summary><div><p>If “Open at login” is on, turn it off in Settings → General. Quit Circularity, then drag it from Applications to the Trash.</p>
-        <p>To remove its settings and history too, delete these in Finder with Go → Go to Folder: <span class="mono path">~/Library/Application Support/Circularity</span> and <span class="mono path">~/Library/Preferences/com.kunal.circularity.plist</span></p></div></details>
+    <div class="fq">
+      <div class="fq-side">
+        <h2 id="faqTitle">Questions</h2>
+        <div class="fq-wheel" id="faqWheel"></div>
+      </div>
+      <div class="faq pm" id="faqList">
+        <!-- include unsigned-faq else faq-updates -->
+        <details class="slab" name="faq" data-short="Price" data-icon="price"><summary>Is it really free?</summary><div><p>Yes. There is no paid version, no trial and no ads. The code is open source under the MIT licence.</p></div></details>
+        <details class="slab" name="faq" data-short="Uploads" data-icon="uploads"><summary>Are my files uploaded?</summary><div><p>No. Files are converted on your Mac, and nothing is uploaded. A file leaves your Mac only if you send it yourself, with AirDrop or Mail.</p></div></details>
+        <details class="slab" name="faq" data-short="Original" data-icon="original"><summary>Does it change my original file?</summary><div><p>No, the result is a new file next to the original. If you turn on “Move the original to the Trash” in Settings, the original goes there after a successful conversion, and Undo brings it back.</p></div></details>
+        <details class="slab" name="faq" data-short="Formats" data-icon="formats"><summary>Which formats aren't supported?</summary><div><p>It can't make <span class="ftag">MP3</span> <span class="ftag">MKV</span> or <span class="ftag">WebM</span> files, because the converters built into macOS don't write them. It can open an <span class="ftag">MP3</span> and save it as <span class="ftag">M4A</span> <span class="ftag">WAV</span> <span class="ftag">AIFF</span> or <span class="ftag">FLAC</span></p></div></details>
+        <details class="slab" name="faq" data-short="Uninstall" data-icon="uninstall"><summary>How do I uninstall it?</summary><div><p>Turn off “Open at login” in Settings if it's on, quit Circularity, and drag it from Applications to the Trash. To remove its data too, press <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>G</kbd> in Finder, go to <span class="ftag">~/Library</span> and delete these:</p>
+          <ul class="paths"><li>Application Support/Circularity</li><li>Containers/com.kunal.circularity.widget</li><li>Preferences/com.kunal.circularity.plist</li></ul></div></details>
+      </div>
     </div>
   </section>
 
-  <section class="wrap get" id="install" aria-labelledby="getTitle">
-    <svg class="glyph" style="color:var(--accent)" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3 A9 9 0 0 1 20.5 9"/><path d="M20.8 13.5 A9 9 0 0 1 12 21"/><path d="M8.5 20.3 A9 9 0 0 1 3.4 9.5"/></svg>
-    <h2 id="getTitle">Drag. Tap. Done.</h2>
-    <p>Free for macOS 13 or later, on Apple silicon and Intel. Open the disk image and drag Circularity to Applications.</p>
-    <a class="btn primary dl" id="downloadBtn" href="#install">Download Circularity 0.5.0</a>
-    <p id="downloadNote" role="status"></p>
-    <!-- include unsigned-note -->
+  <section class="wrap" id="install" aria-labelledby="getTitle">
+    <div class="get slab">
+      <div class="get-main">
+        <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3 A9 9 0 0 1 20.5 9"/><path d="M20.8 13.5 A9 9 0 0 1 12 21"/><path d="M8.5 20.3 A9 9 0 0 1 3.4 9.5"/></svg>
+        <h2 id="getTitle">Drag. Tap. Done.</h2>
+        <p>Free for macOS 13 or later, on Apple silicon and Intel. Open the disk image and drag Circularity to Applications.</p>
+        <a class="btn primary dl" id="downloadBtn" href="#install">Download Circularity 0.5.0</a>
+        <p id="downloadNote" role="status"></p>
+      </div>
+      <!-- include unsigned-note -->
+    </div>
   </section>
 
   <footer class="wrap">
@@ -1588,6 +1645,7 @@ async function estimate(key) {
 }
 
 function orbText() {
+  if (W.say) return W.say; // the Questions wheel brings its own words
   const h = W.hover, f = W.file;
   if (h.t === "centre") return { k: W.mode === "click" ? "CLICK HERE TO" : "DROP HERE TO", big: "Cancel", d: "nothing is changed", cancel: true };
   const key = keyFor(h);
@@ -1608,15 +1666,21 @@ function drawWheel() {
   const ctx = wx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, wc.width, wc.height);
   ctx.setTransform(dpr * W.scale, 0, 0, dpr * W.scale, 0, 0);
   const c = G.size / 2;
-  const style = {
+  paintWheel(ctx, c, wheelStyle());
+  ctx.setTransform(dpr * W.scale, 0, 0, dpr * W.scale, 0, 0);
+  drawGuide(ctx, c, wheelStyle());
+}
+function wheelStyle() {
+  return {
     accent: css("--accent"), onAccent: css("--on-accent"), fg: css("--fg"), muted: css("--muted"),
     mono: css("--mono") || "monospace", display: css("--display") || "sans-serif",
   };
+}
+// The wheel in the current style, centred on c.
+function paintWheel(ctx, c, style) {
   if (skin === "pixel") drawPixelWheel(ctx, c, style);
   else if (skin === "ascii") drawAsciiWheel(ctx, c, style);
   else drawSmoothWheel(ctx, c, style);
-  ctx.setTransform(dpr * W.scale, 0, 0, dpr * W.scale, 0, 0);
-  drawGuide(ctx, c, style);
 }
 
 // The key guide, floating above the wheel as in the app: which key opens which wheel, the open one lit.
@@ -1821,7 +1885,7 @@ function drawAsciiWheel(ctx, c, style) {
   const t = orbText();
   ctx.fillStyle = style.muted; ctx.font = `11px ${style.mono}`; ctx.fillText(t.k, c, c - 24);
   ctx.fillStyle = t.cancel ? css("--danger") : style.accent; let size = 30; ctx.font = `${size}px ${style.display}`;
-  while (ctx.measureText(t.big).width > G.orb * 1.6 && size > 14) { size -= 1; ctx.font = `${size}px ${style.display}`; }
+  while (ctx.measureText(t.big).width > G.orb * (W.say ? 1.15 : 1.6) && size > 14) { size -= 1; ctx.font = `${size}px ${style.display}`; }
   ctx.fillText(t.big, c, c);
   ctx.fillStyle = style.fg; ctx.font = `10px ${style.mono}`; let d = t.d; while (ctx.measureText(d).width > G.orb * 1.8 && d.length > 6) d = middleTruncate(d, d.length - 2); ctx.fillText(d, c, c + 24);
 }
@@ -2244,8 +2308,9 @@ const kgridRedraw = () => dispatchEvent(new Event("resize"));
 // ---------- Menu bar clock ----------
 (() => {
   const clock = $("#menuClock");
-  const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
-  tick(); setInterval(tick, 20000);
+  const hidden = matchMedia("(max-width: 960px)"); // the clock isn't shown there, and the first format loads language data
+  const tick = () => { if (!hidden.matches) clock.textContent = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); };
+  tick(); setInterval(tick, 20000); hidden.addEventListener?.("change", tick);
 })();
 
 // ---------- Stickers: grab one and toss it somewhere else ----------
@@ -2296,6 +2361,69 @@ const kgridRedraw = () => dispatchEvent(new Event("resize"));
   steps.forEach((st) => io.observe(st));
 })();
 
+// ---------- Questions: a wheel beside the cards ----------
+// An extra: the cards are native <details> and work without it. Drawn with the demo's own wheel code,
+// so it follows every style; the SVG on top holds the icons and is what the pointer and keyboard use.
+(() => {
+  const box = $("#faqWheel"), cards = $$("#faqList > details");
+  if (!box || cards.length !== 6) return;
+  const ICONS = {
+    warning: ["!", '<path d="M12 3.500 22 20.500H2z"/><path d="M12 10v4.500M12 17.500v.1"/>'],
+    updates: ["^", '<path d="M20 12a8 8 0 1 1-2.500-5.800"/><path d="M20 3v4h-4"/>'],
+    price: ["$", '<path d="M3 4v7.500L12.500 21 21 12.500 11.500 3H4a1 1 0 0 0-1 1z"/><path d="M7.500 7.500v.1"/>'],
+    uploads: ["/", '<path d="M7 18.500a4.500 4.500 0 0 1-.5-9A6 6 0 0 1 18 10.500a4 4 0 0 1-.5 8"/><path d="M12 20v-7M9 15.500l3-3 3 3"/>'],
+    original: ["=", '<rect x="3" y="7" width="12" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-4"/>'],
+    formats: ["*", '<path d="M14 2.500H6a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-11z"/><path d="M14 2.500v6h6M9 13l6 5M15 13l-6 5"/>'],
+    uninstall: ["x", '<path d="M3.500 6.500h17M9 6.500V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2.500M5.500 6.500l1 13a2 2 0 0 0 2 1.500h7a2 2 0 0 0 2-1.500l1-13M10 11v5.500M14 11v5.500"/>'],
+  };
+  const items = cards.map((d, i) => {
+    const [glyph, icon] = ICONS[d.dataset.icon], key = "faq-" + d.dataset.icon;
+    ACTIONS[key] = { label: "", caption: "", glyph, get mono() { return skin === "ascii" ? glyph : ""; } };
+    d.id ||= "faq-" + (i + 1);
+    return { d, key, icon, short: d.dataset.short, name: $("summary", d).textContent.trim() };
+  });
+  const R = G.rout + G.bulge + 12, at = (r, deg) => { const p = polar(0, r, deg); return `${p.x.toFixed(2)} ${p.y.toFixed(2)}`; };
+  box.innerHTML = `<canvas aria-hidden="true"></canvas><svg viewBox="${-R} ${-R} ${2 * R} ${2 * R}" role="toolbar" aria-label="Questions wheel">${items.map((it, i) => {
+    const a = i * 60 - G.span / 2 + 1, b = i * 60 + G.span / 2 - 1, r0 = G.rin + 2, r1 = G.rout - 2;
+    return `<g class="fq-seg" role="button" tabindex="-1" aria-controls="${it.d.id}" aria-label="${escapeHTML(it.name)}"><path class="hit" d="M${at(r1, a)}A${r1} ${r1} 0 0 1 ${at(r1, b)}L${at(r0, b)}A${r0} ${r0} 0 0 0 ${at(r0, a)}Z"/><g class="icon" transform="translate(${at((r0 + r1) / 2, i * 60)})"><g><g transform="scale(1.25) translate(-12 -12)">${it.icon}</g></g></g></g>`; }).join("")}</svg>`;
+  const canvas = $("canvas", box), ctx = canvas.getContext("2d"), segs = $$(".fq-seg", box);
+  let near = false;
+  const openIndex = () => cards.findIndex((d) => d.open);
+  function draw() {
+    const size = canvas.clientWidth; if (!near || !size) return; // hidden on phones
+    const dpr = Math.min(2, devicePixelRatio || 1), c = G.size / 2, units = 2 * R * 1.28, k = size * dpr / units, on = openIndex();
+    canvas.width = canvas.height = Math.round(size * dpr);
+    ctx.setTransform(k, 0, 0, k, (units / 2 - c) * k, (units / 2 - c) * k);
+    const was = { ring: W.ring, fanOpen: W.fanOpen, hover: W.hover, file: W.file, say: W.say };
+    Object.assign(W, { ring: items.map((it) => it.key), fanOpen: false, hover: on < 0 ? { t: "none" } : { t: "seg", i: on }, file: {},
+      say: { k: size / units < 1 ? "" : on < 0 ? "QUESTIONS" : `${on + 1} OF ${items.length}`, big: on < 0 ? "Pick one" : items[on].short, d: "" } });
+    try { paintWheel(ctx, c, wheelStyle()); } finally { Object.assign(W, was); }
+    segs.forEach((g, i) => { g.style.color = skin === "pixel" ? (i === on ? css("--on-accent") : "#FFF3D6") : segColors(i, i === on, wheelStyle()).text; });
+  }
+  function sync() {
+    const on = openIndex(), focus = segs.includes(document.activeElement) ? segs.indexOf(document.activeElement) : Math.max(0, on);
+    segs.forEach((g, i) => { g.setAttribute("aria-expanded", String(i === on)); g.setAttribute("tabindex", i === focus ? "0" : "-1"); });
+    draw();
+  }
+  const pick = (i) => { if (!cards[i].open) { cards[i].open = true; sfx.tick(); } };
+  segs.forEach((g, i) => {
+    g.addEventListener("click", () => pick(i));
+    g.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(i); return; }
+      const to = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i + 5, ArrowUp: i + 5, Home: 0, End: 5 }[e.key];
+      if (to === undefined) return; e.preventDefault();
+      segs.forEach((x, k) => x.setAttribute("tabindex", k === to % 6 ? "0" : "-1")); segs[to % 6].focus();
+    });
+  });
+  // name="faq" closes the others by itself; browsers without it get the same here.
+  cards.forEach((d) => d.addEventListener("toggle", () => { if (d.open) cards.forEach((o) => { if (o !== d && o.open) o.open = false; }); sync(); }));
+  new ResizeObserver(draw).observe(box);
+  new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ["data-skin"] });
+  document.fonts?.ready.then(draw); document.fonts?.addEventListener?.("loadingdone", draw);
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { near = true; io.disconnect(); draw(); } }, { rootMargin: "400px 0px" }).observe(box);
+  sync();
+})();
+
 // ---------- Polish: product shots tilt toward the pointer; sections rise in ----------
 (() => {
   if (reduceMotion || matchMedia("(pointer: coarse)").matches) return;
@@ -2321,10 +2449,19 @@ const systemDark = matchMedia("(prefers-color-scheme: dark)");
 // No pick yet: follow the Mac, live (Dark → Riso Ink, Light → Riso paper).
 setSkin(SKINS.includes(savedSkin) ? savedSkin : (systemDark.matches ? "ink" : "riso"), "silent");
 systemDark.addEventListener?.("change", (e) => { if (!SKINS.includes(store.get("circularity-style-pick"))) setSkin(e.matches ? "ink" : "riso", "silent"); });
-(async () => {
+// The sample pictures are drawn pixel by pixel, so that waits until the demo or the Format lab is near,
+// and each one is its own task: the page stays responsive while it loads.
+async function addSamples() {
   const samples = [["Sunset over the hills.png", drawSunset], ["Screenshot 2026-11-18 at 09.41.png", drawScreenshot], ["Kitty.png", drawKitty]];
-  for (const [name, draw] of samples) { const c = draw(); const blob = await toBlob(c, "image/png"); const f = await addFile({ name, blob }); if (f && !selected) select(f); }
-})();
+  for (const [name, draw] of samples) {
+    await new Promise((r) => setTimeout(r));
+    const c = draw(); const blob = await toBlob(c, "image/png"); const f = await addFile({ name, blob }); if (f && !selected) select(f);
+  }
+}
+{
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); addSamples(); } }, { rootMargin: "300px 0px" });
+  for (const id of ["#cs", "#lab"]) io.observe($(id));
+}
 document.fonts?.ready.then(() => { drawWheel(); });
 // For the site's automated checks only (?test): reach the demo's state.
 if (/[?&]test\b/.test(location.search)) window.__demo = { W, G, D, files, keyFor, runAction, closeWheel };
