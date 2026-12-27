@@ -178,6 +178,12 @@ click *Copy for the app*, paste it into Settings → Appearance.
 Get **[Circularity.dmg](https://github.com/kunal12krishna/Circularity/releases/latest/download/Circularity.dmg)**,
 open it and drag Circularity to Applications. macOS 13 Ventura or later, Apple silicon and Intel.
 
+Or with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask kunal12krishna/tap/circularity
+```
+
 This build isn't signed with an Apple Developer ID yet, so macOS asks once:
 
 - **macOS 15 and later:** open it once (click **Done**), then **System Settings → Privacy & Security →

@@ -15,6 +15,8 @@
 5. On a second Mac (or a new user account): install from the DMG and follow the README's first-launch steps. Run `docs/MANUAL-TESTS.md` rows 1–10 and 55–74.
 6. Optional: `scripts/dmg-arm64.sh` for the smaller Apple silicon DMG (then run `scripts/build.sh` again for the universal app).
 7. Write the release notes: what's new, fixed, known issues. Tag: `git tag v<version>`.
+8. After the release is on GitHub, update `version` and `sha256` (`shasum -a 256 dist/Circularity.dmg`) in
+   `Casks/circularity.rb` in [homebrew-tap](https://github.com/kunal12krishna/homebrew-tap).
 
 ## Later: Developer ID (needs an Apple Developer account)
 
@@ -31,4 +33,4 @@
 ## Later still
 
 - Sparkle appcast for updates (`updates.*` settings keys are reserved).
-- Homebrew cask: `brew install --cask circularity` pointing at the notarised DMG.
+- Official Homebrew cask (`brew install --cask circularity`), once the DMG is notarised. Until then, our own tap.

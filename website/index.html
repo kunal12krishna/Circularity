@@ -502,6 +502,10 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 :root .get .unsigned.slab { border: 1.5px solid color-mix(in srgb, var(--fg) 22%, transparent); box-shadow: none; background: var(--panel2); }
 #downloadNote:empty { display: none; }
 .get .other-os { font-size: 13px; color: var(--muted); }
+.get .brew { display: grid; gap: 8px; width: 100%; min-width: 0; font-size: 13px; }
+.get .brew .term { padding: 4px 14px; }
+.get .brew code { font-size: .89em; }
+@media (hover: none) and (pointer: coarse) { .get .brew { display: none; } }
 .other-os a { color: var(--fg); text-underline-offset: 3px; }
 #kgrid { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 :root[data-skin]:not([data-skin="neon"]):not([data-skin="riso"]):not([data-skin="ink"]) #kgrid { display: none; }
@@ -875,6 +879,10 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
         <p>Free for macOS 13 or later, on Apple silicon and Intel. Open the disk image and drag Circularity to Applications.</p>
         <a class="btn primary dl" id="downloadBtn" href="#install">Download Circularity 0.5.2</a>
         <p id="downloadNote" role="status"></p>
+        <div class="brew">
+          <p>Or with Homebrew:</p>
+          <div class="term"><div class="term-line"><code>brew install --cask kunal12krishna/tap/circularity</code><button class="copy" type="button">copy</button></div></div>
+        </div>
         <p class="other-os">On Windows? Try <a href="https://github.com/AtharvGogia/Circularity-for-Windows">Circularity for Windows</a> by Atharv Gogia</p>
       </div>
       <!-- include unsigned-note -->
