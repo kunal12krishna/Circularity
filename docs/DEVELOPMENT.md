@@ -50,6 +50,8 @@ runs everything below in one go.
   drives it in headless Chrome and exports every preset, every knob at both ends, the worst-case text
   settings, random rolls and share links, and checks that the app's JSON round-trips through the
   Studio's Import box. Run it again whenever the Studio changes.
+  It also opens the wheel at different sizes and looks (no button may keep an old shape) and shows every
+  description at every wheel size (no line may be cut): the `check-wheels` line.
 - `--render-previews <folder>`: renders the wheels, panel, settings and dialogs to PNGs.
 - `--perf-report [file.md]`: measures the app's performance budgets on this Mac.
 
@@ -65,7 +67,7 @@ Accessibility without a mouse.
 
 | Folder | What's in it |
 | --- | --- |
-| `Sources/Engine` | The conversion engine: a job queue (two at a time) with progress and cancellation, ImageIO / PDFKit / WebKit backends, Word through `textutil`, Excel and PowerPoint through macOS's Office engine (`OfficeBackend`) and OpenDocument read directly (`OpenDocument`), Cut out and text recognition (Vision), video and audio with AVFoundation (`MediaBackend`: remux, re-encode to HEVC, trim, speed, join, GIF, fit-to-size), PDF passwords and pages (`PDFTools`), size estimates, output naming, and atomic writes so a failed job leaves nothing behind. |
+| `Sources/Engine` | The conversion engine: a job queue (two at a time) with progress and cancellation, ImageIO / PDFKit / WebKit backends, Word through Quick Look (`textutil` when it can't read a file), Excel and PowerPoint through macOS's Office engine (`OfficeBackend`) and OpenDocument read directly (`OpenDocument`), Cut out and text recognition (Vision), video and audio with AVFoundation (`MediaBackend`: remux, re-encode to HEVC, trim, speed, join, GIF, fit-to-size), PDF passwords and pages (`PDFTools`), size estimates, output naming, and atomic writes so a failed job leaves nothing behind. |
 | `Sources/AppLogic` | Pure, unit-tested logic: the wheel's geometry and menu, the gesture state machine and shake detector, ⌘K parsing, presets, themes and colour contrast. |
 | `Sources/App/Gesture` | Watches for file drags and decides, once per drag, whether the wheel may open. |
 | `Sources/App/Wheel` | The wheel window and its three renderers (Ring and Halo in `SectorRenderer`, Orbit in `OrbitRenderer`), the key guide above the wheel (`KeyGuide`), the look resolved from settings (`WheelStyle`), motion, sounds and the before/after loupe. |

@@ -33,6 +33,9 @@ final class OrbLayer {
     private let file = makeLabel()
     private let badge = CALayer()
     private let badgeLabel = makeLabel()
+    /// For --check-wheels: the line under the big word, and how wide it may be.
+    var detailForTests: (layer: CATextLayer, maxWidth: CGFloat) { (detail, tokens.diameter * 0.74) }
+
     private var current = OrbText(kicker: "", big: "", detail: "", cancelHot: false)
 
     init() {

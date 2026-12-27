@@ -465,6 +465,39 @@ func runAll() async {
         check(text.contains("Pune, MH") && text.contains("Ravi \"R\" Kumar") && pageSize(pdf).width > pageSize(pdf).height,
               "CSV → PDF: quoted commas and quotes survive, landscape page")
     } else { check(false, "office fixtures found at \(officeFixtures.path)") }
+    // A Word report: A4, a heading, a list, a table with a style's lines, a page break, a picture, header and footer.
+    if let word = office("word-sample.docx") {
+        let made = output(await run([word], .convert(.pdf)))
+        keep(made)
+        let pdf = made.flatMap { PDFDocument(url: $0) }
+        let text = pdf?.string ?? ""
+        check(["Field report", "First step", "Planned", "Before the break", "After the break", "Letterhead", "Straße"].allSatisfy(text.contains), "Word → PDF keeps every word")
+        check(pdf?.pageCount == 2, "Word → PDF starts a new page at the page break (\(pdf?.pageCount ?? 0) pages)")
+        let size = pdf?.page(at: 0)?.bounds(for: .mediaBox).size ?? .zero
+        check(abs(size.width - 595.3) < 1 && abs(size.height - 841.9) < 1, "Word → PDF uses the document's paper (\(size))")
+        var fonts: [String: CGFloat] = [:]
+        if let first = pdf?.page(at: 0)?.attributedString {
+            for word in ["Field report", "Before the break"] {
+                let r = (first.string as NSString).range(of: word)
+                if r.location != NSNotFound { fonts[word] = (first.attribute(.font, at: r.location, effectiveRange: nil) as? NSFont)?.pointSize }
+            }
+        }
+        check((fonts["Field report"] ?? 0) > 20 && abs((fonts["Before the break"] ?? 0) - 11) < 0.6, "Word → PDF keeps heading and text sizes (\(fonts))")
+        // The picture on page 2 is pure blue with a red disc: nothing else on the page is.
+        var blue = 0, red = 0
+        if let page = pdf?.page(at: 1), let ctx = CGContext(data: nil, width: 595, height: 842, bitsPerComponent: 8, bytesPerRow: 595 * 4,
+                                                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) {
+            withExtendedLifetime(pdf) { page.draw(with: .mediaBox, to: ctx) } // a page draws nothing once its document is gone
+            withExtendedLifetime(ctx) { // its memory goes with it
+                let d = ctx.data!.assumingMemoryBound(to: UInt8.self)
+                for i in 0..<(595 * 842) where d[i * 4 + 3] > 200 {
+                    if d[i * 4 + 2] > 180, d[i * 4] < 90 { blue += 1 }
+                    if d[i * 4] > 180, d[i * 4 + 2] < 90 { red += 1 }
+                }
+            }
+        }
+        check(blue > 8000 && red > 2000, "Word → PDF keeps the picture (\(blue) blue and \(red) red pixels)")
+    } else { check(false, "Word fixture found") }
     if let xlsx = office("sample.xlsx") {
         let pdf = output(await run([xlsx], .convert(.pdf)))
         keep(pdf)
@@ -636,9 +669,24 @@ func runAll() async {
             check(r > 0.33 && r < 3, "\(format.displayName) wheel estimate within 3× (\(guess) vs \(fileSize(real)))")
         } else { check(false, "\(format.displayName) wheel estimate produced") }
     }
+    // What the Compress window promises, for an ordinary JPEG and for one with full colour detail (as cameras export).
+    for (name, quality) in [("photo-like.jpg", 0.95), ("photo-like-full.jpg", 1.0)] {
+        let jpeg = root.appendingPathComponent(name)
+        writeImage(photoLikeImage(4000, 3000), .jpeg, to: jpeg, properties: [kCGImageDestinationLossyCompressionQuality: quality])
+        if let guess = SizeEstimator.estimate(jpeg, format: .jpg, quality: 0.7), let real = output(await run([jpeg], .compressImage(.quality(0.7)))) {
+            let r = Double(guess) / Double(fileSize(real))
+            // (Grain drawn by a computer is the hard case; real photos land within a few per cent.)
+            check(r > 0.8 && r < 1.2, "Compress estimate within 20 % for \(name) (\(guess) vs \(fileSize(real)))")
+        } else { check(false, "Compress estimate produced for \(name)") }
+        let half = SizeEstimator.estimate(jpeg, format: .jpg, quality: 0.85, pixels: CGSize(width: 2000, height: 1500))
+        if let half, let real = output(await run([jpeg], .resize(ResizeSpec(width: 2000, height: 1500)))) {
+            let r = Double(half) / Double(fileSize(real))
+            check(r > 0.8 && r < 1.25, "Resize estimate within 25 % for \(name) (\(half) vs \(fileSize(real)))")
+        } else { check(false, "Resize estimate produced for \(name)") }
+    }
     if let estimatedJPG = estimates[.jpg], let realJPG = output(await run([photoLike], .convert(.jpg))) {
         let ratio = Double(estimatedJPG) / Double(fileSize(realJPG))
-        check(ratio > 0.5 && ratio < 2, "JPG size estimate within 2× (\(estimatedJPG) vs \(fileSize(realJPG)))")
+        check(ratio > 0.88 && ratio < 1.12, "JPG size estimate within 12 % (\(estimatedJPG) vs \(fileSize(realJPG)))")
     } else { check(false, "size estimate produced") }
 
     // 12. Review fixes

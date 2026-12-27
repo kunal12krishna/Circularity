@@ -47,10 +47,12 @@ enum DocumentBackend {
             let body = "<pre style=\"white-space: pre-wrap; background: none; padding: 0; font-size: 10pt\">\(Markdown.escape(try read(input)))</pre>"
             try await HTMLPrinter.printPDF(html: Markdown.wrap(body: body, title: title), baseDirectory: input.deletingLastPathComponent(),
                                            workDir: workDir, to: output)
-        case (.office, .pdf):
+        case let (.office(kind), .pdf):
+            if ["docx", "doc"].contains(kind), try await WordPreview.printPDF(input, workDir: workDir, to: output) { return }
             let html = workDir.appendingPathComponent("\(UUID().uuidString).html")
             try await TextUtil.convert(input, to: .html, output: html)
-            try await HTMLPrinter.printPDF(html: try read(html), baseDirectory: workDir, workDir: workDir, to: output)
+            guard let text = try? read(html) else { throw JobError.unreadable(input.lastPathComponent) } // damaged: textutil wrote nothing
+            try await HTMLPrinter.printPDF(html: text, baseDirectory: workDir, workDir: workDir, to: output)
         case let (.spreadsheet(source), .pdf):
             try await OfficeBackend.spreadsheetPDF(input, source: source, workDir: workDir, output: output)
         case let (.presentation(source), .pdf):
@@ -194,10 +196,17 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
         try await printPDF(html: html, baseDirectory: baseDirectory, workDir: workDir, page: paper.size, margin: 54, to: output)
     }
 
+    /// A page with a different margin on each side (a Word document's own).
+    static func printPDF(html: String, baseDirectory: URL, workDir: URL, page: CGSize, margins: NSEdgeInsets, to output: URL) async throws {
+        let printer = HTMLPrinter()
+        try await printer.run(html: html, baseDirectory: baseDirectory, workDir: workDir, pageSize: page, margins: margins, output: output)
+    }
+
     /// Any page size (landscape paper, a slide) and margin, in points.
     static func printPDF(html: String, baseDirectory: URL, workDir: URL, page: CGSize, margin: CGFloat, to output: URL) async throws {
         let printer = HTMLPrinter()
-        try await printer.run(html: html, baseDirectory: baseDirectory, workDir: workDir, pageSize: page, margin: margin, output: output)
+        try await printer.run(html: html, baseDirectory: baseDirectory, workDir: workDir, pageSize: page,
+                              margins: NSEdgeInsets(top: margin, left: margin, bottom: margin, right: margin), output: output)
     }
 
     private static func networkBlocker() async throws -> WKContentRuleList {
@@ -252,15 +261,62 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
                     try await Task.sleep(nanoseconds: 100_000_000)
                 }
                 try await Task.sleep(nanoseconds: 120_000_000)
-                pages.append(try await webView.pdf(configuration: config))
+                var page = Data()
+                try await Self.withEveryPicture(of: "document.querySelectorAll('div.slide')[\(k)]", in: webView) {
+                    page = try await webView.pdf(configuration: config)
+                    return PDFPictures.sizes(CGDataProvider(data: page as CFData).flatMap { CGPDFDocument($0) })
+                }
+                pages.append(page)
             }
             return pages
         }
     }
 
-    private func run(html: String, baseDirectory: URL, workDir: URL, pageSize: CGSize, margin: CGFloat, output: URL) async throws {
-        try await withLoadedPage(html: html, baseDirectory: baseDirectory, workDir: workDir, width: pageSize.width - margin * 2) { webView, window in
-            try await self.print(webView, in: window, pageSize: pageSize, margin: margin, output: output)
+    private func run(html: String, baseDirectory: URL, workDir: URL, pageSize: CGSize, margins: NSEdgeInsets, output: URL) async throws {
+        try await withLoadedPage(html: html, baseDirectory: baseDirectory, workDir: workDir,
+                                 width: pageSize.width - margins.left - margins.right) { webView, window in
+            try await Self.withEveryPicture(of: "document", in: webView) {
+                try? FileManager.default.removeItem(at: output)
+                try await self.print(webView, in: window, pageSize: pageSize, margins: margins, output: output)
+                return PDFPictures.sizes(CGPDFDocument(output as CFURL))
+            }
+        }
+    }
+
+    /// Makes a PDF until every big picture of `part` is really in it. WebKit decodes pictures
+    /// over about 500 × 500 in the background, even ones it says are decoded; what isn't ready
+    /// is painted as nothing, to be painted again later, which a PDF never is. Each try gets
+    /// more of them ready; any that still won't come is drawn through a canvas, which waits.
+    private static func withEveryPicture(of part: String, in webView: WKWebView, make: () async throws -> Set<String>) async throws {
+        let big = """
+            Array.from((\(part)).querySelectorAll('img')).filter(function(p) { var r = p.getBoundingClientRect();
+              return p.naturalWidth * p.naturalHeight > 200000 && r.width > 0 && r.height > 0
+                && !/\\.(svg|pdf)([?#]|$)|^data:image\\/svg/i.test(p.currentSrc || p.src); })
+            """
+        func key(_ size: [Int]) -> String { size.sorted().map(String.init).joined(separator: "x") }
+        var wanted = Set<String>()
+        // Not decode(): a picture decoded beforehand goes into the PDF uncompressed, ten times the size of its JPEG.
+        _ = try? await webView.evaluateJavaScript("\(big).forEach(function(p) { p.decoding = 'sync'; })")
+        if let sizes = try? await webView.evaluateJavaScript("\(big).map(function(p) { return [p.naturalWidth, p.naturalHeight]; })") as? [[Int]] { wanted = Set(sizes.map(key)) }
+        for attempt in 0..<9 {
+            try Task.checkCancellation()
+            let missing = wanted.subtracting(try await make())
+            trace("pictures: \(wanted.count) big, \(missing.count) missing on try \(attempt + 1)")
+            if missing.isEmpty { return }
+            if attempt >= 2 {
+                // At up to 300 dpi on paper, so many photos don't fill the memory.
+                let list = missing.map { "'\($0)'" }.joined(separator: ",")
+                let drawn = try? await webView.evaluateJavaScript("""
+                    \(big).filter(function(p) { return [\(list)].indexOf([p.naturalWidth, p.naturalHeight].sort(function(a, b) { return a - b; }).join('x')) >= 0; }).map(function(p) {
+                      var r = p.getBoundingClientRect(), s = getComputedStyle(p), k = Math.min(1, r.width / 1.25 * 300 / 72 / p.naturalWidth), c = document.createElement('canvas');
+                      c.width = Math.max(1, Math.round(p.naturalWidth * k)); c.height = Math.max(1, Math.round(p.naturalHeight * k));
+                      c.getContext('2d').drawImage(p, 0, 0, c.width, c.height);
+                      c.className = p.className; c.style.cssText = p.style.cssText; c.style.width = s.width; c.style.height = s.height;
+                      p.replaceWith(c); return [c.width, c.height]; })
+                    """) as? [[Int]]
+                if let drawn { wanted = wanted.subtracting(missing).union(drawn.map(key)) }
+            }
+            try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 120_000_000)
         }
     }
 
@@ -303,13 +359,13 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
         return try await body(webView, window)
     }
 
-    private func print(_ webView: WKWebView, in window: NSWindow, pageSize: CGSize, margin: CGFloat, output: URL) async throws {
+    private func print(_ webView: WKWebView, in window: NSWindow, pageSize: CGSize, margins: NSEdgeInsets, output: URL) async throws {
         let info = NSPrintInfo(dictionary: [
             .jobDisposition: NSPrintInfo.JobDisposition.save,
             .jobSavingURL: output,
         ])
         info.paperSize = pageSize
-        info.topMargin = margin; info.bottomMargin = margin; info.leftMargin = margin; info.rightMargin = margin
+        info.topMargin = margins.top; info.bottomMargin = margins.bottom; info.leftMargin = margins.left; info.rightMargin = margins.right
         info.horizontalPagination = .fit
         info.verticalPagination = .automatic
         info.isHorizontallyCentered = false
@@ -350,5 +406,45 @@ final class HTMLPrinter: NSObject, WKNavigationDelegate {
         guard let loaded else { return }
         self.loaded = nil
         if let error { loaded.resume(throwing: error) } else { loaded.resume() }
+    }
+}
+
+/// The pictures inside a PDF, by pixel size ("2000x3000", smaller side first).
+enum PDFPictures {
+    static func sizes(_ document: CGPDFDocument?) -> Set<String> {
+        guard let document, document.numberOfPages > 0 else { return [] }
+        var found = Found()
+        for n in 1...document.numberOfPages {
+            if let resources = document.page(at: n)?.dictionary.flatMap({ dictionary("Resources", in: $0) }) { collect(resources, into: &found, depth: 0) }
+        }
+        return found.sizes
+    }
+
+    private struct Found { var sizes = Set<String>(); var forms = Set<CGPDFStreamRef>() }
+
+    private static func dictionary(_ key: String, in dict: CGPDFDictionaryRef) -> CGPDFDictionaryRef? {
+        var value: CGPDFDictionaryRef?
+        return CGPDFDictionaryGetDictionary(dict, key, &value) ? value : nil
+    }
+
+    private static func collect(_ resources: CGPDFDictionaryRef, into found: inout Found, depth: Int) {
+        guard depth < 12, let objects = dictionary("XObject", in: resources) else { return }
+        var streams: [CGPDFStreamRef] = []
+        CGPDFDictionaryApplyBlock(objects, { _, object, _ in
+            var stream: CGPDFStreamRef?
+            if CGPDFObjectGetValue(object, .stream, &stream), let stream { streams.append(stream) }
+            return true
+        }, nil)
+        for stream in streams {
+            guard let dict = CGPDFStreamGetDictionary(stream) else { continue }
+            var kind: UnsafePointer<CChar>?
+            guard CGPDFDictionaryGetName(dict, "Subtype", &kind), let kind else { continue }
+            if strcmp(kind, "Image") == 0 {
+                var w: CGPDFInteger = 0, h: CGPDFInteger = 0
+                if CGPDFDictionaryGetInteger(dict, "Width", &w), CGPDFDictionaryGetInteger(dict, "Height", &h) { found.sizes.insert("\(min(w, h))x\(max(w, h))") }
+            } else if found.forms.insert(stream).inserted, let inner = dictionary("Resources", in: dict) {
+                collect(inner, into: &found, depth: depth + 1)
+            }
+        }
     }
 }

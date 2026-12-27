@@ -30,7 +30,7 @@ enum ThemeCheck {
             }
         }
         print("check-themes: \(checked - failures) of \(checked) Studio wheels import cleanly")
-        return failures == 0 && checked > 0
+        return WheelCheck.run() && failures == 0 && checked > 0
     }
 
     /// nil when the theme imports in full; otherwise what went wrong.

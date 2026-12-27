@@ -112,8 +112,9 @@ a target size, resize, crop with ratio locks, combine into a PDF, **remove the b
 close-up of your own photo.
 
 ### 📑 Word, Excel, PowerPoint
-DOCX, DOC, RTF, ODT, XLSX, XLS, ODS, CSV, PPTX, PPT and ODP → PDF with nothing extra installed, plus
-**Compress** that resamples the pictures inside like Office's own *Compress Pictures*.
+DOCX, DOC, RTF, ODT, XLSX, XLS, ODS, CSV, PPTX, PPT and ODP → PDF with nothing extra installed. Word files
+keep their pictures, headings, lists, tables, page breaks and paper size.
+**Compress** resamples the pictures inside, like Office's own *Compress Pictures*.
 
 ### ⚡ Actions, for any file or folder
 AirDrop, Copy (pastes as a file in Finder and as a picture in chats), **Zip** (clean archives,

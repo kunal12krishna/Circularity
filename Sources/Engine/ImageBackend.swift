@@ -69,6 +69,33 @@ struct ImageInput {
         return image
     }
 
+    /// `upright`, decoded once into memory, for reading many parts of it: ImageIO's
+    /// own image decodes the whole file again for every part that is drawn.
+    func decoded(maxPixel: Int) throws -> CGImage {
+        let image = try upright(maxPixel: maxPixel)
+        guard source != nil, orientation == 1, maxPixel >= Int(max(uprightSize.width, uprightSize.height)) else { return image }
+        guard let ctx = ImageOps.canvas(like: image, width: image.width, height: image.height) else { throw JobError.unreadable(url.lastPathComponent) }
+        ctx.interpolationQuality = .none
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        guard let copy = ctx.makeImage() else { throw JobError.unreadable(url.lastPathComponent) }
+        return copy
+    }
+
+    /// A JPEG that keeps colour at full detail (4:4:4, as cameras and photo editors export).
+    /// ImageIO keeps that when it saves the picture again, which makes the file bigger.
+    var hasFullColourDetail: Bool {
+        guard sourceType == UTType.jpeg.identifier, let file = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? file.close() }
+        var at: UInt64 = 2
+        for _ in 0..<200 { // marker by marker: FF, kind, length
+            guard (try? file.seek(toOffset: at)) != nil, let head = try? file.read(upToCount: 13), head.count == 13, head[0] == 0xFF else { return false }
+            let kind = head[1]
+            if (0xC0...0xCF).contains(kind), kind != 0xC4, kind != 0xC8, kind != 0xCC { return head[9] == 3 && head[11] == 0x11 }
+            at += 2 + UInt64(head[2]) << 8 + UInt64(head[3])
+        }
+        return false
+    }
+
     /// Metadata to carry into the output under `policy`, with orientation reset
     /// (pixels are always written upright).
     func outputProperties(policy: MetadataPolicy) -> [CFString: Any] {
@@ -146,6 +173,13 @@ enum ImageOps {
     static func typeIdentifier(_ format: OutputFormat) throws -> CFString {
         guard let id = format.imageTypeIdentifier else { throw JobError.unsupported("\(format.displayName) as an image") }
         return id as CFString
+    }
+
+    /// An 8-bit bitmap in the image's own colours (sRGB when they aren't RGB).
+    static func canvas(like image: CGImage, width: Int, height: Int) -> CGContext? {
+        let space = image.colorSpace.flatMap { $0.model == .rgb && $0.supportsOutput ? $0 : nil } ?? CGColorSpace(name: CGColorSpace.sRGB)!
+        return CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                         bitmapInfo: (hasAlpha(image) ? CGImageAlphaInfo.premultipliedLast : .noneSkipLast).rawValue)
     }
 
     static func encodeProperties(_ format: OutputFormat, quality: Double, extra: [CFString: Any]) -> CFDictionary {

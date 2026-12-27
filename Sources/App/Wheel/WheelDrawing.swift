@@ -85,9 +85,13 @@ extension CATextLayer {
         var font = font
         var attributed = CATextLayer.attributed(text, font: font, color: color, kern: kern)
         if wraps, let maxWidth, attributed.size().width > maxWidth {
-            let fitted = attributed.boundingRect(with: CGSize(width: maxWidth, height: .greatestFiniteMagnitude),
+            // The lines are broken here rather than by the layer: when its height came out a hair too
+            // small (some wheel sizes), it drew everything on one line and cut both ends off.
+            let lines = CATextLayer.lines(attributed, width: maxWidth)
+            attributed = CATextLayer.attributed(lines.joined(separator: "\n"), font: font, color: color, kern: kern)
+            let fitted = attributed.boundingRect(with: CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude),
                                                  options: [.usesLineFragmentOrigin, .usesFontLeading])
-            isWrapped = true
+            isWrapped = false
             string = attributed
             bounds = CGRect(x: 0, y: 0, width: maxWidth, height: ceil(fitted.height))
             return
@@ -118,6 +122,18 @@ extension CATextLayer {
         string = attributed
         let size = attributed.size()
         bounds = CGRect(x: 0, y: 0, width: ceil(size.width) + 2, height: ceil(size.height))
+    }
+
+    /// `text` broken at its spaces into lines no wider than `width`.
+    static func lines(_ text: NSAttributedString, width: CGFloat) -> [String] {
+        let setter = CTTypesetterCreateWithAttributedString(text), whole = text.string as NSString
+        var lines: [String] = [], start = 0
+        while start < whole.length {
+            let count = max(1, CTTypesetterSuggestLineBreak(setter, start, Double(width)))
+            lines.append(whole.substring(with: NSRange(location: start, length: count)).trimmingCharacters(in: .whitespacesAndNewlines))
+            start += count
+        }
+        return lines
     }
 
     /// The longest "start…end" form of `text` whose width fits.

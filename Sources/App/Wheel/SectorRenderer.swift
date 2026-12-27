@@ -215,6 +215,10 @@ final class SectorRenderer: WheelRenderer {
         for l in [seg.group, seg.shape, seg.icon, seg.label, seg.caption] as [CALayer] { l.contentsScale = contentsScale }
         seg.group.transform = CATransform3DIdentity
         seg.hot = false
+        // Drawn anew each time: the size, gaps or corners may have changed since the last wheel, and
+        // the button that was lit when it closed still had its larger, lit shape.
+        seg.shape.removeAllAnimations()
+        seg.shape.path = nil
         guard let slot = menu.ring[i] else {
             seg.icon.contents = nil
             seg.label.set("", font: look.labelFont(15 * s, .bold), color: tokens.fgRest)
@@ -402,11 +406,22 @@ final class SectorRenderer: WheelRenderer {
         orb.show(OrbText.make(menu: menu, state: newState, clickMode: clickMode), animated: animate)
     }
 
+    private func segmentPath(_ i: Int, hot: Bool) -> CGPath {
+        let mid = WheelGeometry.midAngle(ofSlot: i), half = geometry.segmentSpan / 2
+        return roundedSectorPath(center: center, inner: geometry.inner(hovered: hot), outer: geometry.outer(hovered: hot),
+                                 from: mid - half, to: mid + half, round: look.corners)
+    }
+
+    /// For --check-wheels: the buttons whose shape isn't the one this size and look call for.
+    var staleSegments: [Int] {
+        segments.indices.filter { segments[$0].shape.path != segmentPath($0, hot: segments[$0].hot) }
+    }
+    var orbForTests: OrbLayer { orb }
+
     private func updateSegment(_ i: Int, hot: Bool, animated: Bool) {
         let seg = segments[i]
-        let mid = WheelGeometry.midAngle(ofSlot: i), half = geometry.segmentSpan / 2
-        let path = roundedSectorPath(center: center, inner: geometry.inner(hovered: hot), outer: geometry.outer(hovered: hot),
-                                     from: mid - half, to: mid + half, round: look.corners)
+        let mid = WheelGeometry.midAngle(ofSlot: i)
+        let path = segmentPath(i, hot: hot)
         let changed = seg.hot != hot || seg.shape.path == nil
         if changed {
             let from = seg.shape.presentation()?.path ?? seg.shape.path

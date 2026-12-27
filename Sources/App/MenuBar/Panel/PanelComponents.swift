@@ -24,6 +24,8 @@ struct PanelPalette {
     var surface, surfaceHover, field, hairline, docThumb: Color
     /// Small fills for chips and segmented controls, the selected segment, and progress tracks.
     var chip = Color.white.opacity(0.10), selected = Color.white.opacity(0.16), track = Color.white.opacity(0.12)
+    /// The ⌘K keycap's letters, and the Pause switch when it's off.
+    var keycap = Color(hex: 0xD9D3CA), switchOff = Color.white.opacity(0.18)
     var isLight = false
 
     static let dark = PanelPalette(
@@ -38,7 +40,9 @@ struct PanelPalette {
         tertiary: Color(hex: 0x6B645A), placeholder: Color(hex: 0x8A8378), onAccent: Color(hex: 0x1A1206), smaller: Color(hex: 0x2E9E5B),
         surface: Color.white, surfaceHover: Color.black.opacity(0.05), field: Color.white,
         hairline: Color.black.opacity(0.08), docThumb: Color(hex: 0xEDE8E1),
-        chip: Color.black.opacity(0.07), selected: Color.white, track: Color(hex: 0xE4DED4), isLight: true)
+        chip: Color.black.opacity(0.07), selected: Color.white, track: Color(hex: 0xE4DED4),
+        keycap: Color(hex: lightKeycap), switchOff: Color(hex: lightSwitchOff), isLight: true)
+    static let lightKeycap: UInt32 = 0x5E574D, lightSwitchOff: UInt32 = 0x8F877B
 }
 
 extension PanelPalette {
@@ -107,7 +111,7 @@ struct PanelHeader: View {
                 HStack(spacing: 8) {
                     Text("Pause").font(PanelTokens.rounded(12, .semibold)).foregroundStyle(palette.secondary)
                     ZStack(alignment: model.paused ? .trailing : .leading) {
-                        Capsule().fill(model.paused ? model.accent : Color.white.opacity(0.18)).frame(width: 34, height: 20)
+                        Capsule().fill(model.paused ? model.accent : palette.switchOff).frame(width: 34, height: 20)
                         Circle().fill(Color.white).frame(width: 16, height: 16).padding(2).shadow(color: .black.opacity(0.4), radius: 1.5, y: 1)
                     }
                     .frame(width: 34, height: 20)
@@ -150,14 +154,14 @@ struct CommandBar: View {
                         if direction == .down { model.moveSelection(1) } else if direction == .up { model.moveSelection(-1) }
                     }
                     .accessibilityLabel("Command bar")
-                Text("⌘K").font(PanelTokens.rounded(10, .bold)).foregroundStyle(Color(hex: 0xD9D3CA))
+                Text("⌘K").font(PanelTokens.rounded(10, .bold)).foregroundStyle(palette.keycap)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(RoundedRectangle(cornerRadius: 5).fill(palette.chip))
             }
             .padding(.horizontal, 12)
             .frame(height: 38)
             .background(RoundedRectangle(cornerRadius: 10).fill(palette.field))
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.white.opacity(0.08)))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(palette.hairline))
             .background(Button("") { focused = true }.keyboardShortcut("k", modifiers: .command).opacity(0))
 
             if !model.query.isEmpty {
