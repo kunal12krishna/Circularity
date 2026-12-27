@@ -1,8 +1,8 @@
 {
-  "version": "0.5.1",
-  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.5.1/Circularity.dmg",
-  "notes": "No more folder prompts while you drag. You choose whether the wheel shows your photos and files, and a small hint teaches the gesture to new users.",
+  "version": "0.5.2",
+  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.5.2/Circularity.dmg",
+  "notes": "Word to PDF keeps your pictures, headings, tables and page breaks. Size estimates in Compress and Resize are much closer, and the wheel redraws cleanly when you change its size or theme.",
   "minimumSystem": "13.0",
-  "sha256": "9fd9f83d77e187514a2dc5e7434706b51e8e776a8147a74fe73b3c9569165cf6",
-  "signature": "fc543aff4f0d705371e167df45421a64f8099adb97be9b2cdbbcc3cbe920c57264afa913cf57861b53d7ede7820643f28eb86be003f7abdea410bc140533e80b"
+  "sha256": "26f3c37a624228fbeb2bd586f1e823a872203260ae037567d6abff31bc052602",
+  "signature": "43e892246218b125988f0847b13cfe460d4176e10bdea1d215a8cbb45169d29ccdccbd9ee4101100ef6ea7606cfe6c42478643e20250c0b1b4fd780a6b199d07"
 }
