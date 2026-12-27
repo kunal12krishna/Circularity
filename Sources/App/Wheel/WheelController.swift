@@ -799,6 +799,10 @@ final class WheelController {
         var counts = settings.value(SettingsKeys.wheelUsage)
         counts[action.usageKey, default: 0] += 1
         settings.set(counts, for: SettingsKeys.wheelUsage)
+        // The hint's job is done once someone converts by dragging.
+        if mode == .drag, kind != .actions {
+            settings.set(max(0, settings.value(SettingsKeys.hintConversions)) + 1, for: SettingsKeys.hintConversions)
+        }
     }
 
     // MARK: Outside clicks (click mode)

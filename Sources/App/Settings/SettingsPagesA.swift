@@ -112,6 +112,20 @@ struct GesturePage: View {
                           value: model.double(SettingsKeys.triggerDelayMs), range: 0...600, step: 50,
                           format: { $0 == 0 ? "None" : "\(Int($0)) ms" }, accent: a)
             }
+            SettingsCard(title: "Hint") {
+                let drags = model.store.value(SettingsKeys.hintDrags), conversions = model.store.value(SettingsKeys.hintConversions)
+                let hint = GestureHintRules.text(key: model.store.value(SettingsKeys.triggerKey), mode: TriggerMode(rawValue: model.store.value(SettingsKeys.triggerMode)) ?? .tap)
+                ToggleRow(title: "Show gesture hint", detail: "Pause while you drag a file and a small label says “\(hint.before) \(hint.key) \(hint.after)”.",
+                          isOn: model.binding(SettingsKeys.hintEnabled), accent: a)
+                SettingRow(title: "Start the hint over", detail: conversions >= GestureHintRules.maxConversions
+                           ? "It has stopped, because you've converted from the wheel." : "Shown on \(drags) of \(GestureHintRules.maxDrags) drags. It also stops once you've converted twice.") {
+                    HaloButton(title: "Reset", accent: a) {
+                        model.store.set(0, for: SettingsKeys.hintDrags)
+                        model.store.set(0, for: SettingsKeys.hintConversions)
+                    }
+                    .disabled(drags == 0 && conversions <= 0)
+                }
+            }
             SettingsCard(title: "Shake") {
                 ToggleRow(title: "Shake to open", detail: "Shake the pointer quickly left and right while dragging.",
                           isOn: model.binding(SettingsKeys.shakeEnabled), accent: a)

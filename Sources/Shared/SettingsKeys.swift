@@ -49,6 +49,9 @@ nonisolated enum SettingsKeys {
     static let keyGuide = SettingsKey("gesture.keyGuide", true)                 // keycaps above the wheel: which key opens which wheel
     static let triggerMode = SettingsKey("gesture.triggerMode", "tap")          // tap | hold
     static let triggerDelayMs = SettingsKey("gesture.triggerDelayMs", 0)
+    static let hintEnabled = SettingsKey("gesture.hint.enabled", true)           // "Tap ⇧ to convert" when a file drag pauses
+    static let hintDrags = SettingsKey("gesture.hint.drags", 0)                  // drags it was shown on (stops at 5)
+    static let hintConversions = SettingsKey("gesture.hint.conversions", -1)     // conversions from the wheel (stops at 2); -1 = not counted yet
     static let shakeEnabled = SettingsKey("gesture.shake.enabled", true)
     static let shakeSensitivity = SettingsKey("gesture.shake.sensitivity", "medium") // low | medium | high
     static let skipFullScreen = SettingsKey("gesture.skipFullScreen", true)
@@ -173,7 +176,7 @@ nonisolated enum SettingsKeys {
 
     static let all: [AnySettingsKey] = [
         paused.erased, showInMenuBar.erased, launchAtLogin.erased, onboardingCompleted.erased, lastSeenVersion.erased, hotkeyPanel.erased, hotkeyClipboard.erased,
-        triggerKey.erased, toolsKey.erased, actionsKey.erased, keyGuide.erased, triggerMode.erased, triggerDelayMs.erased, shakeEnabled.erased, shakeSensitivity.erased,
+        triggerKey.erased, toolsKey.erased, actionsKey.erased, keyGuide.erased, triggerMode.erased, triggerDelayMs.erased, hintEnabled.erased, hintDrags.erased, hintConversions.erased, shakeEnabled.erased, shakeSensitivity.erased,
         skipFullScreen.erased, serviceShortcutInstalled.erased, excludedApps.erased,
         wheelLayout.erased, moreHoverDelayMs.erased, smartOrdering.erased, haptics.erased, beforeAfter.erased, previewPlaces.erased, soundPack.erased,
         animationStyle.erased, animationSpeed.erased, imageFormatOrder.erased, imageSlots.erased, milestones.erased,

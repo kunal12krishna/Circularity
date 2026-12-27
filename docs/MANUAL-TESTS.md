@@ -167,3 +167,16 @@ Run `scripts/folder-prompt-test.sh start` first (it needs a Debug build), and `f
 | F3 | Click **Show them**, then **Allow** in macOS's prompt (it says why). | The card says "Done". The next Desktop drag shows the picture, sizes and close-up. |
 | F4 | In Downloads: convert a file, then click **No thanks**. | No prompt, and no question after the next conversion there. Settings → Wheel has the switch. |
 | F5 | Settings → Wheel → Show your photos and files in the wheel: turn Documents on, then choose **Don't Allow**. | The switch goes back off, with a button to System Settings. |
+
+## Gesture hint
+
+Same setup: `scripts/folder-prompt-test.sh build`, then `start`, and `finish` afterwards.
+
+| # | Do this | Expect |
+|---|---|---|
+| H1 | Drag a photo and rest for about half a second. | "Tap ⇧ to convert" appears beside the pointer, with no prompt from macOS. |
+| H2 | Keep holding still for 2 seconds, then rest again in the same drag. | It goes, and doesn't come back in this drag. |
+| H3 | Drag again, rest, then tap Shift. | The label goes as the wheel opens. |
+| H4 | Drag a photo onto a Finder folder while the label shows, and drop. | The file moves as usual: the label is never in the way. |
+| H5 | Drag a folder and rest. | No label. |
+| H6 | Convert twice from the wheel, then drag and rest. | No label, ever again, until Settings → Gesture → Reset. |

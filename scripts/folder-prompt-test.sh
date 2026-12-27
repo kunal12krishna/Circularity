@@ -47,7 +47,7 @@ start)
     open -n "$APP" ;;
 results)
     /usr/bin/log show --start "$(cat "$STAMP")" --style compact --predicate \
-      "(subsystem == '$ID' AND (eventMessage CONTAINS 'Opening the' OR eventMessage CONTAINS 'Drag ended' OR eventMessage CONTAINS 'The centre' OR eventMessage CONTAINS 'result card' OR eventMessage CONTAINS 'answer about' OR eventMessage CONTAINS 'Previews for' OR eventMessage CONTAINS 'Wheel choice' OR eventMessage CONTAINS ' done: ' OR eventMessage CONTAINS ' failed: '))
+      "(subsystem == '$ID' AND (eventMessage CONTAINS 'Opening the' OR eventMessage CONTAINS 'Drag ended' OR eventMessage CONTAINS 'Hint shown' OR eventMessage CONTAINS 'The centre' OR eventMessage CONTAINS 'result card' OR eventMessage CONTAINS 'answer about' OR eventMessage CONTAINS 'Previews for' OR eventMessage CONTAINS 'Wheel choice' OR eventMessage CONTAINS ' done: ' OR eventMessage CONTAINS ' failed: '))
        OR (subsystem == 'com.apple.TCC' AND eventMessage CONTAINS 'PROMPTING' AND eventMessage CONTAINS '$ID')" \
       | sed -E 's/subject=Sub.*//' | cut -c12-190 ;;
 finish)

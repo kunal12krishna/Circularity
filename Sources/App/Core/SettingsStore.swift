@@ -138,6 +138,7 @@ enum SettingsValidation {
     /// Network use is only ever switched on by the user on this Mac, never by a file.
     static let notImported: Set<String> = [SettingsKeys.serviceShortcutInstalled.name, SettingsKeys.onboardingCompleted.name,
                                            SettingsKeys.lastSeenVersion.name, SettingsKeys.previewPlaces.name,
+                                           SettingsKeys.hintDrags.name, SettingsKeys.hintConversions.name,
                                            SettingsKeys.schemaVersionKey, SettingsKeys.milestones.name,
                                            SettingsKeys.updatesLastCheck.name, SettingsKeys.updatesAutomatic.name]
 

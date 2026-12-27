@@ -515,6 +515,77 @@ enum DragTest {
         }
         try? await Task.sleep(nanoseconds: 200_000_000)
 
+        // The gesture hint: "Tap ⇧ to convert" when a file drag pauses. The file doesn't even exist, so nothing can be read.
+        for key in [SettingsKeys.hintDrags.name, SettingsKeys.hintConversions.name, SettingsKeys.wheelUsage.name] { settings.remove(key) }
+        let hint = GestureHint(settings: settings)
+        check(settings.value(SettingsKeys.hintConversions) == 0, "hint: someone new starts at zero")
+        let board = NSPasteboard(name: NSPasteboard.Name("\(AppIdentity.bundleID).hint-test"))
+        func drag(_ paths: [String]) {
+            board.clearContents()
+            board.declareTypes([NSPasteboard.PasteboardType("NSFilenamesPboardType")], owner: nil)
+            board.setPropertyList(paths, forType: NSPasteboard.PasteboardType("NSFilenamesPboardType"))
+        }
+        var clock: TimeInterval = 1000
+        /// Moves for a moment, then rests for `rest` seconds.
+        func pointer(rest: TimeInterval) {
+            for i in 0..<20 { clock += 0.016; hint.moved(to: CGPoint(x: center.x + CGFloat(i) * 9, y: center.y), time: clock) }
+            let end = clock + rest
+            while clock < end { clock += 0.016; hint.moved(to: CGPoint(x: center.x + 171, y: center.y), time: clock) }
+        }
+        let nowhere = "/Users/nobody/Desktop/holiday.heic"
+        drag([nowhere])
+        hint.dragBegan(board, key: "shift")
+        pointer(rest: 0.3)
+        check(!hint.isShowing, "hint: not before the pointer rests")
+        pointer(rest: 0.45)
+        check(hint.textForTests == "Tap ⇧ to convert", "hint: shows after 0.4 s, for a file that isn't even there (\(hint.textForTests ?? "nothing"))")
+        let hintPanel = hint.panelForTests
+        check(hintPanel?.ignoresMouseEvents == true && hintPanel?.canBecomeKey == false && hintPanel?.styleMask.contains(.nonactivatingPanel) == true && !NSApp.isActive,
+              "hint: the mouse and the drag go straight through it, and it takes no focus")
+        try? await Task.sleep(nanoseconds: 250_000_000)
+        if let pictures, let view = hintPanel?.contentView, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) {
+            view.cacheDisplay(in: view.bounds, to: rep)
+            try? rep.representation(using: .png, properties: [:])?.write(to: pictures.appendingPathComponent("hint.png"))
+        }
+        pointer(rest: 2.1)
+        check(!hint.isShowing, "hint: gone after 2 s")
+        pointer(rest: 1)
+        check(!hint.isShowing && settings.value(SettingsKeys.hintDrags) == 1, "hint: once per drag")
+        hint.dragBegan(board, key: "option")
+        pointer(rest: 0.5)
+        check(hint.textForTests == "Tap ⌥ to convert", "hint: names the user's own key")
+        hint.end() // what opening the wheel and letting go both do
+        check(!hint.isShowing, "hint: goes when the wheel opens or the drag ends")
+        for (label, paths, key) in [("a folder", ["/Users/nobody/Desktop/Folder"], "shift"), ("a zip", ["/a/b.zip"], "shift"), ("no key", [nowhere], nil)] as [(String, [String], String?)] {
+            drag(paths)
+            hint.dragBegan(board, key: key)
+            pointer(rest: 0.6)
+            check(!hint.isShowing, "hint: none for \(label)")
+        }
+        drag([nowhere])
+        settings.set(false, for: SettingsKeys.hintEnabled)
+        hint.dragBegan(board, key: "shift")
+        pointer(rest: 0.6)
+        check(!hint.isShowing, "hint: none when it's switched off")
+        settings.remove(SettingsKeys.hintEnabled.name)
+        for _ in 0..<6 { hint.dragBegan(board, key: "shift"); pointer(rest: 0.5); hint.end() }
+        check(settings.value(SettingsKeys.hintDrags) == 5, "hint: on five drags at most (\(settings.value(SettingsKeys.hintDrags)))")
+        settings.set(0, for: SettingsKeys.hintDrags)
+        for _ in 0..<2 {
+            await show()
+            _ = wheel.performDrop(info, at: segment(1))
+            try? await Task.sleep(nanoseconds: 350_000_000)
+        }
+        hint.dragBegan(board, key: "shift")
+        pointer(rest: 0.6)
+        check(!hint.isShowing && settings.value(SettingsKeys.hintConversions) == 2, "hint: over for good after two conversions from the wheel")
+        settings.set(["convert.jpg": 12], for: SettingsKeys.wheelUsage)
+        settings.remove(SettingsKeys.hintConversions.name)
+        _ = GestureHint(settings: settings)
+        check(settings.value(SettingsKeys.hintConversions) == 2, "hint: never for someone who already used the wheel")
+        settings.remove(SettingsKeys.wheelUsage.name)
+        board.releaseGlobally()
+
         // 2. Drop on the centre cancels.
         await show()
         wheel.dragPointer(at: point(.zero))
