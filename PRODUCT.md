@@ -18,7 +18,7 @@ Circularity converts files on a Mac without opening anything. Start dragging a f
 
 ## Positioning
 
-The gesture leads: conversion happens mid-drag, at the pointer, wherever the file is (Finder, the desktop, Mail, a browser download, Photos). The core gesture needs no permissions at all: no Accessibility, no Input Monitoring, no Screen Recording. Everything runs on-device with Apple's own frameworks.
+The gesture leads: conversion happens mid-drag, at the pointer, wherever the file is (Finder, the desktop, Mail, a browser download, Photos). It needs no Accessibility, Input Monitoring or Screen Recording permission. macOS may ask once for each protected folder (Desktop, Documents, Downloads) the first time a file there is used. Everything runs on-device with Apple's own frameworks.
 
 ## Operating Context
 
@@ -57,7 +57,7 @@ The gesture leads: conversion happens mid-drag, at the pointer, wherever the fil
 ## Product Principles
 
 1. The gesture is the product: never make someone leave what they're doing to convert a file.
-2. Nothing leaves the Mac, and the core gesture asks for no permissions.
+2. Nothing leaves the Mac, and the core gesture needs no Accessibility, Input Monitoring or Screen Recording permission.
 3. What you see is what you get: the website demo is real, and a Studio wheel looks the same in the app.
 4. Light is a feature: the performance budget beats extra features.
 5. Aiming comes first: targets stay put, and motion never costs accuracy.

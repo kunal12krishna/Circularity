@@ -26,7 +26,7 @@ Optional live log in a second Terminal window (use the full path: zsh has its ow
 
 | # | Do this | Expect |
 |---|---|---|
-| 1 | Drag any image from Finder. Partway through the drag, tap **Shift** (press and release). Keep the mouse button down. | The wheel blooms at the pointer. No permission dialog appears, ever. |
+| 1 | Drag any image from Finder. Partway through the drag, tap **Shift** (press and release). Keep the mouse button down. | The wheel blooms at the pointer. No Accessibility, Input Monitoring or Screen Recording dialog appears. The first time for a file in Desktop, Documents or Downloads, macOS may ask to let Circularity use that folder. |
 | 2 | Still dragging, move over the segments. | The hovered segment turns orange and bulges, the others dim, the centre says e.g. "CONVERT TO / JPG". You feel a light tick on each change (Force Touch trackpads). |
 | 3 | Rest on **More** (bottom). | Six (or five) round chips fan out below the ring. Near the bottom of the screen they appear above it instead. |
 | 4 | Release over **JPG**. | The thumbnail flies into the segment and the wheel fades. The menu bar menu now says "Last choice: Convert to JPG — <name>". **No file is converted yet** (milestone d). The original is untouched. |
@@ -50,7 +50,7 @@ Optional live log in a second Terminal window (use the full path: zsh has its ow
 | # | Do this | Expect |
 |---|---|---|
 | 19 | Menu → **Use ⌃⌥C for Finder Selection…** | A dialog says "⌃⌥C is ready" and offers **Relaunch Finder** (Finder only reads new shortcuts when it starts; its windows reopen by themselves). Afterwards the menu item shows a tick. If macOS refused the change, Keyboard Shortcuts settings open instead: go to **Services → Files and Folders → Convert with Circularity** and set ⌃⌥C yourself. |
-| 20 | Select an image in Finder and press **⌃⌥C**. | The wheel opens at the pointer in click mode, with no prompt. Hover and click a segment, or use the arrow keys and Return; Esc or a click outside cancels. |
+| 20 | Select an image in Finder and press **⌃⌥C**. | The wheel opens at the pointer in click mode (macOS may ask for the folder the first time). Hover and click a segment, or use the arrow keys and Return; Esc or a click outside cancels. |
 | 21 | Right-click an image in Finder → **Quick Actions** (or **Services**) → **Convert with Circularity**. | Same click-mode wheel. If the entry is missing, run `/System/Library/CoreServices/pbs -update` once and try again. |
 | 22 | `open -a "$APP" ~/Desktop/<file>` | Same click-mode wheel. |
 
