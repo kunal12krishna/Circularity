@@ -369,8 +369,16 @@ final class WheelController {
                           detail: size.isEmpty ? "" : "\(size) total", count: count, thumbnail: nil, clickMode: clickMode)
     }
 
+    /// Whether the wheel may open the file before it is dropped (picture, estimates, close-ups).
+    private var readsBeforeDrop: Bool {
+        #if DEBUG
+        if DropAccessProbe.isOn, mode == .drag { return false }
+        #endif
+        return true
+    }
+
     private func requestThumbnail(size: CGFloat, scale: CGFloat) {
-        guard let url = files.urls.first else { return }
+        guard readsBeforeDrop, let url = files.urls.first else { return }
         // Images: a tiny ImageIO decode. QuickLook (heavier) only for documents.
         if DraggedFiles.type(of: url).conforms(to: .image) {
             let maxPixel = Int(size * scale)
@@ -421,7 +429,7 @@ final class WheelController {
     /// Hovering GIF on a video plays a little preview in the centre.
     private func updateGIFPreview() {
         let hoversGIF = menu.slot(for: state.hover)?.action == .convert(.gif)
-        guard hoversGIF, files.urls.count == 1, let url = files.urls.first,
+        guard readsBeforeDrop, hoversGIF, files.urls.count == 1, let url = files.urls.first,
               SlotProvider.kind(of: DraggedFiles.type(of: url)) == .video else {
             renderer?.playThumbnail(nil)
             return
@@ -442,6 +450,7 @@ final class WheelController {
 
     /// "about 2.9 MB" for each format slot, computed off the main thread.
     private func requestEstimates() {
+        guard readsBeforeDrop else { return }
         if files.urls.count == 1, let url = files.urls.first,
            [.video, .audio].contains(SlotProvider.kind(of: DraggedFiles.type(of: url))) {
             requestMediaEstimates(url)
@@ -527,6 +536,9 @@ final class WheelController {
                     return
                 }
                 Log.wheel.notice("Drop not delivered by the system; choosing from the pointer instead")
+                #if DEBUG
+                DropAccessProbe.run(self.files.urls, route: "pointer, no drop delivered")
+                #endif
                 self.finish(WheelChoice(action: slot.action, label: slot.verb, files: self.files.urls, count: self.files.urls.count),
                             target: t, cursor: self.offset(of: point))
             }
@@ -596,7 +608,7 @@ final class WheelController {
 
     /// The before/after close-up beside a hovered JPG / HEIC / Compress segment.
     private func updateLoupe() {
-        guard settings.value(SettingsKeys.beforeAfter), !state.fanOpen, files.urls.count == 1, let url = files.urls.first,
+        guard readsBeforeDrop, settings.value(SettingsKeys.beforeAfter), !state.fanOpen, files.urls.count == 1, let url = files.urls.first,
               case let .segment(i) = state.hover, let slot = menu.ring[i],
               let spec = BeforeAfterLoupe.spec(for: slot.action, url: url, settings: settings) else {
             loupe.hide()
@@ -638,6 +650,9 @@ final class WheelController {
         guard isVisible, !finishing else { return false }
         let t = target(at: point)
         let dropped = DraggedFiles.read(info.draggingPasteboard)
+        #if DEBUG
+        DropAccessProbe.run(dropped.urls, route: "drop")
+        #endif
         guard let slot = menu.slot(for: t), slot.action != .more else {
             finish(WheelChoice(action: nil, label: "Cancel", files: [], count: files.count), target: t, cursor: nil)
             return false // nothing happens; the source animates the drag back
