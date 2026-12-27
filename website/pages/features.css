@@ -1,7 +1,7 @@
 .grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .keys { display: flex; gap: 6px; flex-wrap: wrap; min-height: 34px; align-items: center; }
 .keys kbd.press { animation: press 2.4s ease-in-out infinite; }
-.shake-pad { height: 74px; border: 1.5px dashed var(--line); border-radius: 12px; display: grid; place-items: center; position: relative; overflow: hidden; cursor: ew-resize; font-family: var(--mono); font-size: 12px; color: var(--muted); touch-action: none; }
+.shake-pad { height: 74px; padding-inline: 10px; text-align: center; border: 1.5px dashed var(--line); border-radius: 12px; display: grid; place-items: center; position: relative; overflow: hidden; cursor: ew-resize; font-family: var(--mono); font-size: 12px; color: var(--muted); touch-action: none; }
 :root[data-skin="pixel"] .shake-pad, :root[data-skin="ascii"] .shake-pad { border-radius: 0; font-size: 15px; }
 .shake-pad .meter { position: absolute; left: 0; bottom: 0; height: 4px; background: var(--accent); width: 0; transition: width .2s; }
 .shake-pad.hit { color: var(--on-accent); background: var(--accent); }
