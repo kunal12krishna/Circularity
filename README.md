@@ -23,8 +23,7 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="MIT License"></a>
   <a href="https://circularity.pages.dev/"><img src="https://img.shields.io/badge/macOS-13%2B-black?logo=apple" alt="macOS 13+"></a>
-  <a href="https://github.com/kunal12krishna/Circularity/releases"><img src="https://img.shields.io/github/v/release/kunal12krishna/Circularity?label=Latest&color=FF4FA0" alt="Latest release"></a>
-  <a href="https://github.com/kunal12krishna/Circularity/releases"><img src="https://img.shields.io/github/downloads/kunal12krishna/Circularity/total?label=Downloads&color=FF4FA0" alt="Downloads"></a>
+  <a href="https://github.com/kunal12krishna/Circularity/releases"><img src="https://badgen.net/github/release/kunal12krishna/Circularity?label=Latest&color=FF4FA0" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/uploads-zero-2F5BFF" alt="Zero uploads">
 </p>
 
