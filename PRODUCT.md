@@ -18,7 +18,7 @@ Circularity converts files on a Mac without opening anything. Start dragging a f
 
 ## Positioning
 
-The gesture leads: conversion happens mid-drag, at the pointer, wherever the file is (Finder, the desktop, Mail, a browser download, Photos). It needs no Accessibility, Input Monitoring or Screen Recording permission. macOS may ask once for each protected folder (Desktop, Documents, Downloads) the first time a file there is used. Everything runs on-device with Apple's own frameworks.
+The gesture leads: conversion happens mid-drag, at the pointer, wherever the file is (Finder, the desktop, Mail, a browser download, Photos). It needs no Accessibility, Input Monitoring or Screen Recording permission. macOS may ask once for each protected folder (Desktop, Documents, Downloads) the first time a file there is used. Everything runs on-device with Apple's own frameworks, plus the LAME encoder for MP3.
 
 ## Operating Context
 
@@ -30,13 +30,13 @@ The gesture leads: conversion happens mid-drag, at the pointer, wherever the fil
 ## Capabilities and Constraints
 
 - Images: PNG, JPG, HEIC, AVIF, TIFF, GIF, BMP (WebP where macOS can write it); compress (quality or target size), resize, crop, cut out (macOS 14+), combine into one PDF. PDFs: pages to images, text out, compress, resize, crop, combine. Documents: Markdown, HTML, RTF, Word and plain text to PDF and to each other.
-- Video and audio with AVFoundation only (no FFmpeg): reads what macOS plays; writes MP4, MOV, M4V, GIF, M4A, WAV, AIFF, FLAC. Never claim WebM, MKV, MP3 or OGG output.
+- Video and audio with AVFoundation, plus LAME for MP3 (no FFmpeg): reads what macOS plays; writes MP4, MOV, M4V, GIF, MP3, M4A, WAV, AIFF, FLAC. Never claim WebM, MKV or OGG output.
 - Native Swift only, no web views in the app. Not sandboxed (it writes next to originals), hardened runtime, ad-hoc signed until a Developer ID release, so the first launch needs Open Anyway / right-click Open.
 - Performance budget is a requirement: idle with no timers or polling, under 25 MB resident and ~0% CPU; the wheel is Core Animation only and everything heavy is created lazily.
 - The Wheel Studio may only offer looks the app really draws (38 appearance settings shared with Settings → Appearance). A Studio wheel must paste into the app intact; `Circularity --check-themes Tests/Fixtures/studio-themes.json` verifies it.
 - The six wheel buttons never move while the wheel is open; motion (breathing, the orbiting ring, the twirl, sparks) is decorative and off with Reduce Motion.
 - Three wheels, one key each (⇧ Convert, ⌘ Tools, ⌃ Actions by default), with a key guide above the wheel. Tools: Make it fit (email/WhatsApp/Discord limits), Text from pictures and scans (on-device Vision), searchable PDF, PDF password and pages, trim, speed, compress. Actions: AirDrop, Copy, Zip, Copy path, Stash, Mail, Terminal, Move/Copy to. A result card with Undo, closed by Esc.
-- Current version: 0.4.0. Free; MIT licence.
+- Current version: 0.6.0. Free; MIT licence.
 
 ## Brand Commitments
 

@@ -40,7 +40,7 @@ extension OutputFormat {
         case .tiff: "public.tiff"
         case .gif: "com.compuserve.gif"
         case .bmp: "com.microsoft.bmp"
-        case .pdf, .txt, .html, .docx, .mp4, .mov, .m4v, .m4a, .wav, .aiff, .flac: nil
+        case .pdf, .txt, .html, .docx, .mp4, .mov, .m4v, .mp3, .m4a, .wav, .aiff, .flac: nil
         }
     }
 }

@@ -31,7 +31,7 @@
     convert: { img: "assets/wheel-convert.jpg", alt: "The Convert wheel with keycaps above it, Convert lit: PNG, JPG, AVIF, Compress, Resize and More around a photo",
       title: "The format you need, at your pointer.",
       line: "Pictures, PDFs, documents, video and audio, each with the formats that make sense for it. Hover a button and the centre tells you how big the result will be.",
-      chips: ["JPG", "PNG", "HEIC", "AVIF", "PDF", "DOCX", "MP4", "MOV", "GIF", "M4A", "WAV", "FLAC"] },
+      chips: ["JPG", "PNG", "HEIC", "AVIF", "PDF", "DOCX", "MP4", "MOV", "GIF", "MP3", "M4A", "WAV", "FLAC"] },
     tools: { img: "assets/wheel-tools.jpg", alt: "The Tools wheel for a PDF, Tools lit: Compress, Fit, Text, Pages, Lock and More",
       title: "Change the file itself.",
       line: "Make it fit an email or WhatsApp, copy the text out of a screenshot, crop for Instagram or Stories around the subject, trim a video or change its speed, lock a PDF or reorder its pages.",

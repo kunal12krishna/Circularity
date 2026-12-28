@@ -9,7 +9,7 @@
 
 <p align="center">
   A free, open-source file converter for the Mac that lives under your pointer.<br>
-  HEIC → JPG, video → GIF, shrink a PDF for email, pull text out of a screenshot,<br>
+  HEIC → JPG, video → MP3 or GIF, shrink a PDF for email, pull text out of a screenshot,<br>
   without opening an app, uploading anything, or leaving the window you're in.
 </p>
 
@@ -52,7 +52,7 @@ There are **three wheels**, one per key, and keycaps above the wheel always show
 
 | Key | Wheel | For |
 | :-: | --- | --- |
-| **⇧ Shift** | **Convert** | Formats: JPG, PNG, HEIC, AVIF, PDF, MP4, MOV, GIF, M4A, WAV, FLAC… |
+| **⇧ Shift** | **Convert** | Formats: JPG, PNG, HEIC, AVIF, PDF, MP4, MOV, GIF, MP3, M4A, WAV, FLAC… |
 | **⌘ Command** | **Tools** | Compress, **Make it fit**, **Text from anything**, **Crop for social**, Resize, Trim, Speed, Pages, Lock… |
 | **⌃ Control** | **Actions** | AirDrop, Copy, Zip, Copy path, **Stash**, **Rename**, Mail, Terminal, Move to… *(works on folders too)* |
 
@@ -92,8 +92,8 @@ the subject. Apple's on-device saliency finds what draws the eye, so the person 
 in the shot. Pick one shape or all four; you see each crop before you make it.
 
 ### 🎬 Video and audio
-MOV ↔ MP4 ↔ M4V in seconds (no re-encoding when the codecs allow it), **video → GIF**, the sound
-alone as M4A / WAV / AIFF / FLAC, **Trim** with the same handles as QuickTime, **Compress** to HEVC
+MOV ↔ MP4 ↔ M4V in seconds (no re-encoding when the codecs allow it), **video → MP3**, **video → GIF**,
+the sound as M4A / WAV / AIFF / FLAC, **Trim** with the same handles as QuickTime, **Compress** to HEVC
 (HDR stays HDR), **Speed** from 0.25× to 4× with voices keeping their pitch, **Mute**, and **Join**
 several clips into one. Hover a button and the wheel tells you roughly how big the result will be;
 hover GIF and a preview plays in the middle.
@@ -167,7 +167,8 @@ click *Copy for the app*, paste it into Settings → Appearance.
   file on the wheel is all it takes to convert it. If you choose to see your photos and files in the wheel
   while you drag, macOS asks first, once for each folder like Desktop, Documents or Downloads.
 - Converts with Apple's own frameworks (ImageIO, PDFKit, AVFoundation, Vision, WebKit,
-  `textutil`, Quick Look's Office engine). No bundled FFmpeg, nothing downloaded.
+  `textutil`, Quick Look's Office engine), plus the LAME encoder for MP3, built in. No FFmpeg,
+  nothing downloaded.
 - Goes online for one thing only, **updates**, which are **off unless you turn them on**. Then it
   checks once a day and installs in one click, and only an update signed with Circularity's release
   key will install ([how](docs/UPDATES.md)).
@@ -226,8 +227,7 @@ signature before anything is replaced. Or download the newest DMG here any time.
 <details>
 <summary><b>Which video formats?</b></summary>
 It reads whatever macOS can play (MOV, MP4, M4V, 3GP, MP3, M4A, WAV, AIFF, FLAC…) and writes MP4,
-MOV, M4V, GIF, M4A, WAV, AIFF and FLAC. It doesn't bundle FFmpeg, so it can't write WebM, MKV, MP3 or
-OGG.
+MOV, M4V, GIF, MP3, M4A, WAV, AIFF and FLAC. It doesn't bundle FFmpeg, so it can't write WebM, MKV or OGG.
 </details>
 
 <details>
@@ -275,6 +275,6 @@ design by LEAP STUDIO.
 
 <p align="center">
   Made by <a href="https://github.com/kunal12krishna"><b>Kunal Krishna</b></a> · <a href="LICENSE">MIT</a> ·
-  uses only frameworks that come with macOS (<a href="THIRD-PARTY-NOTICES.md">notices</a>)<br>
+  MP3 by <a href="https://lame.sourceforge.io/">LAME</a> (<a href="THIRD-PARTY-NOTICES.md">notices</a>)<br>
   <sub>If Circularity saved you a few minutes, star the repo. It's the best way to help.</sub>
 </p>

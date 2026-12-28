@@ -7,6 +7,11 @@ options:
   groupSortPosition: top
   generateEmptyDirectories: false
 
+settings:
+  base:
+    # Where Swift finds the CLame module map.
+    SWIFT_INCLUDE_PATHS: $(SRCROOT)/ThirdParty/lame/include
+
 configFiles:
   Debug: Config/Debug.xcconfig
   Release: Config/Release.xcconfig
@@ -18,11 +23,33 @@ include:
     enable: ${CIRCULARITY_WIDGET}
 
 targets:
+  # The MP3 encoder (ThirdParty/lame/README.md). Its own library, so it can be replaced on its own.
+  CLame:
+    type: library.static
+    platform: macOS
+    sources:
+      - path: ThirdParty/lame
+        excludes: ["*.md", COPYING, "include/module.modulemap"]
+    settings:
+      base:
+        PRODUCT_NAME: CLame
+        SKIP_INSTALL: YES
+        GCC_PREPROCESSOR_DEFINITIONS: HAVE_CONFIG_H=1
+        HEADER_SEARCH_PATHS: $(SRCROOT)/ThirdParty/lame $(SRCROOT)/ThirdParty/lame/include $(SRCROOT)/ThirdParty/lame/libmp3lame
+        USE_HEADERMAP: NO
+        GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+        GCC_OPTIMIZATION_LEVEL: "2"
+        # Each processor's fast routines are empty on the other one, and the app strips itself.
+        OTHER_LIBTOOLFLAGS: -no_warning_for_no_symbols
+        STRIP_INSTALLED_PRODUCT: NO
+
   CircularityEngine:
     type: library.static
     platform: macOS
     sources:
       - Sources/Engine
+    dependencies:
+      - target: CLame
     settings:
       base:
         PRODUCT_NAME: CircularityEngine
@@ -42,8 +69,11 @@ targets:
       - Sources/AppLogic
       - Sources/Shared
       - Resources/Assets.xcassets
+      - path: Resources/LAME-LICENSE.txt
+        buildPhase: resources
     dependencies:
       - target: CircularityEngine
+      - target: CLame
     info:
       path: Resources/Info.plist
       properties:
@@ -118,6 +148,7 @@ targets:
       - Sources/EngineSmokeTest
     dependencies:
       - target: CircularityEngine
+      - target: CLame
     settings:
       base:
         PRODUCT_NAME: EngineSmokeTest
@@ -133,6 +164,7 @@ targets:
       - Sources/Shared
     dependencies:
       - target: CircularityEngine
+      - target: CLame
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID).tests

@@ -258,14 +258,15 @@ nonisolated enum SlotProvider {
 
     // MARK: Video and audio (AVFoundation)
 
-    /// Ring: two video formats, GIF, More, Compress, Trim (one file) or Join (several).
-    /// More: the other video format, the sound as audio, and Mute.
+    /// Ring: a video format, the sound as MP3, GIF, More, Compress, Trim (one file)
+    /// or Join (several). More: the other video formats, the sound as other audio, and Mute.
     static func videoMenu(count: Int, source: OutputFormat?, canWrite: (OutputFormat) -> Bool) -> WheelMenu {
         let videos = OutputFormat.videoFormats.filter { $0 != source }
-        var fan = videos.dropFirst(2).map { mediaSlot($0, count: count, fromVideo: true) }
-        fan += OutputFormat.audioFormats.filter(canWrite).map { mediaSlot($0, count: count, fromVideo: true) }
+        var fan = videos.dropFirst(1).map { mediaSlot($0, count: count, fromVideo: true) }
+        fan += OutputFormat.audioFormats.filter { $0 != .mp3 && canWrite($0) }.map { mediaSlot($0, count: count, fromVideo: true) }
         fan.append(muteSlot(count: count))
-        var ring: [WheelSlot?] = videos.prefix(2).map { mediaSlot($0, count: count, fromVideo: true) }
+        var ring: [WheelSlot?] = videos.prefix(1).map { mediaSlot($0, count: count, fromVideo: true) }
+        ring.append(mediaSlot(.mp3, count: count, fromVideo: true))
         ring.append(gifSlot(count: count))
         ring.append(moreSlot(fanCount: fan.count))
         ring.append(mediaCompressSlot(count: count, video: true))
@@ -291,7 +292,8 @@ nonisolated enum SlotProvider {
         case .mp4: ("VIDEO", "plays everywhere")
         case .mov: ("QUICKTIME", "for Apple apps and editing")
         case .m4v: ("APPLE TV", "for Apple TV and iTunes")
-        case .m4a: (fromVideo ? "SOUND" : "AAC", fromVideo ? "just the sound, small" : "small, plays everywhere")
+        case .mp3: (fromVideo ? "SOUND" : "UNIVERSAL", fromVideo ? "just the sound, plays on anything" : "plays on anything")
+        case .m4a: ("AAC", fromVideo ? "just the sound, small" : "small, plays everywhere")
         case .wav: ("PCM", fromVideo ? "just the sound, uncompressed" : "uncompressed, for editing")
         case .aiff: ("APPLE PCM", "uncompressed, for Apple apps")
         case .flac: ("LOSSLESS", "lossless and smaller than WAV")
@@ -359,7 +361,7 @@ nonisolated enum SlotProvider {
         } else if !kinds.isEmpty, kinds.allSatisfy({ $0 == .video }) {
             if count == 1 { tools.append(trimSlot(count: count)) }
             tools += [mediaCompressSlot(count: count, video: true), fitSlot(count: count), speedSlot(count: count),
-                      muteSlot(count: count), gifSlot(count: count), mediaSlot(.m4a, count: count, fromVideo: true)]
+                      muteSlot(count: count), gifSlot(count: count), mediaSlot(.mp3, count: count, fromVideo: true)]
             if count > 1 { tools.insert(joinSlot(count: count, video: true), at: 0) }
         } else if !kinds.isEmpty, kinds.allSatisfy({ $0 == .audio }) {
             if count == 1 { tools.append(trimSlot(count: count)) }
@@ -594,7 +596,7 @@ nonisolated enum SlotProvider {
         case .txt: ("TEXT", "plain text only")
         case .html: ("WEB", "a web page")
         case .docx: ("WORD", "a Word document")
-        case .mp4, .mov, .m4v, .m4a, .wav, .aiff, .flac: (f.displayName, "")
+        case .mp4, .mov, .m4v, .mp3, .m4a, .wav, .aiff, .flac: (f.displayName, "")
         }
         let isDocument = f.imageTypeIdentifier == nil
         return WheelSlot(action: .convert(f), category: .format, label: f.displayName,

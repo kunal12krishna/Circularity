@@ -346,11 +346,11 @@ struct WhatsNewView: View {
     let onClose: () -> Void
 
     private let items: [(String, String, String)] = [
+        ("MP3", "Video to MP3", "Drag a video, tap Shift and drop it on MP3 to keep just the sound. Songs and recordings turn into MP3 too."),
         ("⇧ ⌘ ⌃", "Three wheels", "Shift converts, ⌘ opens Tools, ⌃ opens Actions. Keycaps above the wheel show which is which; tap another key and it switches."),
         ("FIT", "Make it fit", "Email, WhatsApp, Discord or any size: the smallest change that gets under the limit."),
         ("TEXT", "Text from anything", "Copy the words out of a screenshot, photo or scan, in about a second, on your Mac."),
         ("1:1", "Crop for social", "1:1, 4:5, 16:9 and 9:16 around the subject, in one go."),
-        ("MP4", "Video and audio", "MOV ↔ MP4, GIF, the sound as M4A or FLAC, Trim, Speed, Compress, Join."),
         ("⌃", "Actions", "AirDrop, Copy, Zip, Stash, Rename, Mail, Terminal… for any file or folder. And Undo for all of it."),
     ]
 
@@ -358,7 +358,7 @@ struct WhatsNewView: View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("WHAT'S NEW IN \(WhatsNew.minor(version))").font(Halo.mono(24, .heavy)).tracking(1.2).foregroundStyle(accent)
-                Text("Circularity got three wheels and a lot more inside them.").font(Halo.rounded(14, .semibold)).foregroundStyle(Halo.text)
+                Text("Video to MP3, and a reminder of what else is on the wheels.").font(Halo.rounded(14, .semibold)).foregroundStyle(Halo.text)
             }
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(items, id: \.1) { badge, title, line in

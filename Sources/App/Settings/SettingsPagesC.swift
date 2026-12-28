@@ -160,7 +160,7 @@ struct AboutPage: View {
                     Text("Drag files, tap Shift, convert.").font(Halo.rounded(12, .semibold)).foregroundStyle(Halo.text)
                 }
             }
-            SettingsCard(title: "What this Mac can do", footer: "Everything runs on your Mac with Apple's own frameworks. Nothing is uploaded.") {
+            SettingsCard(title: "What this Mac can do", footer: "Everything runs on your Mac. Nothing is uploaded.") {
                 toolLine("Images", "ImageIO — writes \(writable)")
                 toolLine("PDFs", "PDFKit and Quartz")
                 toolLine("Documents", FileManager.default.isExecutableFile(atPath: "/usr/bin/textutil")
@@ -168,14 +168,14 @@ struct AboutPage: View {
                 toolLine("Spreadsheets and slides", FileManager.default.isExecutableFile(atPath: "/usr/bin/qlmanage")
                          ? "macOS's Office engine for Excel and PowerPoint; ODS, ODP and CSV read directly"
                          : "ODS, ODP and CSV (Quick Look missing: Excel and PowerPoint are off)")
-                toolLine("Video and audio", "coming in the next update")
+                toolLine("Video and audio", "AVFoundation, and LAME for MP3")
             }
             SettingsCard(title: "Thanks") {
                 Text("Inspired by Circularity for Windows by Atharv Gogia (MIT licence). The Tangerine look is after the Tangerine design by LEAP STUDIO.")
                     .font(Halo.rounded(12)).foregroundStyle(Halo.text).fixedSize(horizontal: false, vertical: true)
             }
             SettingsCard(title: "Licences") {
-                Text("\(AppIdentity.name) is released under the MIT licence. It bundles no third-party code; it uses only frameworks that come with macOS. LICENSE and THIRD-PARTY-NOTICES are in the source.")
+                Text("\(AppIdentity.name) is released under the MIT licence. MP3 files are made with LAME (lame.sourceforge.io), under the GNU LGPL. Everything else uses frameworks that come with macOS. LICENSE, THIRD-PARTY-NOTICES and LAME's code are in the source.")
                     .font(Halo.rounded(12)).foregroundStyle(Halo.text).fixedSize(horizontal: false, vertical: true)
             }
         }

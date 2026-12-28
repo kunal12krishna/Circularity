@@ -6,8 +6,9 @@ import UniformTypeIdentifiers
 import VideoToolbox
 
 /// What this Mac's AVFoundation can open and write. Everything here is Apple's
-/// own: no FFmpeg, nothing downloaded, so MP3, WebM, MKV, OGG and Opus can be
-/// read only where macOS reads them, and never written.
+/// own except the MP3 encoder (LAME, built into the app): no FFmpeg, nothing
+/// downloaded, so WebM, MKV, OGG and Opus can be read only where macOS reads
+/// them, and never written.
 public enum MediaSupport {
     /// Type identifiers AVFoundation can open (MOV, MP4, M4V, 3GP, M4A, MP3, WAV, AIFF, FLAC, CAF…).
     public static let readableTypes: Set<String> = Set(AVURLAsset.audiovisualTypes().map(\.rawValue))
@@ -31,6 +32,7 @@ public enum MediaSupport {
         case "mp4": .mp4
         case "mov", "qt": .mov
         case "m4v": .m4v
+        case "mp3": .mp3
         case "m4a", "aac": .m4a
         case "wav", "wave": .wav
         case "aif", "aiff", "aifc": .aiff
@@ -48,7 +50,7 @@ public enum MediaSupport {
 
 /// Video and audio with AVFoundation (PLAN.md §7, the v1.1 media slot).
 /// Video: remux when the codecs allow it (instant, lossless), else re-encode.
-/// Audio: decoded to PCM and written by Core Audio in the chosen format.
+/// Audio: decoded to PCM and written by Core Audio in the chosen format (MP3 by LAME).
 enum MediaBackend {
     typealias Progress = @Sendable (Double) -> Void
 
@@ -530,7 +532,11 @@ enum MediaBackend {
         // The first input decides the sample rate, channels and bit depth.
         guard let first = inputs.first else { throw JobError.unsupported("an empty selection") }
         let probe = try await audioShape(first)
-        let sampleRate = format == .m4a ? min(probe.rate, 48_000) : probe.rate
+        let sampleRate = switch format {
+        case .mp3: MP3Writer.sampleRate(for: probe.rate)
+        case .m4a: min(probe.rate, 48_000)
+        default: probe.rate
+        }
         let channels = min(probe.channels, 2)
         let settings = audioFileSettings(format, sampleRate: sampleRate, channels: channels, sourceBits: probe.bits, bitRate: bitRate)
         guard let pcm = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: sampleRate,
@@ -545,11 +551,16 @@ enum MediaBackend {
             total += durations.last ?? 0
         }
         do {
-            let file: AVAudioFile
-            do {
-                file = try AVAudioFile(forWriting: output, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: true)
-            } catch {
-                throw JobError.encodeFailed("\(format.displayName): \(error.localizedDescription)")
+            var file: AVAudioFile?
+            var mp3: MP3Writer?
+            if format == .mp3 {
+                mp3 = try MP3Writer(url: output, sampleRate: sampleRate, channels: channels, bitRate: bitRate)
+            } else {
+                do {
+                    file = try AVAudioFile(forWriting: output, settings: settings, commonFormat: .pcmFormatFloat32, interleaved: true)
+                } catch {
+                    throw JobError.encodeFailed("\(format.displayName): \(error.localizedDescription)")
+                }
             }
             var done = 0.0
             for (i, url) in inputs.enumerated() {
@@ -583,7 +594,8 @@ enum MediaBackend {
                     let status = CMSampleBufferCopyPCMDataIntoAudioBufferList(sample, at: 0, frameCount: Int32(frames),
                                                                               into: buffer.mutableAudioBufferList)
                     guard status == noErr else { throw JobError.toolFailed("couldn't read the sound (\(status))") }
-                    try file.write(from: buffer)
+                    try file?.write(from: buffer)
+                    try mp3?.write(from: buffer)
                     let t = CMSampleBufferGetPresentationTimeStamp(sample).seconds - offset
                     if total > 0, t.isFinite { progress(min(1, (done + t) / total)) }
                 }
@@ -592,6 +604,7 @@ enum MediaBackend {
                 }
                 done += durations[i]
             }
+            try mp3?.finish()
         } // the file is closed here
         try Task.checkCancellation()
     }
@@ -661,6 +674,7 @@ extension MediaSupport {
             e.formats[.wav] = pcm
             e.formats[.aiff] = pcm
             e.formats[.flac] = pcm * 55 / 100
+            e.formats[.mp3] = Int64(Double(MP3Writer.defaultBitRate(channels: channels, sampleRate: MP3Writer.sampleRate(for: shape.rate))) / 8 * duration)
             e.formats[.m4a] = Int64(Double(channels == 1 ? 128_000 : 256_000) / 8 * duration)
         }
         if let video, let (natural, fps, rate) = try? await video.load(.naturalSize, .nominalFrameRate, .estimatedDataRate) {

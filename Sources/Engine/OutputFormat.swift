@@ -7,13 +7,13 @@ public enum OutputFormat: String, Sendable, CaseIterable, Codable {
     case png, jpg, webp, heic, avif, tiff, gif, bmp, pdf, txt, html, docx
     /// Video containers (AVFoundation: H.264 / HEVC inside).
     case mp4, mov, m4v
-    /// Audio files (AVFoundation / Core Audio).
-    case m4a, wav, aiff, flac
+    /// Audio files (Core Audio; MP3 with LAME).
+    case mp3, m4a, wav, aiff, flac
 
     public var fileExtension: String { rawValue }
 
     public static let videoFormats: [OutputFormat] = [.mp4, .mov, .m4v]
-    public static let audioFormats: [OutputFormat] = [.m4a, .wav, .aiff, .flac]
+    public static let audioFormats: [OutputFormat] = [.mp3, .m4a, .wav, .aiff, .flac]
 
     public var isVideo: Bool { Self.videoFormats.contains(self) }
     public var isAudio: Bool { Self.audioFormats.contains(self) }

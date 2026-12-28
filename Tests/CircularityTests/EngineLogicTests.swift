@@ -97,4 +97,25 @@ final class PDFCropMathTests: XCTestCase {
         XCTAssertEqual(PDFCropMath.unrotated(topHalf, rotation: 270), CGRect(x: 0.5, y: 0, width: 0.5, height: 1))
         XCTAssertEqual(PDFCropMath.unrotated(topHalf, rotation: -90), PDFCropMath.unrotated(topHalf, rotation: 270))
     }
+
+    func testMP3RatesNeverNeedOddResampling() {
+        XCTAssertEqual(MP3Writer.sampleRate(for: 44_100), 44_100)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 48_000), 48_000)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 96_000), 48_000)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 88_200), 44_100)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 176_400), 44_100)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 192_000), 48_000)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 37_800), 44_100, "between two: the next one up")
+        XCTAssertEqual(MP3Writer.sampleRate(for: 8_000), 16_000, "a phone recording")
+        XCTAssertEqual(MP3Writer.sampleRate(for: 11_025), 22_050)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 4_000), 16_000)
+        XCTAssertEqual(MP3Writer.sampleRate(for: 384_000), 48_000)
+    }
+
+    func testMP3BitRateFitsTheSampleRate() {
+        XCTAssertEqual(MP3Writer.defaultBitRate(channels: 2, sampleRate: 44_100), 256_000)
+        XCTAssertEqual(MP3Writer.defaultBitRate(channels: 1, sampleRate: 48_000), 128_000)
+        XCTAssertEqual(MP3Writer.defaultBitRate(channels: 2, sampleRate: 22_050), 160_000)
+        XCTAssertEqual(MP3Writer.defaultBitRate(channels: 1, sampleRate: 16_000), 128_000)
+    }
 }

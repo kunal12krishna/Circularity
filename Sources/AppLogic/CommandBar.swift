@@ -48,7 +48,7 @@ nonisolated enum CommandParser {
     static let formatWords: [String: OutputFormat] = [
         "png": .png, "jpg": .jpg, "jpeg": .jpg, "webp": .webp, "heic": .heic, "avif": .avif, "tif": .tiff, "tiff": .tiff,
         "gif": .gif, "bmp": .bmp, "pdf": .pdf, "txt": .txt, "text": .txt, "html": .html, "docx": .docx,
-        "mp4": .mp4, "mov": .mov, "m4v": .m4v, "m4a": .m4a, "aac": .m4a, "wav": .wav, "aiff": .aiff, "aif": .aiff, "flac": .flac,
+        "mp4": .mp4, "mov": .mov, "m4v": .m4v, "mp3": .mp3, "m4a": .m4a, "aac": .m4a, "wav": .wav, "aiff": .aiff, "aif": .aiff, "flac": .flac,
     ]
 
     /// Exact intents typed into the bar, best first.

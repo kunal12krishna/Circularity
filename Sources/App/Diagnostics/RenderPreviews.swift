@@ -257,7 +257,7 @@ enum RenderPreviews {
             ("dialog-pages", AnyView(PagesDialog(file: pdf, accent: accent, onRun: none, onCancel: {}))),
             ("dialog-social", AnyView(SocialCropDialog(files: [photo], accent: accent, onRun: { _ in }, onCancel: {}))),
             ("dialog-rename", AnyView(RenameDialog(files: [photo, pdf], accent: accent, onRename: { _ in }, onCancel: {}))),
-            ("whats-new", AnyView(WhatsNewView(version: "0.5.0", accent: accent, onTry: {}, onClose: {}))),
+            ("whats-new", AnyView(WhatsNewView(version: "0.6.0", accent: accent, onTry: {}, onClose: {}))),
         ]
         for (name, view) in views {
             let host = NSHostingView(rootView: view)
@@ -345,6 +345,7 @@ enum RenderPreviews {
         let wheels: [(String, WheelKind, [UTType], String, WheelVisualState)] = [
             ("video-rest", .convert, [.mpeg4Movie], "IMG_4410.MOV", WheelVisualState()),
             ("video-hover-gif", .convert, [.mpeg4Movie], "IMG_4410.MOV", WheelVisualState(hover: .segment(2))),
+            ("video-hover-mp3", .convert, [.mpeg4Movie], "IMG_4410.MOV", WheelVisualState(hover: .segment(1))),
             ("video-more-fan", .convert, [.mpeg4Movie], "IMG_4410.MOV", WheelVisualState(hover: .fanChip(0), fanOpen: true)),
             ("audio-rest", .convert, [.mp3], "Voice memo.mp3", WheelVisualState(hover: .segment(0))),
             ("tools-photo", .tools, [.heic], "IMG_2041.HEIC", WheelVisualState()),

@@ -159,30 +159,32 @@ final class SlotProviderTests: XCTestCase {
     func testVideoGetsFormatsGIFCompressAndTrim() {
         let menu = SlotProvider.menu(for: [.mpeg4Movie], canWrite: everything)
         XCTAssertNil(menu.notice)
-        XCTAssertEqual(menu.ring.map { $0?.action }, [.convert(.mov), .convert(.m4v), .convert(.gif), .more, .compress, .trim],
+        XCTAssertEqual(menu.ring.map { $0?.action }, [.convert(.mov), .convert(.mp3), .convert(.gif), .more, .compress, .trim],
                        "an MP4 isn't offered MP4")
-        XCTAssertEqual(menu.fan.map(\.action), [.convert(.m4a), .convert(.wav), .convert(.aiff), .convert(.flac), .mute])
-        XCTAssertEqual(menu.fan.first?.kicker, "SOUND AS")
+        XCTAssertEqual(menu.fan.map(\.action), [.convert(.m4v), .convert(.m4a), .convert(.wav), .convert(.aiff), .convert(.flac), .mute])
+        XCTAssertEqual(menu.ring[1]?.kicker, "SOUND AS")
     }
 
     func testSeveralVideosJoinInsteadOfTrim() {
         let menu = SlotProvider.menu(for: [.quickTimeMovie, .quickTimeMovie], canWrite: everything)
-        XCTAssertEqual(menu.ring.map { $0?.action }, [.convert(.mp4), .convert(.m4v), .convert(.gif), .more, .compress, .combineMedia])
+        XCTAssertEqual(menu.ring.map { $0?.action }, [.convert(.mp4), .convert(.mp3), .convert(.gif), .more, .compress, .combineMedia])
         XCTAssertFalse(menu.fan.contains { $0.action == .trim })
     }
 
     func testAudioGetsAudioFormats() {
         let menu = SlotProvider.menu(for: [.mp3], canWrite: everything)
         XCTAssertEqual(menu.ring.map { $0?.action }, [.convert(.m4a), .convert(.wav), .convert(.aiff), .more, .compress, .trim])
-        XCTAssertEqual(menu.fan.map(\.action), [.convert(.flac)])
+        XCTAssertEqual(menu.fan.map(\.action), [.convert(.flac)], "an MP3 isn't offered MP3")
+        let wav = SlotProvider.menu(for: [.wav], canWrite: everything)
+        XCTAssertEqual(wav.ring[0]?.action, .convert(.mp3))
         // No FLAC encoder on this Mac: no More either.
         let noFLAC = SlotProvider.menu(for: [.wav], canWrite: { $0 != .flac })
-        XCTAssertEqual(noFLAC.ring.map { $0?.action }, [.convert(.m4a), .convert(.aiff), nil, nil, .compress, .trim])
+        XCTAssertEqual(noFLAC.ring.map { $0?.action }, [.convert(.mp3), .convert(.m4a), .convert(.aiff), nil, .compress, .trim])
     }
 
     func testVideoAndAudioTogetherOfferTheSoundButNoJoin() {
         let menu = SlotProvider.menu(for: [.mpeg4Movie, .mp3], canWrite: everything)
-        XCTAssertEqual(menu.ring[0]?.action, .convert(.m4a))
+        XCTAssertEqual(menu.ring[0]?.action, .convert(.mp3))
         XCTAssertNil(menu.ring[5])
     }
 
@@ -200,7 +202,7 @@ final class SlotProviderTests: XCTestCase {
         XCTAssertEqual(pdfs.ring[4]?.action, .combinePDF, "two PDFs: Combine instead of Pages")
         let video = SlotProvider.toolsMenu(for: [.mpeg4Movie])
         XCTAssertEqual(video.ring.map { $0?.action }, [.trim, .compress, .fit, .more, .speed, .mute])
-        XCTAssertEqual(video.fan.map(\.action), [.convert(.gif), .convert(.m4a)])
+        XCTAssertEqual(video.fan.map(\.action), [.convert(.gif), .convert(.mp3)])
         let songs = SlotProvider.toolsMenu(for: [.mp3, .mp3])
         XCTAssertEqual(songs.ring.map { $0?.action }, [.compress, .fit, .speed, .combineMedia, nil, nil])
         let word = SlotProvider.toolsMenu(for: [UTType("org.openxmlformats.wordprocessingml.document")!])

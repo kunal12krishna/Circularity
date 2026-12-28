@@ -230,6 +230,22 @@ func mediaInfo(_ url: URL) async -> MediaInfo? {
     return info
 }
 
+/// What a sound file really holds once decoded: exact length, loudness, pitch and format.
+func soundCheck(_ url: URL) -> (seconds: Double, rms: Double, hertz: Double, id: UInt32, rate: Double, channels: Int)? {
+    guard let file = try? AVAudioFile(forReading: url, commonFormat: .pcmFormatFloat32, interleaved: false), file.length > 0,
+          let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: AVAudioFrameCount(file.length)),
+          (try? file.read(into: buffer)) != nil, let x = buffer.floatChannelData?[0] else { return nil }
+    let n = Int(buffer.frameLength), rate = file.fileFormat.sampleRate
+    let middle = n / 10..<n * 9 / 10
+    var sum = 0.0, crossings = 0, low = false // counts full swings, so near-silence isn't heard as a pitch
+    for i in middle {
+        sum += Double(x[i] * x[i])
+        if x[i] < -0.05 { low = true } else if low, x[i] > 0.05 { crossings += 1; low = false }
+    }
+    return (Double(n) / rate, (sum / Double(middle.count)).squareRoot(), Double(crossings) / (Double(middle.count) / rate),
+            file.fileFormat.streamDescription.pointee.mFormatID, rate, Int(file.fileFormat.channelCount))
+}
+
 func gifFrames(_ url: URL) -> (count: Int, size: CGSize?) {
     guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return (0, nil) }
     return (CGImageSourceGetCount(source), pixelSize(url))
@@ -862,11 +878,44 @@ func runAll() async {
               "join landscape + portrait: 5 s in the first clip's 640 × 360 frame (\(mixedInfo?.size.map { "\($0)" } ?? "-"))")
 
         // Audio
-        for format in [OutputFormat.m4a, .aiff, .flac] {
+        for format in [OutputFormat.mp3, .m4a, .aiff, .flac] {
             guard support.canWrite(format) else { print("SKIP  WAV → \(format.displayName): no encoder on this Mac"); continue }
             let out = output(await run([tone], .convert(format)))
             let info = await out.asyncMap(mediaInfo)
             check(info?.audio == 1 && near(info?.duration, 4, 0.1), "WAV → \(format.displayName): 4 s")
+        }
+        // MP3 (LAME): really MP3, the exact length, and the same pitch and loudness (440 Hz at 0.3 → 0.212 RMS).
+        // Below 256 kbps LAME turns the sound down by up to 5% (0.4 dB) so peaks don't clip.
+        // macOS reads up to a frame of silence after low-rate MP3s, LAME's own included.
+        func isTone(_ s: (seconds: Double, rms: Double, hertz: Double, id: UInt32, rate: Double, channels: Int)?, _ seconds: Double) -> Bool {
+            guard let s else { return false }
+            return s.id == kAudioFormatMPEGLayer3 && abs(s.seconds - seconds) < (s.rate < 32_000 ? 0.05 : 0.03) && abs(s.hertz - 440) < 2 && (0.198...0.216).contains(s.rms)
+        }
+        func told(_ s: (seconds: Double, rms: Double, hertz: Double, id: UInt32, rate: Double, channels: Int)?) -> String {
+            s.map { String(format: "%.3f s, %.0f Hz tone, %.3f RMS, %.0f Hz, %d ch", $0.seconds, $0.hertz, $0.rms, $0.rate, $0.channels) } ?? "unreadable"
+        }
+        let mp3 = output(await run([tone], .convert(.mp3)))
+        let mp3Sound = mp3.flatMap(soundCheck)
+        check(isTone(mp3Sound, 4) && mp3Sound?.rate == 44_100 && mp3Sound?.channels == 2, "WAV → MP3 sounds the same: \(told(mp3Sound))")
+        let mp3Bytes = mp3.map(fileSize) ?? 0
+        check(abs(Double(mp3Bytes) - 128_000) < 6_000, "4 s of stereo MP3 is 256 kbps: \(Bytes(mp3Bytes))")
+        for (rate, channels, want) in [(48_000.0, 1, 48_000.0), (96_000, 2, 48_000), (88_200, 2, 44_100), (22_050, 1, 22_050), (8_000, 1, 16_000)] {
+            let odd = root.appendingPathComponent("tone \(Int(rate)).wav")
+            try writeTone(odd, seconds: 2, rate: rate, channels: AVAudioChannelCount(channels))
+            let s = output(await run([odd], .convert(.mp3))).flatMap(soundCheck)
+            check(isTone(s, 2) && s?.rate == want && s?.channels == channels, "\(Int(rate)) Hz, \(channels) ch → MP3: \(told(s))")
+        }
+        if let mp3 {
+            let part = output(await run([mp3], .trimMedia(start: 1, end: 2.5)))
+            check(part?.pathExtension == "mp3" && isTone(part.flatMap(soundCheck), 1.5), "trim MP3 1–2.5 s stays MP3: \(told(part.flatMap(soundCheck)))")
+            let both = output(await run([mp3, tone], .combineMedia))
+            check(both?.pathExtension == "mp3" && isTone(both.flatMap(soundCheck), 8), "join MP3 + WAV: 8 s MP3: \(told(both.flatMap(soundCheck)))")
+            let back = output(await run([mp3], .convert(.wav))).flatMap(soundCheck)
+            check(abs((back?.seconds ?? 0) - 4) < 0.03 && abs((back?.hertz ?? 0) - 440) < 2, "MP3 → WAV round trip: \(told(back))")
+        }
+        switch await run([big], .convert(.mp3)) {
+        case .success: check(false, "a silent video to MP3 should say it has no sound")
+        case let .failure(error): check(error.localizedDescription.contains("no sound"), "a silent video to MP3: \(error.localizedDescription)")
         }
         let toneTrim = output(await run([tone], .trimMedia(start: 1, end: 2.5)))
         check(near(await toneTrim.asyncMap(mediaInfo)?.duration, 1.5, 0.05) && toneTrim?.pathExtension == "wav",
@@ -906,9 +955,9 @@ func runAll() async {
             let half = max(fileSize(copy) / 2, 50_000)
             let ops: [(String, CircularityEngine.Operation)] = isVideo
                 ? [("fit half", .fitTo(bytes: half, together: false)), ("2x", .changeSpeed(2)),
-                   ("MP4", .convert(.mp4)), ("MOV", .convert(.mov)), ("M4A", .convert(.m4a)), ("GIF", .convert(.gif)),
+                   ("MP4", .convert(.mp4)), ("MOV", .convert(.mov)), ("MP3", .convert(.mp3)), ("M4A", .convert(.m4a)), ("GIF", .convert(.gif)),
                    ("compress", .compressMedia(.balanced)), ("trim", .trimMedia(start: 0.2, end: 1.2)), ("mute", .removeAudio)]
-                : [("M4A", .convert(.m4a)), ("WAV", .convert(.wav)), ("FLAC", .convert(.flac)), ("compress", .compressMedia(.balanced)),
+                : [("MP3", .convert(.mp3)), ("M4A", .convert(.m4a)), ("WAV", .convert(.wav)), ("FLAC", .convert(.flac)), ("compress", .compressMedia(.balanced)),
                    ("trim", .trimMedia(start: 0.2, end: 1.2))]
             for (label, op) in ops {
                 let started = Date()
