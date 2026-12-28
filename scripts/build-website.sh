@@ -39,4 +39,7 @@ find website/public -name .DS_Store -delete
 
 SIZE=""
 [ -f dist/Circularity.dmg ] && SIZE=$(stat -f %z dist/Circularity.dmg 2>/dev/null || stat -c %s dist/Circularity.dmg)
-python3 scripts/build_site.py "$URL" "$SIZE"
+# What Finder shows for the installed app: the sum of its files.
+APPSIZE=""
+[ -d dist/Circularity.app ] && APPSIZE=$(find dist/Circularity.app -type f -exec stat -f %z {} + | awk '{ t += $1 } END { print t }')
+python3 scripts/build_site.py "$URL" "$SIZE" "$APPSIZE"

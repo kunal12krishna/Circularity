@@ -99,7 +99,7 @@ several clips into one. Hover a button and the wheel tells you roughly how big t
 hover GIF and a preview plays in the middle.
 
 ### 📄 PDFs
-Pages to images, compress (every page checked against the original), resize to A4/Letter, crop,
+Pages to images, the text as a TXT file, compress (every page checked against the original), resize to A4/Letter, crop,
 combine, **split** into one PDF per page, **lock with a password or unlock**, and **Pages**:
 drag to reorder, turn or remove pages, then save a copy.
 
@@ -111,10 +111,13 @@ a target size, resize, crop with ratio locks, combine into a PDF, **remove the b
 (macOS 14+), and **strip location data** before you share. Hover JPG or HEIC to see a before/after
 close-up of your own photo.
 
-### 📑 Word, Excel, PowerPoint
+### 📑 Word, Excel, PowerPoint and text
 DOCX, DOC, RTF, ODT, XLSX, XLS, ODS, CSV, PPTX, PPT and ODP → PDF with nothing extra installed. Word files
 keep their pictures, headings, lists, tables, page breaks and paper size.
 **Compress** resamples the pictures inside, like Office's own *Compress Pictures*.
+
+**Markdown, HTML and plain text** become PDFs too, and turn into each other: Markdown to HTML, HTML to Word,
+plain text to Word or HTML.
 
 ### ⚡ Actions, for any file or folder
 AirDrop, Copy (pastes as a file in Finder and as a picture in chats), **Zip** (clean archives,
@@ -172,12 +175,15 @@ click *Copy for the app*, paste it into Settings → Appearance.
 - Goes online for one thing only, **updates**, which are **off unless you turn them on**. Then it
   checks once a day and installs in one click, and only an update signed with Circularity's release
   key will install ([how](docs/UPDATES.md)).
-- Idles at 0.02 % CPU and sleeps until you drag a file.
+- At rest it uses about 0.03 % CPU and 15 MB of memory ([measured on 0.6.0](docs/PERF-REPORT.md)), and
+  it sleeps until you drag a file.
 
 ## ⬇︎ Install
 
 Get **[Circularity.dmg](https://github.com/kunal12krishna/Circularity/releases/latest/download/Circularity.dmg)**,
 open it and drag Circularity to Applications. macOS 13 Ventura or later, Apple silicon and Intel.
+It's a **5.3 MB** download and takes up **10.1 MB** once installed. (GitHub's release page says 5.02 MB for the
+same file, because it counts in units of 1,048,576 bytes.)
 
 Or with [Homebrew](https://brew.sh):
 

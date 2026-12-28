@@ -1069,7 +1069,7 @@ $$(".dl").forEach((dl) => {
   }
   if (DOWNLOAD_URL) { dl.href = DOWNLOAD_URL; return; } // a .dmg link downloads by itself
   // No disk image yet: don't promise a size or a version.
-  $("#dmgSize")?.remove();
+  $("#dmgSize")?.remove(); $("#appSize")?.remove();
   if (dl.id === "downloadBtn") dl.textContent = "Download (coming soon)";
   dl.addEventListener("click", (e) => {
     e.preventDefault();

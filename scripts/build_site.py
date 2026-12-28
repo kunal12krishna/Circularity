@@ -13,7 +13,8 @@ notarized, delete those two files: the note disappears, and the FAQ shows faq-up
 import pathlib, re, sys
 
 SITE = "https://circularity.pages.dev"
-url, size = sys.argv[1], sys.argv[2]
+url, size = sys.argv[1], sys.argv[2]  # size: the disk image's bytes
+app_size = sys.argv[3] if len(sys.argv) > 3 else ""  # the installed app's bytes
 web = pathlib.Path("website"); out = web / "public"
 read = lambda p: p.read_text(encoding="utf-8")
 
@@ -42,7 +43,9 @@ def finish(b):
     if url:  # the buttons download even without JavaScript
         b = re.sub(r'(<a class="btn primary dl"[^>]*?href=")[^"]*"', lambda m: f'{m[1]}{url}"', b)
     if size:  # as Finder shows it (decimal megabytes), from the real disk image
-        b = re.sub(r'(<span id="dmgSize">)[^<]*(</span>)', lambda m: f"{m[1]} · {int(size) / 1e6:.1f} MB{m[2]}", b)
+        b = re.sub(r'(<span id="dmgSize">)[^<]*(</span>)', lambda m: f"{m[1]} · {int(size) / 1e6:.1f} MB download{m[2]}", b)
+    if size and app_size:
+        b = re.sub(r'(<span id="appSize">)[^<]*(</span>)', lambda m: f"{m[1]} It's {int(size) / 1e6:.1f} MB to download and takes up {int(app_size) / 1e6:.1f} MB once installed.{m[2]}", b)
     return b
 
 def write(name, title, description, head, body):
