@@ -760,7 +760,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       </div>
       <div class="ex-panel" role="tabpanel" id="ex-p0" aria-labelledby="ex-t0">
         <div class="ex-copy"><h2>Six buttons around your pointer.</h2><p>The formats that fit what you're holding, plus Compress and Resize. Hover one and the centre tells you the size you'll get. In folders like Desktop it shows a plain icon until you choose to see your photos and files there.</p>
-          <ul class="chip-row"><li>PNG</li><li>JPG</li><li>HEIC</li><li>AVIF</li><li>WebP</li><li>TIFF</li><li>GIF</li><li>BMP</li><li>PDF</li><li>TXT</li><li>DOCX</li><li>HTML</li><li>XLSX → PDF</li><li>PPTX → PDF</li><li>MP4</li><li>MOV</li><li>GIF</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul></div>
+          <ul class="chip-row"><li>PNG</li><li>JPG</li><li>HEIC</li><li>AVIF</li><li>WebP</li><li>TIFF</li><li>GIF</li><li>BMP</li><li>PDF</li><li>TXT</li><li>DOCX</li><li>HTML</li><li>XLSX → PDF</li><li>PPTX → PDF</li><li>MP4</li><li>MOV</li><li>GIF</li><li>MP3</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul></div>
         <figure class="plate tilt"><img src="assets/wheel-halo.jpg" alt="The Halo wheel with JPG highlighted: the centre reads Convert to JPG, small, best for photos" width="820" height="820" loading="lazy"></figure>
       </div>
       <div class="ex-panel" role="tabpanel" id="ex-p6" aria-labelledby="ex-t6" hidden>
@@ -769,9 +769,9 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
         <figure class="plate tilt tall"><img src="assets/dialog-fit.jpg" alt="The Make it fit window: Email 25 MB selected, then WhatsApp, Discord, Web form and Strict, with the files sharing the limit" width="920" height="1144" loading="lazy"></figure>
       </div>
       <div class="ex-panel" role="tabpanel" id="ex-p7" aria-labelledby="ex-t7" hidden>
-        <div class="ex-copy"><h2>Video and audio, built in.</h2><p>MOV to MP4 in seconds, video to GIF, the sound as M4A, WAV or FLAC. Trim with QuickTime's own handles, compress to HEVC with HDR kept, change the speed, mute, or join clips. Hover GIF and a preview plays in the centre.</p>
-          <ul class="chip-row"><li>MP4</li><li>MOV</li><li>M4V</li><li>GIF</li><li>M4A</li><li>WAV</li><li>AIFF</li><li>FLAC</li><li>Trim</li><li>Speed</li><li>Mute</li><li>Join</li></ul></div>
-        <figure class="plate tilt"><img src="assets/wheel-video.jpg" alt="The Convert wheel for a video: MOV, M4V and GIF on the ring, GIF lit and the centre reading Convert to GIF, a looping GIF, 480 px" width="820" height="820" loading="lazy"></figure>
+        <div class="ex-copy"><h2>Video and audio, built in.</h2><p>MOV to MP4 in seconds, video to MP3 or GIF, the sound as M4A, WAV or FLAC. Trim with QuickTime's own handles, compress to HEVC with HDR kept, change the speed, mute, or join clips. Hover GIF and a preview plays in the centre.</p>
+          <ul class="chip-row"><li>MP4</li><li>MOV</li><li>M4V</li><li>GIF</li><li>MP3</li><li>M4A</li><li>WAV</li><li>AIFF</li><li>FLAC</li><li>Trim</li><li>Speed</li><li>Mute</li><li>Join</li></ul></div>
+        <figure class="plate tilt"><img src="assets/wheel-video.jpg" alt="The Convert wheel for a video: MOV, MP3 and GIF on the ring, MP3 lit and the centre reading Sound as MP3, just the sound, plays on anything" width="820" height="820" loading="lazy"></figure>
       </div>
       <div class="ex-panel" role="tabpanel" id="ex-p8" aria-labelledby="ex-t8" hidden>
         <div class="ex-copy"><h2>Text from anything. PDFs your way.</h2><p>Copy the words out of a screenshot, a photo or a scan in about a second, on your Mac. Make scans searchable, lock a PDF with a password, reorder, turn or remove its pages, or split it into one PDF per page.</p>
@@ -839,7 +839,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
         <div class="wk-copy" id="wk-panel" role="tabpanel" aria-labelledby="wk-t-convert">
           <h3 id="wkTitle">The format you need, at your pointer.</h3>
           <p id="wkLine">Pictures, PDFs, documents, video and audio, each with the formats that make sense for it. Hover a button and the centre tells you how big the result will be.</p>
-          <ul class="chip-row" id="wkChips"><li>JPG</li><li>PNG</li><li>HEIC</li><li>AVIF</li><li>PDF</li><li>DOCX</li><li>MP4</li><li>MOV</li><li>GIF</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul>
+          <ul class="chip-row" id="wkChips"><li>JPG</li><li>PNG</li><li>HEIC</li><li>AVIF</li><li>PDF</li><li>DOCX</li><li>MP4</li><li>MOV</li><li>GIF</li><li>MP3</li><li>M4A</li><li>WAV</li><li>FLAC</li></ul>
         </div>
         <p class="wk-note">Every key can be changed, or turned off, in Settings → Gesture.</p>
       </div>
@@ -961,7 +961,7 @@ systemDark.addEventListener?.("change", (e) => { if (!SKINS.includes(store.get("
     convert: { img: "assets/wheel-convert.jpg", alt: "The Convert wheel with keycaps above it, Convert lit: PNG, JPG, AVIF, Compress, Resize and More around a photo",
       title: "The format you need, at your pointer.",
       line: "Pictures, PDFs, documents, video and audio, each with the formats that make sense for it. Hover a button and the centre tells you how big the result will be.",
-      chips: ["JPG", "PNG", "HEIC", "AVIF", "PDF", "DOCX", "MP4", "MOV", "GIF", "M4A", "WAV", "FLAC"] },
+      chips: ["JPG", "PNG", "HEIC", "AVIF", "PDF", "DOCX", "MP4", "MOV", "GIF", "MP3", "M4A", "WAV", "FLAC"] },
     tools: { img: "assets/wheel-tools.jpg", alt: "The Tools wheel for a PDF, Tools lit: Compress, Fit, Text, Pages, Lock and More",
       title: "Change the file itself.",
       line: "Make it fit an email or WhatsApp, copy the text out of a screenshot, crop for Instagram or Stories around the subject, trim a video or change its speed, lock a PDF or reorder its pages.",

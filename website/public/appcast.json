@@ -1,8 +1,8 @@
 {
-  "version": "0.5.2",
-  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.5.2/Circularity.dmg",
-  "notes": "Word to PDF keeps your pictures, headings, tables and page breaks. Size estimates in Compress and Resize are much closer, and the wheel redraws cleanly when you change its size or theme.",
+  "version": "0.6.0",
+  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.6.0/Circularity.dmg",
+  "notes": "Video to MP3: drag a video, tap Shift and drop it on MP3 to keep just the sound. Songs and recordings turn into MP3 too.",
   "minimumSystem": "13.0",
-  "sha256": "26f3c37a624228fbeb2bd586f1e823a872203260ae037567d6abff31bc052602",
-  "signature": "43e892246218b125988f0847b13cfe460d4176e10bdea1d215a8cbb45169d29ccdccbd9ee4101100ef6ea7606cfe6c42478643e20250c0b1b4fd780a6b199d07"
+  "sha256": "72ede9d9c5e086cf55251543c17000d1903658b240eefca340ddeded5ac99655",
+  "signature": "2bc14b1ca91ebc3ba3836e12d843bda86b6ea183b59b6656954f7487d17066f7ebc2da25d6f9fea80aa2f739d5ee93fae15ae46455ed2c597f1182aff5cadb04"
 }
