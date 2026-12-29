@@ -1,8 +1,8 @@
 {
-  "version": "0.6.0",
-  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.6.0/Circularity.dmg",
-  "notes": "Video to MP3: drag a video, tap Shift and drop it on MP3 to keep just the sound. Songs and recordings turn into MP3 too.",
+  "version": "0.6.1",
+  "url": "https://github.com/kunal12krishna/Circularity/releases/download/v0.6.1/Circularity.dmg",
+  "notes": "A new icon: the pink and blue ring on warm paper, with a one-colour ring in the menu bar. The disk image now shows how to open Circularity the first time.",
   "minimumSystem": "13.0",
-  "sha256": "72ede9d9c5e086cf55251543c17000d1903658b240eefca340ddeded5ac99655",
-  "signature": "2bc14b1ca91ebc3ba3836e12d843bda86b6ea183b59b6656954f7487d17066f7ebc2da25d6f9fea80aa2f739d5ee93fae15ae46455ed2c597f1182aff5cadb04"
+  "sha256": "4e3ecc4a2e44ea337a8835424e9f958f59a5987ad65cd2010bd067403f607282",
+  "signature": "461596bd1cb980dfd8320367c1f8b2a5ea23fdaf64ac5d949b14ab7f1265af20de7caff8ea8853d29363e19be38feebe84d3208c53d0edf5d5f9700e36b87608"
 }

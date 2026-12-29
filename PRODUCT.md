@@ -36,7 +36,7 @@ The gesture leads: conversion happens mid-drag, at the pointer, wherever the fil
 - The Wheel Studio may only offer looks the app really draws (38 appearance settings shared with Settings → Appearance). A Studio wheel must paste into the app intact; `Circularity --check-themes Tests/Fixtures/studio-themes.json` verifies it.
 - The six wheel buttons never move while the wheel is open; motion (breathing, the orbiting ring, the twirl, sparks) is decorative and off with Reduce Motion.
 - Three wheels, one key each (⇧ Convert, ⌘ Tools, ⌃ Actions by default), with a key guide above the wheel. Tools: Make it fit (email/WhatsApp/Discord limits), Text from pictures and scans (on-device Vision), searchable PDF, PDF password and pages, trim, speed, compress. Actions: AirDrop, Copy, Zip, Copy path, Stash, Mail, Terminal, Move/Copy to. A result card with Undo, closed by Esc.
-- Current version: 0.6.0. Free; MIT licence.
+- Current version: 0.6.1. Free; MIT licence.
 
 ## Brand Commitments
 

@@ -182,7 +182,7 @@ click *Copy for the app*, paste it into Settings → Appearance.
 
 Get **[Circularity.dmg](https://github.com/kunal12krishna/Circularity/releases/latest/download/Circularity.dmg)**,
 open it and drag Circularity to Applications. macOS 13 Ventura or later, Apple silicon and Intel.
-It's a **5.3 MB** download and takes up **10.1 MB** once installed. (GitHub's release page says 5.02 MB for the
+It's a **4.6 MB** download and takes up **9.7 MB** once installed. (GitHub's release page says 4.41 MB for the
 same file, because it counts in units of 1,048,576 bytes.)
 
 Or with [Homebrew](https://brew.sh):
