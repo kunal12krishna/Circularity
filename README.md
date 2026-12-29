@@ -213,6 +213,8 @@ the app first, and that needs a paid developer account. All of the code is here 
 
 Don't see **Open Anyway**? Open Circularity once more, then look again: macOS shows that button for about an hour.
 
+**Stuck?** [Tell me where](https://github.com/kunal12krishna/Circularity/issues/new?template=install-help.yml): three quick questions, no personal details.
+
 The warning comes back after `brew upgrade` or a new download, because macOS treats each version as a new app.
 Updating from inside Circularity (**Settings → General → Updates**) doesn't bring it back.
 

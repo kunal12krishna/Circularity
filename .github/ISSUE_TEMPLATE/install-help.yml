@@ -1,0 +1,44 @@
+name: Stuck opening Circularity
+description: Three quick questions about where the macOS warning stopped you.
+title: "Stuck opening Circularity"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for telling me, it helps the next person too. This page is public, so please leave out personal details.
+  - type: dropdown
+    id: macos
+    attributes:
+      label: Which macOS do you have?
+      description: Apple menu → About This Mac shows it.
+      options:
+        - macOS 27
+        - macOS 26
+        - macOS 15
+        - macOS 14
+        - macOS 13
+        - Not sure
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Which step did you get stuck on?
+      options:
+        - "Before step 1: opening the disk image or dragging to Applications"
+        - "Step 1: the warning, and clicking Done"
+        - "Step 2: finding Privacy & Security"
+        - "Step 3: Open Anyway isn't there, or didn't work"
+        - "After step 3: macOS asked again, or Circularity didn't open"
+        - "macOS 13 or 14: right-click, then Open"
+        - Somewhere else
+    validations:
+      required: true
+  - type: textarea
+    id: popup
+    attributes:
+      label: What did the popup say?
+      description: The first line is enough. If there was no popup, say what you saw.
+      placeholder: “Circularity” Not Opened
+    validations:
+      required: true

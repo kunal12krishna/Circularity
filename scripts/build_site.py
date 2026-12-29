@@ -10,8 +10,14 @@ Everything about macOS's warning is in partials/unsigned-*.html: the three steps
 a Download click shows, the Homebrew line and the FAQ answer. Once the app is notarized, delete those
 files: it all disappears, and the FAQ shows faq-updates.html instead (its wheel has six segments, so
 it keeps six questions).
+
+partials/checksum.html gets the SHA-256 from the signed update feed, which must match the disk image.
 """
-import pathlib, re, sys
+import hashlib, json, os, pathlib, re, sys
+
+# The donation page. While this is empty, "Notarizing costs $99 a year. Help remove this warning"
+# (partials/unsigned-donate.html) isn't on the site at all.
+DONATE_URL = os.environ.get("DONATE_URL", "")
 
 SITE = "https://circularity.pages.dev"
 url, size = sys.argv[1], sys.argv[2]  # size: the disk image's bytes
@@ -23,6 +29,8 @@ def include(text):
     def piece(m):
         for name in (m[1], m[2]):
             f = web / "partials" / f"{name}.html"
+            if name == "unsigned-donate" and not DONATE_URL:
+                return ""
             if name and f.exists():
                 return include(read(f)).rstrip()
         return ""
@@ -39,7 +47,14 @@ def between(text, a, b):
 def block(name):  # one "// ---------- name" block of the home page's script
     return between(body, f"// ---------- {name}", "\n// ---------- ")
 
+feed, dmg = out / "appcast.json", pathlib.Path("dist/Circularity.dmg")
+sha = json.loads(read(feed)).get("sha256", "") if feed.exists() else ""
+if sha and dmg.exists() and hashlib.sha256(dmg.read_bytes()).hexdigest() != sha:
+    sys.exit("build_site.py: dist/Circularity.dmg isn't the disk image in the update feed, so its checksum would be wrong.")
+
 def finish(b):
+    b = b.replace("DONATE_URL\"", f'{DONATE_URL}"')
+    b = b.replace("<code>SHA256</code>", f"<code>{sha}</code>") if sha and url else re.sub(r'<div class="sum">.*?</div>\n?', "", b)
     b = b.replace('const DOWNLOAD_URL = "";', f'const DOWNLOAD_URL = "{url}";')
     if url:  # the buttons download even without JavaScript
         b = re.sub(r'(<a class="btn primary dl"[^>]*?href=")[^"]*"', lambda m: f'{m[1]}{url}"', b)
