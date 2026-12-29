@@ -18,8 +18,8 @@ Measured with `Circularity --perf-report` on 29 Dec 2026 at 12:24 am, macOS Ve
 | 100 MP PNG → JPG | 0.9 s, peak 844.2 MB (763.3 MB above idle) |  |
 | 200-page PDF compress (balanced) | 0.3 s, peak 844.2 MB so far | Kept the original: the PDF is already compact. |
 | Idle again after everything | 84.6 MB |  |
-| App bundle | 10.1 MB (x86_64 arm64) |  |
-| DMG Circularity-0.6.0.dmg | 5.3 MB |  |
+| App bundle | 9.7 MB (x86_64 arm64) | 0.6.1; the speed and memory rows above are from 0.6.0 |
+| DMG Circularity-0.6.1.dmg | 4.6 MB | 0.6.1 |
 
 Regenerate the table with `scripts/build.sh && dist/Circularity.app/Contents/MacOS/Circularity --perf-report docs/PERF-REPORT.md` (it rewrites this file; keep the notes below).
 
@@ -32,7 +32,7 @@ Regenerate the table with `scripts/build.sh && dist/Circularity.app/Contents/Mac
 | No continuous redraw | Met: Core Animation only animates during hover/show/hide. |
 | Lazy windows, released on close | Met: panel and Settings return to the same footprint after repeated open/close (no growth = no leak). |
 | Large jobs | 100 MP PNG → JPG peaks at 0.83 GB (the image itself is 0.4 GB decoded). The report's 200-page PDF turned out already compact (kept in 0.3 s); `EngineSmokeTest --large` compresses a compressible 200-page PDF in 6.2 s. |
-| Small binary and DMG | 10.1 MB universal app, 5.3 MB DMG. The MP3 encoder is about 0.4 MB of the app. |
+| Small binary and DMG | 9.7 MB universal app, 4.6 MB DMG (0.6.1). The MP3 encoder is about 0.4 MB of the app. |
 
 ## Missed, and why
 
