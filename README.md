@@ -49,7 +49,7 @@ wherever you were going.
 There are **three wheels**, one per key, and keycaps above the wheel always show which is which:
 
 <p align="center">
-  <img src="docs/media/three-wheels.png" width="900" alt="The three wheels side by side: Convert (PNG, JPG, AVIF, Resize, Compress, More), Tools (Compress, Fit, Text, Pages, Lock, More) and Actions (AirDrop, Copy, Zip, Path, Stash, More)">
+  <img src="docs/media/hero.gif" width="460" alt="The Circularity wheel: Convert opens on Shift, Tools on Command, Actions on Control; the keycaps above the wheel light up as it switches">
 </p>
 
 | Key | Wheel | For |
@@ -60,10 +60,6 @@ There are **three wheels**, one per key, and keycaps above the wheel always show
 
 Tap another key while the wheel is open and it switches in place. Every key can be changed or
 turned off in Settings. New to it? Rest for a moment while you drag and a small label says which key to tap.
-
-<p align="center">
-  <img src="docs/media/hero.gif" width="460" alt="The Circularity wheel: Convert opens on Shift, Tools on Command, Actions on Control; the keycaps above the wheel light up as it switches">
-</p>
 
 ## Why not just use a website?
 
@@ -188,8 +184,7 @@ click *Copy for the app*, paste it into Settings → Appearance.
 
 Get **[Circularity.dmg](https://github.com/kunal12krishna/Circularity/releases/latest/download/Circularity.dmg)**,
 open it and drag Circularity to Applications. macOS 13 Ventura or later, Apple silicon and Intel.
-It's a **4.6 MB** download and takes up **9.7 MB** once installed. (GitHub's release page says 4.41 MB for the
-same file, because it counts in units of 1,048,576 bytes.)
+It's a **4.6 MB** download and takes up **9.7 MB** once installed.
 
 Or with [Homebrew](https://brew.sh):
 
@@ -277,8 +272,6 @@ Yes, MIT-licensed, no trial, no account. If it saves you a trip to a converter w
 
 ## Known limits
 
-- **Not notarized yet**: macOS warns you the first time, until there's a Developer ID release
-  ([how to open it](#opening-it-the-first-time)).
 - **Excel and PowerPoint → PDF** use macOS's built-in Office engine: a PDF looks like the file's
   Quick Look preview, so on busy slides a shape can be missing. Password-protected Office files can't
   be opened.
@@ -304,12 +297,6 @@ Circularity for Mac wouldn't exist without
 at your cursor started. Circularity is written from scratch in Swift, with no code or assets copied,
 but the idea is theirs and the credit belongs to them. The Tangerine theme follows the Tangerine
 design by LEAP STUDIO.
-
-## Star history
-
-<a href="https://star-history.com/#kunal12krishna/Circularity&Date">
-  <img src="https://api.star-history.com/svg?repos=kunal12krishna/Circularity&type=Date" width="600" alt="Star history">
-</a>
 
 ---
 
