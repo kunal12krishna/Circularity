@@ -66,6 +66,7 @@ def write(name, title, description, head, body):
 <meta property="og:image" content="{SITE}/assets/social-preview.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0B0D11">
+<link rel="icon" href="favicon.png" sizes="96x96" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <style>:root{{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}}body{{margin:0}}img{{max-width:100%}}[hidden]{{display:none!important}}</style>
 {head}
@@ -127,8 +128,6 @@ pages = ["/"] + [f"/{n}" for n in names[1:]] + ["/studio"]
 (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     + "".join(f"  <url><loc>{SITE}{p}</loc></url>\n" for p in pages) + "</urlset>\n", encoding="utf-8")
 (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
-(out / "favicon.svg").write_text(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#0B0D11"/>'
-    '<g fill="none" stroke="#C6FF3D" stroke-width="2.4" stroke-linecap="round">'
-    '<path d="M12 4.5A7.5 7.5 0 0 1 19.1 9.6"/><path d="M19.3 13.4A7.5 7.5 0 0 1 12 19.5"/><path d="M9.1 18.9A7.5 7.5 0 0 1 4.8 9.9"/></g></svg>', encoding="utf-8")
+for icon in ("favicon.svg", "favicon.png"):  # the app icon's small version; the PNG is for browsers without SVG icons
+    (out / icon).write_bytes((web / icon).read_bytes())
 print("website/public:", ", ".join(n + ".html" for n in names), "(download:", url or "coming soon", ")")

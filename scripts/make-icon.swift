@@ -1,9 +1,10 @@
 #!/usr/bin/env swift
-// Generates the original Circularity app icon (PLAN.md §2, A12) into an
-// .appiconset folder. Usage: swift scripts/make-icon.swift <AppIcon.appiconset>
+// Generates the Circularity app icon into an .appiconset folder.
+// Usage: swift scripts/make-icon.swift <AppIcon.appiconset>
 //
-// Design: a tangerine squircle tile (macOS icon grid: 824 pt body on a 1024
-// canvas) carrying the board-H segmented-ring glyph in #1A1206.
+// Design (0.6.1): the website's ring on warm Riso paper, printed in two inks, pink over blue with the
+// blue showing at the lower left. The pair is centred together. Below 64 px the blue print would only
+// blur, so those sizes get the pink ring alone: a little thicker, its gaps opened, on whole pixels.
 import AppKit
 import CoreGraphics
 
@@ -19,72 +20,65 @@ func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
             blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
+let paper: UInt32 = 0xF3EEE4, ink: UInt32 = 0x17140F, pink: UInt32 = 0xFF4FA0, blue: UInt32 = 0x2F5BFF
 
-/// Board-H glyph segments in its 24-unit, y-down box (PLAN.md §9.3).
-let segments: [(CGPoint, CGPoint)] = [
-    (CGPoint(x: 12, y: 3), CGPoint(x: 20.5, y: 9)),
-    (CGPoint(x: 20.8, y: 13.5), CGPoint(x: 12, y: 21)),
-    (CGPoint(x: 8.5, y: 20.3), CGPoint(x: 3.4, y: 9.5)),
-]
-func mathAngle(_ p: CGPoint) -> CGFloat { atan2(p.y - 12, p.x - 12) } // y-down space
+/// The ring's three arcs in degrees, clockwise from 3 o'clock (y down): the website's and
+/// StatusGlyph's `M12 3 A9 9 0 0 1 20.5 9`, `M20.8 13.5 A9 9 0 0 1 12 21`, `M8.5 20.3 A9 9 0 0 1 3.4 9.5`.
+let arcs: [(CGFloat, CGFloat)] = [(-90, -19.4), (9.7, 90), (112.9, 196.2)]
+/// The same ring with its two narrow gaps opened, so they stay open at 16 px.
+let smallArcs: [(CGFloat, CGFloat)] = [(-86, -25), (16, 80), (120, 195)]
+
+func ring(_ ctx: CGContext, _ arcs: [(CGFloat, CGFloat)], center: CGPoint, radius: CGFloat, width: CGFloat, color: UInt32) {
+    ctx.setStrokeColor(rgb(color))
+    ctx.setLineWidth(width)
+    ctx.setLineCap(.round)
+    for (from, to) in arcs {
+        // Increasing angle in y-down space sweeps visually clockwise.
+        ctx.addArc(center: center, radius: radius, startAngle: from * .pi / 180, endAngle: to * .pi / 180, clockwise: false)
+        ctx.strokePath()
+    }
+}
 
 func renderIcon(pixels: Int) -> CGImage {
     let space = CGColorSpace(name: CGColorSpace.sRGB)!
     let ctx = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
                         space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    let s = CGFloat(pixels) / 1024
+    let s = CGFloat(pixels) / 1024, px = 1 / s // px: one pixel in canvas units
     // Work in a 1024-unit, y-down canvas.
     ctx.translateBy(x: 0, y: CGFloat(pixels))
     ctx.scaleBy(x: s, y: -s)
     ctx.interpolationQuality = .high
+    let small = pixels < 64
 
-    let body = CGRect(x: 100, y: 100, width: 824, height: 824)
-    let tile = CGPath(roundedRect: body, cornerWidth: 185, cornerHeight: 185, transform: nil)
-
-    // Soft drop shadow under the tile.
+    // macOS icon grid: an 824-unit tile on the 1024 canvas, on whole pixels when small.
+    let inset = small ? (pixels == 16 ? 1 : 3) * px : 100
+    let body = CGRect(x: inset, y: inset, width: 1024 - 2 * inset, height: 1024 - 2 * inset)
+    let radius = body.width * 185 / 824
     ctx.saveGState()
-    ctx.setShadow(offset: CGSize(width: 0, height: -12), blur: 28, color: rgb(0x000000, 0.35))
-    ctx.addPath(tile)
-    ctx.setFillColor(rgb(0xFF8A00))
+    ctx.setShadow(offset: CGSize(width: 0, height: -12 * s), blur: 28 * s, color: rgb(0x000000, 0.3))
+    ctx.addPath(CGPath(roundedRect: body, cornerWidth: radius, cornerHeight: radius, transform: nil))
+    ctx.setFillColor(rgb(paper))
     ctx.fillPath()
     ctx.restoreGState()
 
-    // Tangerine gradient, lighter at the top.
-    ctx.saveGState()
-    ctx.addPath(tile)
-    ctx.clip()
-    let gradient = CGGradient(colorsSpace: space, colors: [rgb(0xFFB24A), rgb(0xFF8A00), rgb(0xF26A00)] as CFArray,
-                              locations: [0, 0.55, 1])!
-    ctx.drawLinearGradient(gradient, start: CGPoint(x: 512, y: 100), end: CGPoint(x: 512, y: 924), options: [])
-    // Inner top highlight and hairline.
-    let glow = CGGradient(colorsSpace: space, colors: [rgb(0xFFFFFF, 0.28), rgb(0xFFFFFF, 0)] as CFArray,
-                          locations: [0, 1])!
-    ctx.drawRadialGradient(glow, startCenter: CGPoint(x: 512, y: 60), startRadius: 0,
-                           endCenter: CGPoint(x: 512, y: 60), endRadius: 560, options: [])
-    ctx.restoreGState()
-    ctx.addPath(tile)
-    ctx.setStrokeColor(rgb(0xFFFFFF, 0.22))
-    ctx.setLineWidth(4)
+    // A faint edge, never thinner than a pixel, so the paper doesn't vanish on white.
+    let edge = max(6, px)
+    ctx.addPath(CGPath(roundedRect: body.insetBy(dx: edge / 2, dy: edge / 2), cornerWidth: radius - edge / 2,
+                       cornerHeight: radius - edge / 2, transform: nil))
+    ctx.setStrokeColor(rgb(ink, 0.2))
+    ctx.setLineWidth(edge)
     ctx.strokePath()
 
-    // The glyph: 24-unit box scaled to 560 units, centred.
-    let g: CGFloat = 560 / 24
-    ctx.saveGState()
-    ctx.translateBy(x: 512 - 12 * g, y: 512 - 12 * g)
-    ctx.scaleBy(x: g, y: g)
-    ctx.setStrokeColor(rgb(0x1A1206))
-    ctx.setFillColor(rgb(0x1A1206))
-    ctx.setLineWidth(2.4)
-    ctx.setLineCap(.round)
-    for (a, b) in segments {
-        // Increasing angle in y-down space sweeps visually clockwise.
-        ctx.addArc(center: CGPoint(x: 12, y: 12), radius: 9,
-                   startAngle: mathAngle(a), endAngle: mathAngle(b), clockwise: false)
-        ctx.strokePath()
+    let middle = CGPoint(x: 512, y: 512)
+    if small {
+        ring(ctx, smallArcs, center: middle, radius: body.width * 0.327, width: body.width * 0.132, color: pink)
+    } else {
+        // Radius 9 and width 3 of the 24-unit glyph, at 29.16 units each. Each ink sits half the misprint
+        // from the middle; `nudge` balances the ring's own open side (it reaches a little less far right).
+        let g: CGFloat = 29.16, misprint: CGFloat = 17.5, nudge: CGFloat = 2
+        ring(ctx, arcs, center: CGPoint(x: middle.x - misprint + nudge, y: middle.y + misprint), radius: 9 * g, width: 3 * g, color: blue)
+        ring(ctx, arcs, center: CGPoint(x: middle.x + misprint + nudge, y: middle.y - misprint), radius: 9 * g, width: 3 * g, color: pink)
     }
-    ctx.fillEllipse(in: CGRect(x: 12 - 2.2, y: 12 - 2.2, width: 4.4, height: 4.4))
-    ctx.restoreGState()
-
     return ctx.makeImage()!
 }
 

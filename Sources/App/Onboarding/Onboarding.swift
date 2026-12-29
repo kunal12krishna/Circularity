@@ -356,9 +356,12 @@ struct WhatsNewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text("WHAT'S NEW IN \(WhatsNew.minor(version))").font(Halo.mono(24, .heavy)).tracking(1.2).foregroundStyle(accent)
-                Text("Video to MP3, and a reminder of what else is on the wheels.").font(Halo.rounded(14, .semibold)).foregroundStyle(Halo.text)
+            HStack(spacing: 14) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("WHAT'S NEW IN \(WhatsNew.minor(version))").font(Halo.mono(24, .heavy)).tracking(1.2).foregroundStyle(accent)
+                    Text("Video to MP3, and a reminder of what else is on the wheels.").font(Halo.rounded(14, .semibold)).foregroundStyle(Halo.text)
+                }
             }
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(items, id: \.1) { badge, title, line in

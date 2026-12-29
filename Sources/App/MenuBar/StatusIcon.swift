@@ -58,6 +58,7 @@ enum StatusIcon {
         return p
     }
 
+    /// The Minimal style is this dot; the other styles are the ring alone.
     private static func dot(_ color: NSColor) {
         color.setFill()
         NSBezierPath(ovalIn: CGRect(x: 12 - 2.2, y: 12 - 2.2, width: 4.4, height: 4.4)).fill()
@@ -87,13 +88,11 @@ enum StatusIcon {
         switch state {
         case .idle, .dragOver:
             segments(fg)
-            dot(fg)
         case let .converting(p):
             fg.withAlphaComponent(0.3).setStroke()
             arc(0, 360).stroke()
             ac.setStroke()
             arc(0, 360 * max(0.02, min(1, p))).stroke()
-            dot(fg)
         case .done:
             ac.setStroke()
             arc(0, 360).stroke()
@@ -103,7 +102,6 @@ enum StatusIcon {
             check.stroke()
         case .error:
             segments(fg, shortenFirst: true)
-            dot(fg)
             badge()
         case .paused:
             segments(fg.withAlphaComponent(0.4))

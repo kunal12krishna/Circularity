@@ -43,7 +43,7 @@ The gesture leads: conversion happens mid-drag, at the pointer, wherever the fil
 - Name: Circularity (kept as one constant in code so it can be renamed).
 - Colourway: Riso, chosen to replace a lime-on-black look that read as a copy of other AI sites. Warm paper, ink, fluorescent pink and blue; the site follows the Mac's appearance (Riso paper in Light Mode, Riso Ink in Dark Mode), and Riso is the app's default theme. Neon (lime) stays only as an optional theme and style. Lime-on-black, purple gradients and blue-violet are not to return as the main look.
 - Halo is the preferred wheel layout.
-- The app icon is Tangerine orange.
+- The app icon is the ring in two Riso inks, pink over blue, on warm paper (`scripts/make-icon.swift`); below 64 px it's the pink ring alone. In the menu bar it's one colour. It must not look like Tangerine's orange or Circularity for Windows' purple wheel: no wedges, no centre dot.
 - Credits that must stay: inspired by Circularity for Windows by Atharv Gogia (MIT) and Tangerine for Mac by LEAP STUDIO; no code, icons, artwork or copy from either.
 - Voice: plain, friendly and concrete ("Nothing opens, nothing is uploaded."), with small jokes allowed; no hype words.
 

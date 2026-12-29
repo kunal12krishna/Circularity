@@ -1,14 +1,12 @@
 import AppKit
 
-/// The board-H status glyph (PLAN.md §9.3): three arcs of radius 9 with
-/// deliberately uneven gaps plus a centre dot, in a 24 × 24 box.
-/// Milestone (a) draws the idle state only; (h) adds the other six states.
+/// The status glyph: the ring of the app icon and the website in one colour, three arcs
+/// of radius 9 with deliberately uneven gaps in a 24 × 24 box. `StatusIcon` adds the states.
 enum StatusGlyph {
     static let box: CGFloat = 24
     static let center = CGPoint(x: 12, y: 12)
     static let radius: CGFloat = 9
     static let strokeWidth: CGFloat = 2.4
-    static let dotRadius: CGFloat = 2.2
 
     /// Segment start/end points copied from the board's SVG paths
     /// (`M12 3 a9 9 0 0 1 8.5 6`, `M20.8 13.5 A9 9 0 0 1 12 21`,
@@ -31,7 +29,6 @@ enum StatusGlyph {
     /// and scaled so the glyph's 24-unit box fills the target.
     static func draw(color: NSColor) {
         color.setStroke()
-        color.setFill()
         for segment in segments {
             let path = NSBezierPath()
             // In y-down space an increasing angle sweeps visually clockwise,
@@ -44,8 +41,6 @@ enum StatusGlyph {
             path.lineCapStyle = .round
             path.stroke()
         }
-        NSBezierPath(ovalIn: CGRect(x: center.x - dotRadius, y: center.y - dotRadius,
-                                    width: dotRadius * 2, height: dotRadius * 2)).fill()
     }
 
     /// The idle glyph as an image. Template images take the menu bar's tint.
