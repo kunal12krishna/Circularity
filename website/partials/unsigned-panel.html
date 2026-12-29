@@ -1,0 +1,37 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <path id="os-cursor" d="M0 0v13.500l3.300-3 2.200 5 2.500-1.100-2.200-4.900h4.400z"/>
+  <symbol id="step-done" viewBox="0 0 160 100">
+    <rect class="os-win" x="20" y="6" width="120" height="88" rx="10"/>
+    <rect class="os-dim" x="29" y="14" width="17" height="17" rx="4"/><circle class="os-knob" cx="37.500" cy="22.500" r="5"/>
+    <path class="os-warn" d="M44 21.500l6.500 11.500h-13z"/><path class="os-bang" d="M44 25.500v3.600M44 31v.1"/>
+    <text class="os-t" x="29" y="45" font-size="7.600">“Circularity” Not Opened</text>
+    <path class="os-bar" d="M30 53h96M30 60h70"/>
+    <rect class="os-hit" x="28" y="69" width="50" height="17" rx="8.500"/><text class="os-on" x="53" y="80.500" font-size="8.500">Done</text>
+    <rect class="os-off" x="83" y="69" width="50" height="17" rx="8.500"/><text class="os-no" x="108" y="80" font-size="6">Move to Trash</text>
+    <use class="os-cur" href="#os-cursor" x="70" y="79"/>
+  </symbol>
+  <symbol id="step-settings" viewBox="0 0 160 100">
+    <rect class="os-win" x="8" y="6" width="144" height="88" rx="10"/>
+    <path class="os-line" d="M40 6v88M40 26h112"/>
+    <circle cx="16" cy="15" r="2.400" fill="#FF5F57"/><circle cx="24" cy="15" r="2.400" fill="#FEBC2E"/><circle cx="32" cy="15" r="2.400" fill="#28C840"/>
+    <rect class="os-dim" x="16" y="33" width="16" height="7" rx="2"/><rect class="os-dim" x="16" y="46" width="16" height="7" rx="2"/><rect class="os-hit" x="13" y="57" width="22" height="13" rx="4"/><rect class="os-dim" x="16" y="75" width="16" height="7" rx="2"/>
+    <text class="os-t" x="47" y="19.500" font-size="9.500">Privacy &amp; Security</text>
+    <path class="os-bar" d="M48 37h56M48 48h44M48 59h52M48 70h38M48 81h48"/>
+    <path class="os-down" d="M128 36v40M116 65l12 12 12-12"/>
+  </symbol>
+  <symbol id="step-anyway" viewBox="0 0 160 100">
+    <rect class="os-win" x="8" y="6" width="144" height="88" rx="10"/>
+    <text class="os-t" x="17" y="21" font-size="9">Security</text>
+    <rect class="os-card" x="14" y="29" width="132" height="37" rx="7"/>
+    <text class="os-t" x="21" y="45" font-size="7.600">“Circularity”</text><text class="os-s" x="21" y="56" font-size="7">was blocked</text>
+    <rect class="os-hit" x="76" y="38" width="65" height="19" rx="6"/><text class="os-on" x="108" y="50.300" font-size="8">Open Anyway</text>
+    <path class="os-bar" d="M18 77h84M18 85h60"/>
+    <use class="os-cur" href="#os-cursor" x="132" y="52"/>
+  </symbol>
+</defs></svg>
+<section class="open-help slab" id="openHelp" role="dialog" aria-labelledby="openHelpTitle" tabindex="-1" hidden>
+  <div class="open-help-head"><h2 id="openHelpTitle">macOS will show a warning, because Circularity isn't notarized by Apple yet.</h2>
+    <button class="icon-btn" id="openHelpClose" type="button" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <p class="open-help-first">Drag it from the disk image to Applications, then:</p>
+  <!-- include unsigned-steps -->
+</section>

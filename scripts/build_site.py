@@ -6,9 +6,10 @@
   pages/NAME.css|js that page's own styles and script (optional)
   partials/*.html   pieces used in several places: <!-- include NAME --> or <!-- include NAME else OTHER -->
 
-The "not signed yet" note is partials/unsigned-note.html and unsigned-faq.html. Once the app is
-notarized, delete those two files: the note disappears, and the FAQ shows faq-updates.html instead
-(its wheel has six segments, so it keeps six questions).
+Everything about macOS's warning is in partials/unsigned-*.html: the three steps, the note, the panel
+a Download click shows, the Homebrew line and the FAQ answer. Once the app is notarized, delete those
+files: it all disappears, and the FAQ shows faq-updates.html instead (its wheel has six segments, so
+it keeps six questions).
 """
 import pathlib, re, sys
 
@@ -23,7 +24,7 @@ def include(text):
         for name in (m[1], m[2]):
             f = web / "partials" / f"{name}.html"
             if name and f.exists():
-                return read(f).rstrip()
+                return include(read(f)).rstrip()
         return ""
     return re.sub(r"<!-- include ([\w-]+)(?: else ([\w-]+))? -->", piece, text)
 
@@ -108,6 +109,7 @@ for page in sorted((web / "pages").glob("*.html")):
 {text[text.index("-->") + 3:].strip()}
 {footer}
 </main>
+{include("<!-- include unsigned-panel -->")}
 <div class="toast" id="toast" role="status"></div>
 <div class="sr-only" id="sr" aria-live="polite"></div>
 <script>

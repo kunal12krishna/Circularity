@@ -191,13 +191,32 @@ Or with [Homebrew](https://brew.sh):
 brew install --cask kunal12krishna/tap/circularity
 ```
 
-This build isn't signed with an Apple Developer ID yet, so macOS asks once:
+Homebrew installs the same app, so you'll see the same macOS warning either way.
 
-- **macOS 15 and later:** open it once (click **Done**), then **System Settings → Privacy & Security →
-  Open Anyway → Open**.
-- **macOS 13 and 14:** right-click Circularity in Applications → **Open** → **Open**.
+### Opening it the first time
 
-It lives in the menu bar. A short welcome and a hands-on tutorial teach the three wheels with a
+macOS will show a warning, because Circularity isn't notarized by Apple yet. Notarizing means Apple scans
+the app first, and that needs a paid developer account. All of the code is here if you want to check it yourself.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/open-steps-dark.svg">
+    <img src="docs/media/open-steps.svg" width="760" alt="1: the macOS warning, with Done clicked. 2: Privacy & Security in System Settings, scrolled down. 3: the line saying Circularity was blocked, with Open Anyway clicked.">
+  </picture>
+</p>
+
+1. Open Circularity. When macOS warns you, click **Done**, not **Move to Trash**.
+2. Open **System Settings → Privacy & Security** and scroll down.
+3. Click **Open Anyway**. macOS asks you to confirm, then Circularity opens.
+
+**On macOS 13 or 14:** right-click Circularity in Applications, choose **Open**, then **Open** again.
+
+Don't see **Open Anyway**? Open Circularity once more, then look again: macOS shows that button for about an hour.
+
+The warning comes back after `brew upgrade` or a new download, because macOS treats each version as a new app.
+Updating from inside Circularity (**Settings → General → Updates**) doesn't bring it back.
+
+Once it's open, it lives in the menu bar. A short welcome and a hands-on tutorial teach the three wheels with a
 practice picture, and from 0.5 on it can keep itself up to date.
 
 ## FAQ
@@ -207,6 +226,12 @@ practice picture, and from 0.5 on it can keep itself up to date.
 Never, unless you switch on "Move the original to the Trash". Results are saved next to the
 original as <code>photo.jpg</code>, <code>photo (compressed).jpg</code>, <code>clip (trimmed).mp4</code>…
 and a half-finished file is never left behind.
+</details>
+
+<details>
+<summary><b>Why does macOS warn me?</b></summary>
+macOS will show a warning, because Circularity isn't notarized by Apple yet. Click <b>Done</b>, not
+<b>Move to Trash</b>, then follow <a href="#opening-it-the-first-time">these three steps</a>. It's the same with Homebrew.
 </details>
 
 <details>
@@ -244,7 +269,8 @@ Yes, MIT-licensed, no trial, no account. If it saves you a trip to a converter w
 
 ## Known limits
 
-- **Not notarised yet**: the one-time "Open Anyway" step above, until there's a Developer ID release.
+- **Not notarized yet**: macOS warns you the first time, until there's a Developer ID release
+  ([how to open it](#opening-it-the-first-time)).
 - **Excel and PowerPoint → PDF** use macOS's built-in Office engine: a PDF looks like the file's
   Quick Look preview, so on busy slides a shape can be missing. Password-protected Office files can't
   be opened.
