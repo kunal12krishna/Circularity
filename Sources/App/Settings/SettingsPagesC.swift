@@ -175,7 +175,7 @@ struct AboutPage: View {
                     .font(Halo.rounded(12)).foregroundStyle(Halo.text).fixedSize(horizontal: false, vertical: true)
             }
             SettingsCard(title: "Licences") {
-                Text("\(AppIdentity.name) is released under the MIT licence. MP3 files are made with LAME (lame.sourceforge.io), under the GNU LGPL. Everything else uses frameworks that come with macOS. LICENSE, THIRD-PARTY-NOTICES and LAME's code are in the source.")
+                Text("\(AppIdentity.name) is released under the MIT licence. MP3 files are made with [LAME](https://lame.sourceforge.io/), under the GNU LGPL. Everything else uses frameworks that come with macOS. All of the code, with [LAME's source](https://github.com/kunal12krishna/Circularity/tree/main/ThirdParty/lame) in it, is [on GitHub](https://github.com/kunal12krishna/Circularity). The licences are inside the app too, in Contents/Resources.")
                     .font(Halo.rounded(12)).foregroundStyle(Halo.text).fixedSize(horizontal: false, vertical: true)
             }
         }

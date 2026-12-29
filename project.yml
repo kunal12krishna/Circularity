@@ -71,6 +71,11 @@ targets:
       - Resources/Assets.xcassets
       - path: Resources/LAME-LICENSE.txt
         buildPhase: resources
+      # The notices say where LAME's source is, so they travel with the app.
+      - path: THIRD-PARTY-NOTICES.md
+        buildPhase: resources
+      - path: LICENSE
+        buildPhase: resources
     dependencies:
       - target: CircularityEngine
       - target: CLame
