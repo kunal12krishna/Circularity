@@ -1,6 +1,6 @@
 # Manual tests
 
-Automated checks cover the logic: `xcodebuild … test` (60 unit tests),
+Automated checks cover the logic: `xcodebuild … test` (159 unit tests),
 `EngineSmokeTest`, `Circularity --drag-test` (the real wheel panel driven by a
 simulated drag) and `Circularity --render-previews <dir>` (PNG renders of every
 layout and state). What only a person can check — a real drag from another app,
@@ -27,21 +27,21 @@ Optional live log in a second Terminal window (use the full path: zsh has its ow
 | # | Do this | Expect |
 |---|---|---|
 | 1 | Drag any image from Finder. Partway through the drag, tap **Shift** (press and release). Keep the mouse button down. | The wheel blooms at the pointer. No dialog appears, in any folder. |
-| 2 | Still dragging, move over the segments. | The hovered segment turns orange and bulges, the others dim, the centre says e.g. "CONVERT TO / JPG". You feel a light tick on each change (Force Touch trackpads). |
+| 2 | Still dragging, move over the segments. | The hovered segment takes your accent colour (pink by default) and bulges, the others dim, the centre says e.g. "CONVERT TO / JPG". You feel a light tick on each change (Force Touch trackpads). |
 | 3 | Rest on **More** (bottom). | Six (or five) round chips fan out below the ring. Near the bottom of the screen they appear above it instead. |
-| 4 | Release over **JPG**. | The thumbnail flies into the segment and the wheel fades. The menu bar menu now says "Last choice: Convert to JPG — <name>". **No file is converted yet** (milestone d). The original is untouched. |
-| 5 | Start a new drag, tap Shift, release over the **centre**. | Nothing happens; the file slides back. The menu says "Last choice: Cancel". |
+| 4 | Release over **JPG**. | The thumbnail flies into the segment, the wheel fades and the JPG appears next to the original, with a result card by the pointer. The original is untouched. |
+| 5 | Start a new drag, tap Shift, release over the **centre**. | Nothing happens; the file slides back. |
 | 6 | Start a drag, tap Shift, then drag far away from the wheel. | The wheel disappears and the drag carries on normally (you can still drop into a Finder folder). Tapping Shift again in the same drag brings the wheel back. |
 | 7 | Hold **Shift first**, then start dragging a file. | No wheel (Finder's own Shift-drag is left alone). Release Shift and tap it again mid-drag: the wheel appears. |
 | 8 | Start a drag and give the pointer a **quick left-right shake** (three fast swings). | The wheel opens without the keyboard. |
-| 9 | Do 20 ordinary drags: between Finder windows, onto the Dock, into Mail, slowly over a folder. | The wheel never opens by itself. If it does, note how you were moving and turn sensitivity down (Settings arrive in (i); for now **menu → Shake to Open** turns it off). |
+| 9 | Do 20 ordinary drags: between Finder windows, onto the Dock, into Mail, slowly over a folder. | The wheel never opens by itself. If it does, note how you were moving and turn the sensitivity down, or turn **Shake to open** off (Settings → Gesture). |
 | 10 | Drag a photo from **Photos** (file promise), tap Shift, drop on PNG. | Same as 4; the log says "Received 1 promised file(s)". |
-| 11 | Drag a **PDF**, a **.md** file, and a **video**. | PDF: PNG, JPG, TXT, More, Compress, Resize. Markdown: PDF, HTML, TXT (other segments empty). Video: empty ring, centre says "Video & audio arrive in the next update". |
+| 11 | Drag a **PDF**, a **.md** file, and a **video**. | PDF: PNG, JPG, TXT, More, Compress, Resize. Markdown: PDF, HTML and TXT among its buttons. Video: MP4 or MOV (whichever it isn't), MP3, GIF, More, Compress, Trim. |
 | 12 | Drag two images at once. | Centre shows "2 images" and a count badge; PDF in the fan becomes "Combine into one PDF". |
-| 13 | Menu → **Wheel Layout → Orbit**, repeat 1–4. Then **Halo**. | Orbit: separate round buttons, light orb, a dark pill near the pointer naming the action. Halo: solid dark disc, monospace labels with captions, neon green. |
-| 14 | Menu → **Pause**, drag a file, tap Shift. | No wheel. The menu shows "Last file drag: skipped (paused)". Un-pause afterwards. |
+| 13 | Settings → Wheel → **Layout → Orbit**, repeat 1–4. Then **Halo**. | Orbit: separate round buttons, light orb, a dark pill near the pointer naming the action. Halo: solid dark disc, monospace labels with captions, your accent on the hovered button. |
+| 14 | Turn on **Pause** in the menu bar panel, drag a file, tap Shift. | No wheel. Turn Pause off afterwards. |
 | 15 | Put an app in full screen (e.g. Safari, ⌃⌘F), drag a file from it, tap Shift. | No wheel (full-screen apps are left alone). |
-| 16 | Menu → **Trigger Key → Option**, then drag and tap Option. | The wheel opens on Option instead of Shift. |
+| 16 | Settings → Gesture → Convert → **Option**, then drag and tap Option. | The wheel opens on Option instead of Shift. |
 | 17 | System Settings → Accessibility → Display: turn on **Reduce motion**, open the wheel. | A plain 120 ms fade, no bloom or springs. Turn on **Reduce transparency**: the Ring becomes the solid Halo disc (in your accent colour). |
 | 18 | System Settings → Privacy & Security → **Accessibility** and **Input Monitoring**. | Circularity is not listed in either. |
 
@@ -49,13 +49,13 @@ Optional live log in a second Terminal window (use the full path: zsh has its ow
 
 | # | Do this | Expect |
 |---|---|---|
-| 19 | Menu → **Use ⌃⌥C for Finder Selection…** | A dialog says "⌃⌥C is ready" and offers **Relaunch Finder** (Finder only reads new shortcuts when it starts; its windows reopen by themselves). Afterwards the menu item shows a tick. If macOS refused the change, Keyboard Shortcuts settings open instead: go to **Services → Files and Folders → Convert with Circularity** and set ⌃⌥C yourself. |
+| 19 | Settings → General → **⌃⌥C converts the Finder selection** on | A dialog says "⌃⌥C is ready" and offers **Relaunch Finder** (Finder only reads new shortcuts when it starts; its windows reopen by themselves). If macOS refused the change, Keyboard Shortcuts settings open instead: go to **Services → Files and Folders → Convert with Circularity** and set ⌃⌥C yourself. |
 | 20 | Select an image in Finder and press **⌃⌥C**. | The wheel opens at the pointer in click mode, with no prompt. Hover and click a segment, or use the arrow keys and Return; Esc or a click outside cancels. |
 | 21 | Right-click an image in Finder → **Quick Actions** (or **Services**) → **Convert with Circularity**. | Same click-mode wheel. If the entry is missing, run `/System/Library/CoreServices/pbs -update` once and try again. |
 | 22 | `open -a "$APP" ~/Desktop/<file>` | Same click-mode wheel. |
 
 **Please report back:** which of 1, 8, 10, 19 and 20 worked, and the line
-`Gesture self-check: …` from the log (or the menu's "Last file drag" line).
+`Gesture self-check: …` from the log (or the "Last file drag" line in Settings → Advanced → Developer HUD).
 These are the parts no automated test on this Mac can exercise.
 
 ## Milestones (d) + (f): conversion
@@ -66,15 +66,15 @@ an iPhone photo (HEIC), a PNG screenshot, a multi-page PDF, a `.md`, a `.docx` a
 | # | Do this | Expect |
 |---|---|---|
 | 23 | Shift-drag the HEIC photo and hover each format. | The centre's third line shows a live estimate, e.g. "about 2.9 MB", a moment after the wheel appears. |
-| 24 | Drop it on **JPG**. | Within a second or two `IMG_xxxx.jpg` appears next to the original, upright. Menu: "Last result: IMG_xxxx.jpg · 2.1 MB (−34%)". **Reveal Last Result in Finder** selects it. |
+| 24 | Drop it on **JPG**. | Within a second or two `IMG_xxxx.jpg` appears next to the original, upright. The result card shows "−34%" and the new size; its **Show** selects the file in Finder. The panel says "Last result: IMG_xxxx.jpg · 2.1 MB (−34%)". |
 | 25 | Do 24 again. | The second file is `IMG_xxxx (1).jpg`; nothing is overwritten. |
 | 26 | Drag the PNG, More → **PDF**; then **Compress**. | A one-page PDF; then `name (compressed).jpg` (or `.heic` if the PNG has transparency) — or "Kept the original: it is already as small as it gets". |
 | 27 | Drag the PDF → **PNG**. | A folder `name (pages)` with `name page 01.png`, `page 02` … |
 | 28 | Drag the PDF → **TXT**; then → **Compress**. | The text file; then either `name (compressed).pdf` or "Kept the original: the PDF is already compact" (text-only PDFs rarely shrink). |
 | 29 | Select two images and a PDF, drag them together, More → **PDF** (Combine). | `firstname (combined).pdf` with every page, in the order you dragged. |
 | 30 | Drag the `.md` → **PDF**, **HTML** and **TXT**; the `.docx` → **PDF** and **TXT**; the `.txt` → **PDF**. | Each result opens correctly. PDFs are A4 (Letter in the US/Canada) with margins and real, selectable text. No network activity. |
-| 31 | Drag a file from a folder you can't write to (e.g. a mounted disk image or a read-only share). | The result goes to **Documents › Converted**; the menu says so. |
-| 32 | The first time you convert something on the **Desktop**, in **Documents** or in **Downloads**. | macOS asks once whether Circularity may access that folder. Allow it. If you don't, results go to Documents › Converted (or ~/Converted) and the menu says so. A new build may ask again (ad-hoc signing). |
+| 31 | Drag a file from a folder you can't write to (e.g. a mounted disk image or a read-only share). | The result goes to **Documents › Converted**; the app says so. |
+| 32 | The first time you convert something on the **Desktop**, in **Documents** or in **Downloads**. | No prompt: a drop is permission enough. macOS asks about a folder only after you choose to see its photos and files in the wheel, or watch it (see "Folder prompts" below). |
 
 ## Milestone (g): dialogs and saved buttons
 
@@ -84,7 +84,7 @@ an iPhone photo (HEIC), a PNG screenshot, a multi-page PDF, a `.md`, a `.docx` a
 | 34 | Compress again, switch to **TARGET SIZE**, pick **500 KB**. | The result is at most 500 KB. |
 | 35 | Drop a photo on **SIZE / Resize**, click **1920w**. | Height follows the aspect; the line shows "1920 × 1440 px · about …". Click the link icon to unlock and type both numbers to stretch. **Resize** writes `name (resized).<same format>`. |
 | 36 | More → **Crop**. Drag the box, its corners and edges; try **1:1** and **16:9**. | The box stays inside the image and keeps the ratio; the subtitle shows the pixel size. **Crop** writes `name (cropped).…`. |
-| 37 | In Compress or Resize, turn on **Also add this as a button on the wheel** and run it. Then open the wheel on another image and rest on More. | Your button (e.g. "Q70", "1920w", "<2 MB") is the first chip; dropping on it runs it with no dialog. PDF buttons only appear for PDFs. Remove buttons from the menu → **Saved Wheel Buttons**. |
+| 37 | In Compress or Resize, turn on **Also add this as a button on the wheel** and run it. Then open the wheel on another image and rest on More. | Your button (e.g. "Q70", "1920w", "<2 MB") is the first chip; dropping on it runs it with no dialog. PDF buttons only appear for PDFs. Remove buttons in Settings → Presets → **Saved buttons**. |
 | 38 | Drop a **PDF** on Compress, Resize (Scale / Paper) and Crop. | PDF versions of each dialog; results are `name (compressed).pdf` (or "Kept the original …"), `name (resized).pdf`, `name (cropped).pdf`. |
 | 39 | Settings → General → **⌃⌥C converts the Finder selection** off, then on. | It turns off and offers to relaunch Finder; on again offers the same. |
 | 40 | Settings → Appearance → pick another accent swatch. | The wheel, panel and dialogs use that colour. |
@@ -137,7 +137,7 @@ Quit the app first and relaunch the new build (`open build/DerivedData/Build/Pro
 
 ## Automatic checks and real-event testing
 
-- `scripts/clean-rebuild.sh --test` runs everything: 114 unit tests, the engine smoke test (60 checks; 62 with `--large`) and `--drag-test`.
+- `scripts/clean-rebuild.sh --test` runs everything: 159 unit tests, the engine smoke test (156 checks; 158 with `--large`) and `--drag-test`.
 - `--drag-test` drives the real wheel, panel, Settings and jobs, but it hands the wheel its drop and clicks directly (level 1, no permission needed). It cannot press keys in other apps or make a real system drag.
 - **Level 2 (real events)** needs the test runner to have Accessibility permission, which the app itself never asks for. Do it by hand with rows 1–10 and 55–57 above, or script it with a tool that posts mouse events (for example `cliclick` from Homebrew, run from a Terminal that has Accessibility permission): press on a file in Finder, drag 40 pt, tap Shift, move onto a segment, release — then check the result file and the log line "Wheel choice: …".
 - `--perf-report docs/PERF-REPORT.md` measures memory, CPU and timings (see docs/PERF-REPORT.md and docs/INSTRUMENTS.md).
@@ -147,11 +147,11 @@ Quit the app first and relaunch the new build (`open build/DerivedData/Build/Pro
 | # | Do this | Expect |
 |---|---|---|
 | 75 | Drag a photo of a person, pet or object, tap Shift, rest on More → **CUT** (Cut out). | `name (cut out).png` with a transparent background. macOS 13 shows no Cut out. |
-| 76 | Convert anything with the wheel. | A small shelf appears by the pointer with the result. Drag it into Mail or Finder: it goes away. **Copy** puts the file on the clipboard; **Show** opens Finder; it fades after ~8 s. Off: Settings → Output → "Show it on a shelf". |
+| 76 | Convert anything with the wheel. | A result card appears by the pointer. Drag the file from it into Mail or Finder: the card goes away. **Copy** puts the file on the clipboard, **Show** opens Finder, **Undo** takes the result back, **Esc** closes the card, and a ring shows when it leaves by itself. Off: Settings → Output → "Show a result card by the pointer". |
 | 77 | Drag a photo, tap Shift, hover **JPG**, then **Compress**. | A close-up appears beside the segment: left half as it is, right half re-encoded (JPG at your quality; Compress at 60). Off: Settings → Wheel → Before/after close-up. |
 | 78 | Settings → Wheel → Wheel buttons: put Cut out at Top, Crop at Bottom right. | The next wheel has them there; Compress/Resize move under More. Picking a button already used swaps the two. "Back to the built-in buttons" restores. |
 | 79 | Convert your 10th file (or 100 MB saved in all). | The panel says "✦ 10 files converted!", the icon pulses; Stats → Milestones shows it lit. |
-| 80 | Settings → General → Updates. | Says the build has no update address (until UPDATE_FEED_URL is set, docs/UPDATES.md). Once set: Check now reports newest or offers Download. Off by default. |
+| 80 | Settings → General → Updates. | Off by default. **Check now** says you have the newest version, or offers **Install and relaunch** (docs/UPDATES.md). After installing, the new version is running and your settings are the same. |
 | 81 | On the website: Theme builder → choose a look → **Copy theme**. In the app: Settings → Appearance → **Paste theme**. | The wheel takes the accent, layout, sizes and fonts; nothing else changes. |
 | 82 | Settings → Menu Bar → Layout Tabs, then Colours Automatic / Dark / Light / Match macOS (with the neon accent). | Every combination is readable: the frosted window, cards and text change together, live while the panel is open. Links and "Space saved" stay readable on light. |
 | 83 | Build the website: `./scripts/build-website.sh`, open `website/public/index.html`. | A complete page with an icon; the Download button uses DOWNLOAD_URL (or the GitHub remote). |

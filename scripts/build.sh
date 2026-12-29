@@ -5,8 +5,8 @@
 #   scripts/build.sh            universal
 #   ARCHS=arm64 scripts/build.sh  Apple silicon only (smaller)
 #
-# Ad-hoc signing needs no Apple account. People who download it must
-# right-click → Open the first time (see README). For a Developer ID build,
+# Ad-hoc signing needs no Apple account. People who download it have
+# to allow it the first time (README, "Opening it the first time"). For a Developer ID build,
 # run scripts/sign.sh afterwards.
 set -eu
 cd "$(dirname "$0")/.."

@@ -34,7 +34,18 @@ fi
 rm -f website/public/_redirects
 case "$URL" in https://*) printf '/Circularity.dmg %s 302\n' "$URL" > website/public/_redirects ;; esac
 # The update feed (scripts/release.sh writes it, signed): the app's UPDATE_FEED_URL points here.
-if [ -f dist/appcast.json ]; then cp dist/appcast.json website/public/appcast.json; fi
+# Never go back a version: an old dist/ would offer everyone an old update, with old sizes on the page.
+if [ -f dist/appcast.json ]; then
+    python3 - <<'PY' || exit 1
+import json, os, sys
+v = lambda p: tuple(int(x) for x in json.load(open(p))["version"].split("."))
+new, live = v("dist/appcast.json"), v("website/public/appcast.json") if os.path.exists("website/public/appcast.json") else (0,)
+if new < live:
+    dot = lambda t: ".".join(map(str, t))
+    sys.exit(f"build-website.sh: dist/ holds {dot(new)}, but the site already offers {dot(live)}. Run scripts/release.sh first.")
+PY
+    cp dist/appcast.json website/public/appcast.json
+fi
 find website/public -name .DS_Store -delete
 
 SIZE=""

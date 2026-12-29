@@ -55,9 +55,9 @@ runs everything below in one go.
 - `--render-previews <folder>`: renders the wheels, panel, settings and dialogs to PNGs.
 - `--perf-report [file.md]`: measures the app's performance budgets on this Mac.
 
-Manual checks are in [docs/MANUAL-TESTS.md](docs/MANUAL-TESTS.md), the release steps in
-[docs/RELEASE-CHECKLIST.md](docs/RELEASE-CHECKLIST.md), and how to record the demo GIF in
-[docs/DEMO-GIF.md](docs/DEMO-GIF.md).
+Manual checks are in [MANUAL-TESTS.md](MANUAL-TESTS.md), the release steps in
+[RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md), and how to record the demo GIF in
+[DEMO-GIF.md](DEMO-GIF.md).
 
 In a Debug build, `CIRCULARITY_TOOL=<password|editPages|fit|speed|copyText|searchable|trim>` opens that
 tool straight on the files given on the command line, so a dialog can be driven through
@@ -67,7 +67,7 @@ Accessibility without a mouse.
 
 | Folder | What's in it |
 | --- | --- |
-| `Sources/Engine` | The conversion engine: a job queue (two at a time) with progress and cancellation, ImageIO / PDFKit / WebKit backends, Word through Quick Look (`textutil` when it can't read a file), Excel and PowerPoint through macOS's Office engine (`OfficeBackend`) and OpenDocument read directly (`OpenDocument`), Cut out and text recognition (Vision), video and audio with AVFoundation (`MediaBackend`: remux, re-encode to HEVC, trim, speed, join, GIF, fit-to-size), PDF passwords and pages (`PDFTools`), size estimates, output naming, and atomic writes so a failed job leaves nothing behind. |
+| `Sources/Engine` | The conversion engine: a job queue (two at a time) with progress and cancellation, ImageIO / PDFKit / WebKit backends, Word through Quick Look (`textutil` when it can't read a file), Excel and PowerPoint through macOS's Office engine (`OfficeBackend`) and OpenDocument read directly (`OpenDocument`), Cut out and text recognition (Vision), video and audio with AVFoundation (`MediaBackend`: remux, re-encode to HEVC, trim, speed, join, GIF, fit-to-size) with LAME for MP3 (`MP3Writer`), PDF passwords and pages (`PDFTools`), size estimates, output naming, and atomic writes so a failed job leaves nothing behind. |
 | `Sources/AppLogic` | Pure, unit-tested logic: the wheel's geometry and menu, the gesture state machine and shake detector, ⌘K parsing, presets, themes and colour contrast. |
 | `Sources/App/Gesture` | Watches for file drags and decides, once per drag, whether the wheel may open. |
 | `Sources/App/Wheel` | The wheel window and its three renderers (Ring and Halo in `SectorRenderer`, Orbit in `OrbitRenderer`), the key guide above the wheel (`KeyGuide`), the look resolved from settings (`WheelStyle`), motion, sounds and the before/after loupe. |
@@ -78,7 +78,8 @@ Accessibility without a mouse.
 | `Sources/App/Platform` | Global shortcuts, launch at login, the Finder service, one running copy, update checks. |
 | `Sources/App/Onboarding` | The welcome and the tutorial. |
 | `Sources/App/Diagnostics` | `--drag-test`, `--check-themes`, `--render-previews`, `--perf-report` and the developer HUD. |
-| `Sources/Widget` | The desktop widget. |
+| `Sources/Widget` | The desktop widget (not in the public app yet: it needs a Developer ID). |
+| `ThirdParty/lame` | The LAME MP3 encoder, built as its own library ([how to replace it](../ThirdParty/lame/README.md)). |
 | `website/` | The website ([circularity.pages.dev](https://circularity.pages.dev/)) and the Wheel Studio. |
 | `design/` | The design boards the app is drawn from. |
 
@@ -87,17 +88,16 @@ Accessibility without a mouse.
 Releases are built and published by hand, and the website links to the newest one.
 
 1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `Config/Base.xcconfig`, and add the
-   release to the changelog in `website/index.html`.
+   release to `website/pages/changelog.html`.
 2. Run the tests (`scripts/clean-rebuild.sh --test`), then `scripts/release.sh` →
    `dist/Circularity-x.y.z.dmg`.
 3. Commit, push, and publish the DMG under the fixed name `Circularity.dmg`, so the
    "latest" download link never changes:
    ```sh
-   cp dist/Circularity-x.y.z.dmg dist/Circularity.dmg
    gh release create vx.y.z dist/Circularity.dmg --title "Circularity x.y.z" --notes-file notes.md
    ```
 4. `scripts/build-website.sh` (its Download button points at
    `releases/latest/download/Circularity.dmg`), then upload `website/public/` to Cloudflare Pages:
-   `npx wrangler pages deploy website/public --project-name circularity`.
-
-The download count on this page comes from GitHub Releases.
+   `npx wrangler pages deploy website/public --project-name circularity --branch main`. The site carries the
+   update feed (`dist/appcast.json`), so this is the step that offers the update to everyone.
+5. Update the version and checksum in the [Homebrew tap](https://github.com/kunal12krishna/homebrew-tap).
