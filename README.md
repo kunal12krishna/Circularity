@@ -28,6 +28,12 @@
   <img src="https://img.shields.io/badge/uploads-zero-2F5BFF" alt="Zero uploads">
 </p>
 
+
+
+https://github.com/user-attachments/assets/4f4269fa-3344-4971-a43e-e9da8716bad0
+
+
+
 <p align="center">
   <img src="docs/media/hero.gif" width="460" alt="The Circularity wheel: Convert opens on Shift, Tools on Command, Actions on Control; the keycaps above the wheel light up as it switches">
 </p>
