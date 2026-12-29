@@ -24,7 +24,8 @@ Info.plist).
 
 Then a small script waits for the app to quit, swaps the bundle (the old one is
 kept until the new one is in place, and put back if the swap fails), and opens
-the new version. A failed or tampered download leaves nothing behind. If the app
+the new version. It leaves macOS's quarantine flag as it is. A failed or tampered
+download leaves nothing behind. If the app
 lives somewhere it can't write, Settings offers a normal **Download** instead.
 
 ## Publishing a release

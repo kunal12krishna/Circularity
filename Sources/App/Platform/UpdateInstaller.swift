@@ -111,7 +111,6 @@ final class UpdateInstaller: ObservableObject {
         elif [ -d "$TARGET.old" ] && [ ! -d "$TARGET" ]; then
             mv "$TARGET.old" "$TARGET"
         fi
-        xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null
         open "$TARGET"
         rm -rf "$WORK"
         """.write(to: script, atomically: true, encoding: .utf8)
