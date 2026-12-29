@@ -26,7 +26,7 @@ rm -f "$OUT"
 set -- --volname "Circularity" \
     --volicon "$APP/Contents/Resources/AppIcon.icns" \
     --background "$ART/background.tiff" \
-    --window-pos 200 120 --window-size 660 420 \
+    --window-pos 200 120 --window-size 660 500 \
     --icon-size 112 --text-size 13 \
     --icon "Circularity.app" 180 200 \
     --hide-extension "Circularity.app" \
