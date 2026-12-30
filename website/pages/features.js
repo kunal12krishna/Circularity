@@ -85,7 +85,7 @@
 // ---------- Feature explorer: tabs that play by themselves ----------
 (() => {
   const root = $("#explorer"), tabs = $$(".ex-tab", root), panels = $$(".ex-panel", root);
-  const DUR = 7000; let current = 0, timer = 0, paused = false, visible = false;
+  const DUR = 7000; let current = 0, timer = 0, paused = document.documentElement.dataset.motion === "paused", visible = false;
   function show(i, focus) {
     current = (i + tabs.length) % tabs.length;
     tabs.forEach((t, k) => { const on = k === current; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; $(".bar", t).classList.remove("run"); });

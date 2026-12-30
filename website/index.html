@@ -225,6 +225,17 @@ p, li, figcaption { text-wrap: pretty; }
 .announce .tag { border-radius: 999px; }
 .hero .lede { font-size: clamp(18px, 1.7vw, 21px); max-width: 40ch; margin: 0; }
 .req { color: var(--muted); font-size: 14px; margin-top: -8px; }
+/* Only for visitors on Windows; the script in the head sets data-os before anything is drawn. */
+.hero .other-os { display: none; flex-basis: 100%; margin-top: 4px; font-size: 16px; }
+:root[data-os="windows"] .hero .other-os { display: block; }
+.hero .other-os a { font-weight: 600; }
+@media (max-width: 430px) { :root[data-os="windows"] .hero .cta-row .btn:not(.dl) { order: 1; } } /* stacked buttons: still right under Download */
+/* Pause motion: the endless loops stop where they are. The grid behind the page checks data-motion itself. */
+.motion-btn { display: inline-grid; margin-top: -6px; letter-spacing: 0; text-transform: none; }
+.motion-btn span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 7px; } /* both labels take the room, so the button never changes size */
+:root[data-motion="paused"] .motion-btn .to-pause, :root:not([data-motion="paused"]) .motion-btn .to-play { visibility: hidden; }
+:root[data-motion="paused"] :is(.blobs i, .sticker, .stage .st-cursor, .stage .st-file.ghost, .stage .st-key kbd, .keys kbd) { animation-play-state: paused; }
+:root[data-motion="paused"] .hero-wheel img { animation: none; }
 .demo-wrap { padding-bottom: 12px; }
 /* Container scroll: the demo tips back in its bezel and straightens as you scroll to it */
 .cs { padding-block: clamp(24px, 6vw, 72px) 12px; overflow-x: clip; }
@@ -281,7 +292,7 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 .cmd:focus-within { border-color: var(--accent-text, var(--accent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .cmd-hint { margin: -4px 14px 0; min-height: 20px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 :root[data-skin="pixel"] .cmd-hint { font-size: 16px; }
-.files { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 8px; padding: 14px 14px 18px; min-height: 300px; align-content: start; }
+.files { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 8px; padding: 14px 14px 10px; min-height: 250px; align-content: start; align-items: start; } /* room for the next files, so a result moves nothing */
 .file { display: grid; justify-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; text-align: center; animation: pop .35s cubic-bezier(.2,1.4,.4,1) both; }
 .file:hover, .file.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 :root[data-skin="pixel"] .file, :root[data-skin="ascii"] .file { border-radius: 0; }
@@ -295,19 +306,27 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .thumb .doc { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent-text, var(--accent)); }
 .badge { position: absolute; bottom: 4px; right: 4px; font-family: var(--mono); font-size: 9px; padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
+/* A file made here, with its Save button under it */
+.made { display: grid; justify-items: center; gap: 6px; padding-bottom: 6px; scroll-margin-block: 80px;
+  align-self: stretch; grid-template-rows: minmax(167px, 1fr) auto; } /* room for a three-line name, so the Save buttons in a row line up and stay put */
+.made .file { width: 100%; height: 100%; align-content: start; }
+.files .made .btn.save { padding: 6px 10px; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .made .btn.save { box-shadow: 2px 2px 0 var(--offset); }
+@media (pointer: coarse) { .files .made .btn.save, .motion-btn { min-height: 44px; } .motion-btn { align-items: center; } }
 .fname { font-size: 12px; line-height: 1.25; max-width: 104px; overflow-wrap: anywhere; }
 :root[data-skin="pixel"] .fname { font-size: 16px; }
 .fsize { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 :root[data-skin="pixel"] .fsize { font-size: 15px; }
 .fsize .down { color: var(--accent-text, var(--accent)); }
 .fsize .up { color: var(--danger); }
-.drop-note { grid-column: 1 / -1; display: block; line-height: 1.6; text-wrap: balance; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+.drop-note { margin: 0 14px 18px; display: block; line-height: 1.6; text-wrap: balance; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
 :root[data-skin="pixel"] .drop-note, :root[data-skin="ascii"] .drop-note { border-radius: 0; }
 :root[data-skin="pixel"] .drop-note { font-size: 17px; }
 .desk.dropping .drop-note { border-color: var(--accent); color: var(--fg); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .link-btn { background: none; border: 0; color: var(--accent-text, var(--accent)); cursor: pointer; text-decoration: underline; padding: 0; }
 .stats { display: flex; gap: 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 0 14px 12px; flex-wrap: wrap; }
 .stats b { color: var(--fg); }
+#statSaved { display: inline-block; min-width: 7ch; }
 :root[data-skin="pixel"] .stats { font-size: 16px; }
 
 /* Wheel overlay, ghost, hint */
@@ -643,6 +662,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 /* @page-css: styles of the page being built go here, before the breakpoints */
 @media (max-width: 960px) {
   .windows { grid-template-columns: minmax(0, 1fr); }
+  .files { min-height: 480px; }
   .status .clock { display: none; }
   .story-grid, .ex-panel { grid-template-columns: minmax(0, 1fr); }
   .story-stage { height: 300px; z-index: 2; }
@@ -670,6 +690,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 }
 @media (max-width: 560px) {
   .st-file.result { left: 46%; }
+  .files .made .btn.save { width: 100%; justify-content: center; padding-inline: 4px; }
   .grid4, .skin-cards, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3 { grid-template-columns: minmax(0, 1fr); }
   .jobs, .all-body dl, .trust { grid-template-columns: minmax(0, 1fr); }
@@ -678,14 +699,22 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
   .stickers { display: none; }
   .skins { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; padding-bottom: 2px; }
   .skins { margin-left: 0; }
-  .files { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .files { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); min-height: 450px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
+  /* Play motion asks for the background back. */
+  :root[data-motion="play"] .sticker { animation-duration: 6s !important; animation-iteration-count: infinite !important; }
+  :root[data-motion="play"] .blobs i { animation-duration: 22s !important; animation-iteration-count: infinite !important; }
 }
 </style>
-<script>try { var l = localStorage.getItem("circularity-style-pick"); document.documentElement.dataset.skin = ["riso","ink","neon","aqua","ascii","pixel","glass","win95","blueprint","news"].indexOf(l) >= 0 ? l : (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"); } catch (e) { document.documentElement.dataset.skin = matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"; }</script>
+<script>try { var l = localStorage.getItem("circularity-style-pick"); document.documentElement.dataset.skin = ["riso","ink","neon","aqua","ascii","pixel","glass","win95","blueprint","news"].indexOf(l) >= 0 ? l : (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"); } catch (e) { document.documentElement.dataset.skin = matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"; }
+(function (d) {
+  var m = null; try { m = localStorage.getItem("circularity-motion"); } catch (e) {}
+  d.motion = m === "paused" || (m !== "play" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "paused" : "play";
+  if (/Windows NT/.test(navigator.userAgent)) d.os = "windows";
+})(document.documentElement.dataset);</script>
 <script>/* Sections that moved to their own pages: old links still work. */
 (function () {
   var moved = { "#features": "/features#features", "#wheels": "/features#wheels", "#ways": "/features#ways", "#orbit": "/features", "#new": "/features", "#theme": "/customize#theme", "#skins": "/customize#skins", "#changelog": "/changelog", "#uses": "#converts" };
@@ -734,8 +763,13 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       <div class="cta-row">
         <a class="btn primary dl" href="#install">Download for Mac</a>
         <a class="btn" href="#cs">Try it in your browser</a>
+        <p class="other-os">On Windows? Try <a href="https://github.com/AtharvGogia/Circularity-for-Windows">Circularity for Windows</a>, a separate app by Atharv Gogia</p>
       </div>
       <p class="req">Free · macOS 13+ · Apple silicon and Intel<span id="dmgSize"> · 4.6 MB download</span></p>
+      <button class="pill motion-btn" id="motionBtn" type="button">
+        <span class="to-pause"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>Pause motion</span>
+        <span class="to-play"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.500 1l8 5-8 5z"/></svg>Play motion</span>
+      </button>
     </div>
     <figure class="hero-wheel">
       <img src="assets/wheel-halo-hero.webp" width="900" height="900" fetchpriority="high"
@@ -771,9 +805,8 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
         <input id="cmdInput" autocomplete="off" spellcheck="false" placeholder="try: webp · 50kb · 800w · pdf · tiff">
       </label>
       <div class="cmd-hint" id="cmdHint">Runs on the selected file. Press ↩.</div>
-      <div class="files" id="files">
-        <div class="drop-note" id="dropNote">Drop your own picture here, or <button class="link-btn" id="pickBtn" type="button">choose one</button>. It never leaves your browser.<input type="file" id="fileInput" accept="image/*" hidden></div>
-      </div>
+      <div class="files" id="files"></div>
+      <div class="drop-note" id="dropNote">Drop your own picture here, or <button class="link-btn" id="pickBtn" type="button">choose one</button>. It never leaves your browser.<input type="file" id="fileInput" accept="image/*" hidden></div>
       <div class="stats" aria-live="polite"><span>converted <b id="statCount">0</b></span><span>saved <b id="statSaved">0 KB</b></span><span id="statHint">click a file to open the wheel without dragging</span></div>
     </div>
     </div>
@@ -1110,9 +1143,15 @@ function renderFile(f) {
     const pct = Math.round((f.bytes / f.from.bytes - 1) * 100);
     delta = pct <= 0 ? ` <span class="down">${pct}%</span>` : ` <span class="up">+${pct}%</span>`;
   }
-  el.innerHTML = `<span class="thumb">${thumb}</span><span class="fname" title="${f.name}">${middleTruncate(f.name, 30)}</span><span class="fsize">${fmtBytes(f.bytes)}${delta}</span>`;
+  el.innerHTML = `<span class="thumb">${thumb}</span><span class="fname" id="name-${f.id}" title="${f.name}">${middleTruncate(f.name, 30)}</span><span class="fsize">${fmtBytes(f.bytes)}${delta}</span>`;
   el.setAttribute("aria-describedby", "fileHelp");
-  $("#files").insertBefore(el, $("#dropNote"));
+  let cell = el;
+  if (f.from) { // made here: Save sits right under it
+    const save = saveButton(f); save.classList.add("primary", "save"); save.id = `save-${f.id}`;
+    save.setAttribute("aria-labelledby", `save-${f.id} name-${f.id}`); // "Save a copy Kitty.jpg", also after a rename
+    cell = document.createElement("div"); cell.className = "made"; cell.append(el, save);
+  }
+  $("#files").append(cell);
   el.addEventListener("pointerdown", (e) => startPress(e, f, el));
   el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(f); if (f.kind !== "image") { preview(f); return; } const r = el.getBoundingClientRect(); openWheel(f, r.left + r.width / 2, r.top + r.height / 2, "click"); } });
 }
@@ -1222,6 +1261,10 @@ Object.assign(ACTIONS, {
 
 function appOnly(title, text) {
   openModal(`${title} · in the app`, (body) => { const p = document.createElement("p"); p.className = "modal-note"; p.textContent = text; body.append(p); });
+}
+function saveButton(f) {
+  const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Save a copy"; b.addEventListener("click", () => downloadFile(f));
+  return b;
 }
 function downloadFile(f) {
   const a = document.createElement("a"); a.href = f.url; a.download = f.name; document.body.append(a); a.click(); a.remove();
@@ -1565,6 +1608,7 @@ async function runAction(f, key, extra) {
     const change = Math.round((out.bytes / f.bytes - 1) * 100);
     toast(`${out.name} · ${fmtBytes(out.bytes)} (${change > 0 ? "+" : ""}${change}%)${r.note ? " · " + r.note : ""}`);
     select(out);
+    $(`#save-${out.id}`).parentElement.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); // only moves when it's off screen
   } catch (err) { if (err !== CANCELLED) toast(err.message || "That didn't work"); sfx.cancel(); }
 }
 
@@ -1573,8 +1617,7 @@ function preview(f) {
   openModal(`${f.name} · ${fmtBytes(f.bytes)}${f.w ? ` · ${f.w} × ${f.h}` : ""}`, (body) => {
     if (f.kind !== "image" && f.kind !== "pdf") {
       const p = document.createElement("p"); p.className = "modal-note"; p.textContent = `A real ${ext(f.name).toUpperCase() || "file"}, made in your browser. In the app it lands next to the original.`;
-      const b = document.createElement("button"); b.className = "btn"; b.type = "button"; b.textContent = "Save a copy"; b.addEventListener("click", () => downloadFile(f));
-      body.append(p, b); return;
+      body.append(p, saveButton(f)); return;
     }
     const img = document.createElement("img"); img.src = f.kind === "pdf" ? f.preview : (f.look || f.url); img.alt = f.name; body.append(img);
     if (f.kind === "pdf") { const p = document.createElement("p"); p.className = "modal-note"; p.textContent = `A real ${f.pages > 1 ? `${f.pages}-page` : "one-page"} PDF, made in your browser. The app saves it next to the original.`; body.append(p); }
@@ -1636,7 +1679,7 @@ function openWheel(f, x, y, mode, kind = "convert") {
   Object.assign(disc.style, { width: d + "px", height: d + "px", left: (size - d) / 2 + "px", top: (size - d) / 2 + "px" });
   const dpr = Math.min(2, devicePixelRatio || 1);
   wc.width = Math.round(size * dpr); wc.height = Math.round(size * dpr);
-  W.open = true;
+  W.open = true; W.pressed = false;
   wheelEl.classList.toggle("click", mode === "click");
   drawWheel();
   if (mode === "click") announce(`${kind === "convert" ? "Convert" : kind === "tools" ? "Tools" : "Actions"} wheel open for ${f.name}. Arrow keys choose, Return runs, Shift, Command or Control switch wheels, Escape cancels.`);
@@ -2019,8 +2062,10 @@ function cleanupDrag(keepGhost) {
 }
 
 // Click mode: click a segment, or anywhere outside to cancel.
+// On a touch screen the tap that opens the wheel also clicks it, so a click only counts if it was pressed there.
+wheelEl.addEventListener("pointerdown", () => { W.pressed = true; });
 wheelEl.addEventListener("click", (e) => {
-  if (W.mode !== "click") return;
+  if (W.mode !== "click" || !W.pressed) return;
   const h = hitTest(e.clientX, e.clientY), key = keyFor(h);
   if (h.t === "guide") { switchWheel(h.kind); return; }
   if (key === "more") { W.fanOpen = true; drawWheel(); return; }
@@ -2269,11 +2314,13 @@ $$(".dl").forEach((dl) => {
   const mouse = { x: -9999, y: -9999 }, target = { x: -9999, y: -9999 };
   const ripples = [];
   const active = () => ["riso", "ink", "neon"].includes(root.dataset.skin || "riso");
+  const still = () => root.dataset.motion === "paused"; // Pause motion, or a system that asks for less of it
   const rgb = (name, fallback) => (css(name) || fallback).split(",").map((v) => parseFloat(v));
 
   function size() {
     dpr = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    if (still()) { ripples.length = 0; mouse.x = mouse.y = target.x = target.y = -9999; } // flat
     draw(performance.now());
   }
 
@@ -2338,21 +2385,21 @@ $$(".dl").forEach((dl) => {
   }
 
   function loop(now) {
-    raf = 0;
+    raf = 0; if (still()) return;
     mouse.x += (target.x - mouse.x) * LERP; mouse.y += (target.y - mouse.y) * LERP;
     draw(now);
     const settling = Math.hypot(target.x - mouse.x, target.y - mouse.y) > 0.4;
     if (!document.hidden && active() && (settling || ripples.length || now - lastMove < 400)) raf = requestAnimationFrame(loop);
   }
-  const wake = () => { if (!raf && !reduceMotion) raf = requestAnimationFrame(loop); };
+  const wake = () => { if (!raf && !still()) raf = requestAnimationFrame(loop); };
 
   addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || still()) return;
     if (target.x === -9999) { mouse.x = e.clientX; mouse.y = e.clientY; }
     target.x = e.clientX; target.y = e.clientY; lastMove = performance.now(); wake();
   }, { passive: true });
   addEventListener("pointerdown", (e) => {
-    if (reduceMotion || !active()) return;
+    if (still() || !active()) return;
     ripples.push({ x: e.clientX, y: e.clientY, radius: 0, opacity: 1, born: performance.now() });
     if (ripples.length > 6) ripples.shift();
     wake();
@@ -2365,6 +2412,22 @@ $$(".dl").forEach((dl) => {
 })();
 // Redraw (or clear) the grid when the style changes.
 const kgridRedraw = () => dispatchEvent(new Event("resize"));
+
+// ---------- Pause motion / Play motion ----------
+// The head has already set data-motion, so nothing moves and then stops. It lives on <html>, so it works without storage too.
+(() => {
+  const less = matchMedia("(prefers-reduced-motion: reduce)");
+  const set = (motion) => { root.dataset.motion = motion; kgridRedraw(); };
+  $("#motionBtn").addEventListener("click", () => {
+    const pause = root.dataset.motion !== "paused";
+    $(".hero-wheel img").style.animation = "none"; // it has spun in; Play shouldn't do that again
+    set(pause ? "paused" : "play");
+    // "play" is only worth remembering against a system that asks for less motion.
+    store.set("circularity-motion", pause ? "paused" : less.matches ? "play" : "");
+    announce(pause ? "Background motion paused" : "Background motion playing");
+  });
+  less.addEventListener?.("change", (e) => { if (e.matches) set("paused"); });
+})();
 
 // ---------- Container scroll: tilt 20° → 0°, scale 1.05 → 1 (0.94 → 1 on phones), title rises ----------
 (() => {

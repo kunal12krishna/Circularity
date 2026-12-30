@@ -241,6 +241,17 @@ p, li, figcaption { text-wrap: pretty; }
 .announce .tag { border-radius: 999px; }
 .hero .lede { font-size: clamp(18px, 1.7vw, 21px); max-width: 40ch; margin: 0; }
 .req { color: var(--muted); font-size: 14px; margin-top: -8px; }
+/* Only for visitors on Windows; the script in the head sets data-os before anything is drawn. */
+.hero .other-os { display: none; flex-basis: 100%; margin-top: 4px; font-size: 16px; }
+:root[data-os="windows"] .hero .other-os { display: block; }
+.hero .other-os a { font-weight: 600; }
+@media (max-width: 430px) { :root[data-os="windows"] .hero .cta-row .btn:not(.dl) { order: 1; } } /* stacked buttons: still right under Download */
+/* Pause motion: the endless loops stop where they are. The grid behind the page checks data-motion itself. */
+.motion-btn { display: inline-grid; margin-top: -6px; letter-spacing: 0; text-transform: none; }
+.motion-btn span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 7px; } /* both labels take the room, so the button never changes size */
+:root[data-motion="paused"] .motion-btn .to-pause, :root:not([data-motion="paused"]) .motion-btn .to-play { visibility: hidden; }
+:root[data-motion="paused"] :is(.blobs i, .sticker, .stage .st-cursor, .stage .st-file.ghost, .stage .st-key kbd, .keys kbd) { animation-play-state: paused; }
+:root[data-motion="paused"] .hero-wheel img { animation: none; }
 .demo-wrap { padding-bottom: 12px; }
 /* Container scroll: the demo tips back in its bezel and straightens as you scroll to it */
 .cs { padding-block: clamp(24px, 6vw, 72px) 12px; overflow-x: clip; }
@@ -297,7 +308,7 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 .cmd:focus-within { border-color: var(--accent-text, var(--accent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
 .cmd-hint { margin: -4px 14px 0; min-height: 20px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 :root[data-skin="pixel"] .cmd-hint { font-size: 16px; }
-.files { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 8px; padding: 14px 14px 18px; min-height: 300px; align-content: start; }
+.files { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 8px; padding: 14px 14px 10px; min-height: 250px; align-content: start; align-items: start; } /* room for the next files, so a result moves nothing */
 .file { display: grid; justify-items: center; gap: 6px; padding: 10px 6px 8px; border-radius: 12px; border: 1px solid transparent; background: transparent; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; text-align: center; animation: pop .35s cubic-bezier(.2,1.4,.4,1) both; }
 .file:hover, .file.selected { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
 :root[data-skin="pixel"] .file, :root[data-skin="ascii"] .file { border-radius: 0; }
@@ -311,19 +322,27 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .thumb .doc { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent-text, var(--accent)); }
 .badge { position: absolute; bottom: 4px; right: 4px; font-family: var(--mono); font-size: 9px; padding: 1px 4px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
+/* A file made here, with its Save button under it */
+.made { display: grid; justify-items: center; gap: 6px; padding-bottom: 6px; scroll-margin-block: 80px;
+  align-self: stretch; grid-template-rows: minmax(167px, 1fr) auto; } /* room for a three-line name, so the Save buttons in a row line up and stay put */
+.made .file { width: 100%; height: 100%; align-content: start; }
+.files .made .btn.save { padding: 6px 10px; font-size: 13px; line-height: 1.4; white-space: nowrap; }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .made .btn.save { box-shadow: 2px 2px 0 var(--offset); }
+@media (pointer: coarse) { .files .made .btn.save, .motion-btn { min-height: 44px; } .motion-btn { align-items: center; } }
 .fname { font-size: 12px; line-height: 1.25; max-width: 104px; overflow-wrap: anywhere; }
 :root[data-skin="pixel"] .fname { font-size: 16px; }
 .fsize { font-family: var(--mono); font-size: 11px; color: var(--muted); }
 :root[data-skin="pixel"] .fsize { font-size: 15px; }
 .fsize .down { color: var(--accent-text, var(--accent)); }
 .fsize .up { color: var(--danger); }
-.drop-note { grid-column: 1 / -1; display: block; line-height: 1.6; text-wrap: balance; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
+.drop-note { margin: 0 14px 18px; display: block; line-height: 1.6; text-wrap: balance; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
 :root[data-skin="pixel"] .drop-note, :root[data-skin="ascii"] .drop-note { border-radius: 0; }
 :root[data-skin="pixel"] .drop-note { font-size: 17px; }
 .desk.dropping .drop-note { border-color: var(--accent); color: var(--fg); background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .link-btn { background: none; border: 0; color: var(--accent-text, var(--accent)); cursor: pointer; text-decoration: underline; padding: 0; }
 .stats { display: flex; gap: 16px; font-family: var(--mono); font-size: 12px; color: var(--muted); padding: 0 14px 12px; flex-wrap: wrap; }
 .stats b { color: var(--fg); }
+#statSaved { display: inline-block; min-width: 7ch; }
 :root[data-skin="pixel"] .stats { font-size: 16px; }
 
 /* Wheel overlay, ghost, hint */
@@ -667,6 +686,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 /* @page-css: styles of the page being built go here, before the breakpoints */
 @media (max-width: 960px) {
   .windows { grid-template-columns: minmax(0, 1fr); }
+  .files { min-height: 480px; }
   .status .clock { display: none; }
   .story-grid, .ex-panel { grid-template-columns: minmax(0, 1fr); }
   .story-stage { height: 300px; z-index: 2; }
@@ -694,6 +714,7 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 }
 @media (max-width: 560px) {
   .st-file.result { left: 46%; }
+  .files .made .btn.save { width: 100%; justify-content: center; padding-inline: 4px; }
   .grid4, .skin-cards, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3 { grid-template-columns: minmax(0, 1fr); }
   .jobs, .all-body dl, .trust { grid-template-columns: minmax(0, 1fr); }
@@ -702,16 +723,24 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
   .stickers { display: none; }
   .skins { overflow-x: auto; flex-wrap: nowrap; max-width: 100%; padding-bottom: 2px; }
   .skins { margin-left: 0; }
-  .files { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+  .files { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); min-height: 450px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   html { scroll-behavior: auto; }
+  /* Play motion asks for the background back. */
+  :root[data-motion="play"] .sticker { animation-duration: 6s !important; animation-iteration-count: infinite !important; }
+  :root[data-motion="play"] .blobs i { animation-duration: 22s !important; animation-iteration-count: infinite !important; }
 }
 </style>
 </head>
 <body>
-<script>try { var l = localStorage.getItem("circularity-style-pick"); document.documentElement.dataset.skin = ["riso","ink","neon","aqua","ascii","pixel","glass","win95","blueprint","news"].indexOf(l) >= 0 ? l : (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"); } catch (e) { document.documentElement.dataset.skin = matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"; }</script>
+<script>try { var l = localStorage.getItem("circularity-style-pick"); document.documentElement.dataset.skin = ["riso","ink","neon","aqua","ascii","pixel","glass","win95","blueprint","news"].indexOf(l) >= 0 ? l : (matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"); } catch (e) { document.documentElement.dataset.skin = matchMedia("(prefers-color-scheme: dark)").matches ? "ink" : "riso"; }
+(function (d) {
+  var m = null; try { m = localStorage.getItem("circularity-motion"); } catch (e) {}
+  d.motion = m === "paused" || (m !== "play" && matchMedia("(prefers-reduced-motion: reduce)").matches) ? "paused" : "play";
+  if (/Windows NT/.test(navigator.userAgent)) d.os = "windows";
+})(document.documentElement.dataset);</script>
 <a class="skip" href="#top">Skip to the content</a>
 <canvas id="kgrid" aria-hidden="true"></canvas>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -1005,11 +1034,13 @@ $$(".dl").forEach((dl) => {
   const mouse = { x: -9999, y: -9999 }, target = { x: -9999, y: -9999 };
   const ripples = [];
   const active = () => ["riso", "ink", "neon"].includes(root.dataset.skin || "riso");
+  const still = () => root.dataset.motion === "paused"; // Pause motion, or a system that asks for less of it
   const rgb = (name, fallback) => (css(name) || fallback).split(",").map((v) => parseFloat(v));
 
   function size() {
     dpr = Math.min(1.5, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    if (still()) { ripples.length = 0; mouse.x = mouse.y = target.x = target.y = -9999; } // flat
     draw(performance.now());
   }
 
@@ -1074,21 +1105,21 @@ $$(".dl").forEach((dl) => {
   }
 
   function loop(now) {
-    raf = 0;
+    raf = 0; if (still()) return;
     mouse.x += (target.x - mouse.x) * LERP; mouse.y += (target.y - mouse.y) * LERP;
     draw(now);
     const settling = Math.hypot(target.x - mouse.x, target.y - mouse.y) > 0.4;
     if (!document.hidden && active() && (settling || ripples.length || now - lastMove < 400)) raf = requestAnimationFrame(loop);
   }
-  const wake = () => { if (!raf && !reduceMotion) raf = requestAnimationFrame(loop); };
+  const wake = () => { if (!raf && !still()) raf = requestAnimationFrame(loop); };
 
   addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || still()) return;
     if (target.x === -9999) { mouse.x = e.clientX; mouse.y = e.clientY; }
     target.x = e.clientX; target.y = e.clientY; lastMove = performance.now(); wake();
   }, { passive: true });
   addEventListener("pointerdown", (e) => {
-    if (reduceMotion || !active()) return;
+    if (still() || !active()) return;
     ripples.push({ x: e.clientX, y: e.clientY, radius: 0, opacity: 1, born: performance.now() });
     if (ripples.length > 6) ripples.shift();
     wake();
