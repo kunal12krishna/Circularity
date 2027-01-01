@@ -290,6 +290,23 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 :root[data-skin="pixel"] .cmd input { font-size: 19px; }
 .cmd .k { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .cmd:focus-within { border-color: var(--accent-text, var(--accent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+/* "Make it smaller than 100 KB": 16px text, so phones don't zoom in on it */
+.size-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: fit-content; max-width: calc(100% - 24px); margin: 0 12px 14px; }
+.size-box > label { font-weight: 600; font-size: 15px; }
+.size-row { display: inline-flex; gap: 8px; min-width: 0; }
+#sizeInput { width: 92px; min-width: 0; height: 40px; padding: 0 12px; border: 1.5px solid var(--fg); border-radius: 10px; background: var(--bg2); font: 600 16px var(--mono); }
+#sizeInput[aria-invalid="true"] { border-color: var(--danger); }
+.units { display: inline-flex; flex: none; height: 40px; border: 1.5px solid var(--fg); border-radius: 10px; overflow: hidden; }
+.units label { display: grid; cursor: pointer; position: relative; }
+.units input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.units span { display: grid; place-items: center; padding: 0 12px; font: 600 13px var(--mono); }
+.units input:checked + span { background: var(--fg); color: var(--bg); }
+.units input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -4px; }
+.desk .size-box .btn { height: 40px; padding-block: 0; }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .size-box .btn { box-shadow: 2px 2px 0 var(--offset); }
+:root:is([data-skin="pixel"], [data-skin="ascii"], [data-skin="win95"], [data-skin="news"]) :is(#sizeInput, .units) { border-radius: 0; }
+@media (pointer: coarse) { .cmd input { font-size: 16px; } #sizeInput, .units, .desk .size-box .btn { height: 44px; } }
+.cmd-hint.say { color: var(--fg); font-weight: 700; }
 .cmd-hint { margin: -4px 14px 0; min-height: 20px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 :root[data-skin="pixel"] .cmd-hint { font-size: 16px; }
 .files { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 8px; padding: 14px 14px 10px; min-height: 250px; align-content: start; align-items: start; } /* room for the next files, so a result moves nothing */
@@ -319,6 +336,7 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 :root[data-skin="pixel"] .fsize { font-size: 15px; }
 .fsize .down { color: var(--accent-text, var(--accent)); }
 .fsize .up { color: var(--danger); }
+.fsize > span { white-space: nowrap; }
 .drop-note { margin: 0 14px 18px; display: block; line-height: 1.6; text-wrap: balance; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
 :root[data-skin="pixel"] .drop-note, :root[data-skin="ascii"] .drop-note { border-radius: 0; }
 :root[data-skin="pixel"] .drop-note { font-size: 17px; }
@@ -690,6 +708,9 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 }
 @media (max-width: 560px) {
   .st-file.result { left: 46%; }
+  .cmd-hint { min-height: 38px; } /* two lines, so a longer message moves nothing */
+  .size-row { width: 100%; } .size-box { width: auto; } #sizeInput { flex: 1; }
+  .made { grid-template-rows: minmax(184px, 1fr) auto; } /* "1.4 MB → 98 KB" takes two lines here */
   .files .made .btn.save { width: 100%; justify-content: center; padding-inline: 4px; }
   .grid4, .skin-cards, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3 { grid-template-columns: minmax(0, 1fr); }
@@ -802,9 +823,17 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
       </div>
       <label class="cmd" for="cmdInput">
         <span class="k">⌘K</span>
-        <input id="cmdInput" autocomplete="off" spellcheck="false" placeholder="try: webp · 50kb · 800w · pdf · tiff">
+        <input id="cmdInput" autocomplete="off" spellcheck="false" placeholder="try: 100kb · webp · 800w · pdf">
       </label>
-      <div class="cmd-hint" id="cmdHint">Runs on the selected file. Press ↩.</div>
+      <form class="size-box" id="sizeBox" novalidate>
+        <label for="sizeInput">Make it smaller than</label>
+        <span class="size-row">
+          <input id="sizeInput" type="text" inputmode="decimal" enterkeyhint="go" autocomplete="off" spellcheck="false" value="100" aria-describedby="cmdHint">
+          <span class="units" role="radiogroup" aria-label="Unit"><label><input type="radio" name="unit" value="KB" checked><span>KB</span></label><label><input type="radio" name="unit" value="MB"><span>MB</span></label></span>
+          <button class="btn primary" type="submit">Shrink</button>
+        </span>
+      </form>
+      <div class="cmd-hint" id="cmdHint">Pick a picture, then type a size or a format.</div>
       <div class="files" id="files"></div>
       <div class="drop-note" id="dropNote">Drop your own picture here, or <button class="link-btn" id="pickBtn" type="button">choose one</button>. It never leaves your browser.<input type="file" id="fileInput" accept="image/*" hidden></div>
       <div class="stats" aria-live="polite"><span>converted <b id="statCount">0</b></span><span>saved <b id="statSaved">0 KB</b></span><span id="statHint">click a file to open the wheel without dragging</span></div>
@@ -1113,13 +1142,13 @@ function drawKitty() {
   noise(x, w, h, 7); return c;
 }
 
-async function addFile({ name, blob, kind = "image", from = null, w = 0, h = 0, preview = null, look = null, pages = 0 }) {
+async function addFile({ name, blob, kind = "image", from = null, w = 0, h = 0, preview = null, look = null, pages = 0, before = 0 }) {
   const url = URL.createObjectURL(blob);
   let img = null;
   // `look`: a PNG stand-in for formats a browser can't show (TIFF in most), so the file still has a thumbnail.
   if (kind === "image") { try { img = await loadImage(url); } catch { img = look ? await loadImage(look).catch(() => null) : null; }
     if (!img) { toast("That file isn't a picture this browser can read."); return null; } w = img.naturalWidth; h = img.naturalHeight; }
-  const file = { id: nextId++, name, blob, url, img, kind, bytes: blob.size, from, w, h, preview, look, pages };
+  const file = { id: nextId++, name, blob, url, img, kind, bytes: blob.size, from, w, h, preview, look, pages, before };
   files.push(file);
   renderFile(file);
   onFilesChanged();
@@ -1138,12 +1167,13 @@ function renderFile(f) {
   const el = document.createElement("button");
   el.type = "button"; el.className = "file"; el.dataset.id = f.id;
   const thumb = f.kind === "image" ? `<img src="${f.look || f.url}" alt="">` : f.kind === "pdf" ? `<img src="${f.preview}" alt=""><span class="badge">PDF</span>` : `<span class="doc">${ext(f.name).toUpperCase() || "FILE"}</span>`;
-  let delta = "";
-  if (f.from) {
+  let delta = "", before = "";
+  if (f.before) { before = `<span>${fmtBytes(f.before)} →</span> `; } // made to a size: what it was, and what it is
+  else if (f.from) {
     const pct = Math.round((f.bytes / f.from.bytes - 1) * 100);
     delta = pct <= 0 ? ` <span class="down">${pct}%</span>` : ` <span class="up">+${pct}%</span>`;
   }
-  el.innerHTML = `<span class="thumb">${thumb}</span><span class="fname" id="name-${f.id}" title="${f.name}">${middleTruncate(f.name, 30)}</span><span class="fsize">${fmtBytes(f.bytes)}${delta}</span>`;
+  el.innerHTML = `<span class="thumb">${thumb}</span><span class="fname" id="name-${f.id}" title="${f.name}">${middleTruncate(f.name, 30)}</span><span class="fsize">${before}<span${before ? ' class="down"' : ""}>${fmtBytes(f.bytes)}</span>${delta}</span>`;
   el.setAttribute("aria-describedby", "fileHelp");
   let cell = el;
   if (f.from) { // made here: Save sits right under it
@@ -1158,6 +1188,7 @@ function renderFile(f) {
 function select(f) {
   selected = f;
   $$(".file").forEach((el) => el.classList.toggle("selected", Number(el.dataset.id) === f.id));
+  showHint();
 }
 
 // Your own pictures: drop or choose. Nothing is uploaded.
@@ -1465,17 +1496,17 @@ function cropDialog(f) {
 // Compress under a byte target: quality search, then shrink if needed (like the app).
 async function compressUnder(f, target) {
   let canvas = opaqueCanvas(f);
-  for (let step = 0; step < 8; step++) {
+  for (let step = 0; step < 12; step++) {
     let lo = 0.3, hi = 0.95, best = null;
-    const top = await toBlob(canvas, "image/jpeg", hi); if (top.size <= target) best = top;
-    else { for (let i = 0; i < 6; i++) { const mid = (lo + hi) / 2, b = await toBlob(canvas, "image/jpeg", mid); if (b.size <= target) { best = b; lo = mid; } else hi = mid; } }
-    if (best) return { blob: best, name: `${base(f.name)} (compressed).jpg`, note: step ? `shrunk to ${canvas.width} × ${canvas.height} to fit` : "" };
+    const top = await toBlob(canvas, "image/jpeg", hi); if (top.size < target) best = top;
+    else { for (let i = 0; i < 6; i++) { const mid = (lo + hi) / 2, b = await toBlob(canvas, "image/jpeg", mid); if (b.size < target) { best = b; lo = mid; } else hi = mid; } }
+    if (best) return { blob: best, name: `${base(f.name)} (compressed).jpg`, note: step ? `shrunk to ${canvas.width} × ${canvas.height} to fit` : scaledNote(f, canvas) };
     const floor = await toBlob(canvas, "image/jpeg", 0.3);
     const k = Math.min(0.85, Math.max(0.2, Math.sqrt(target / floor.size) * 0.92));
     const n = makeCanvas(Math.max(8, Math.round(canvas.width * k)), Math.max(8, Math.round(canvas.height * k)));
     n.getContext("2d").drawImage(canvas, 0, 0, n.width, n.height); canvas = n;
   }
-  throw new Error(`Couldn't get under ${fmtBytes(target)}`);
+  throw new Error("Couldn't get it that small. Try a bigger size.");
 }
 
 // Make it fit: pick a limit, get the smallest change that's under it.
@@ -1599,7 +1630,7 @@ async function runAction(f, key, extra) {
     const r = extra ? await extra() : await a.run(f);
     if (!r) return; // Cut out shows the app's result instead of making a file here
     const look = r.look ? URL.createObjectURL(await toBlob(r.look, "image/png")) : null;
-    const out = await addFile({ name: uniqueName(r.name), blob: r.blob, kind: r.kind || "image", from: f, preview: r.preview, look, pages: r.pages });
+    const out = await addFile({ name: uniqueName(r.name), blob: r.blob, kind: r.kind || "image", from: f, preview: r.preview, look, pages: r.pages, before: r.before });
     if (!out) return;
     converted++; if (out.bytes < f.bytes) saved += f.bytes - out.bytes;
     $("#statCount").textContent = converted; $("#statSaved").textContent = fmtBytes(saved);
@@ -1607,7 +1638,7 @@ async function runAction(f, key, extra) {
     sfx.drop();
     const change = Math.round((out.bytes / f.bytes - 1) * 100);
     toast(`${out.name} · ${fmtBytes(out.bytes)} (${change > 0 ? "+" : ""}${change}%)${r.note ? " · " + r.note : ""}`);
-    select(out);
+    if (!r.before && (selected === f || !selected)) select(out); // not if they've picked another since; a shrunk picture stays picked, to try another size
     $(`#save-${out.id}`).parentElement.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); // only moves when it's off screen
   } catch (err) { if (err !== CANCELLED) toast(err.message || "That didn't work"); sfx.cancel(); }
 }
@@ -1673,7 +1704,17 @@ function openWheel(f, x, y, mode, kind = "convert") {
   W.cx = mode === "click" ? Math.min(Math.max(x, half), innerWidth - half) : x;
   W.cy = mode === "click" ? Math.min(Math.max(y, half), innerHeight - half) : y;
   W.flipped = W.cy + (G.fanR + 30) * W.scale > innerHeight;
+  W.aside = null;
+  if (mode === "click") { // it leaves the size box in view: a little lower than the picture, or to the right of the box when there's no room below
+    const box = $("#sizeBox").getBoundingClientRect(), s = W.scale, side = G.ring / 2 * s, up = (flip) => (flip ? 180 : 216) * s; // to the top of the ring, or of the keys above it
+    if (box.top > 0 && W.cx - side < box.right && W.cx + side > box.left && W.cy > box.top && W.cy - up(W.flipped) < box.bottom) {
+      const flip = [false, true].find((f) => box.bottom + up(f) + (f ? 216 : G.fanR + 30) * s <= innerHeight), cx = box.right + 216 * s;
+      if (flip !== undefined) { W.cy = box.bottom + up(flip); W.flipped = flip; W.aside = "below"; }
+      else if (cx + half <= innerWidth) { W.cx = cx; W.aside = "right"; }
+    }
+  }
   const size = G.size * W.scale;
+  wheelEl.style.transformOrigin = W.aside ? `${size / 2 + x - W.cx}px ${size / 2 + y - W.cy}px` : ""; // still grows out of the picture
   Object.assign(wheelEl.style, { width: size + "px", height: size + "px", left: W.cx - size / 2 + "px", top: W.cy - size / 2 + "px" });
   const d = (G.rout + G.bulge + 14) * 2 * W.scale;
   Object.assign(disc.style, { width: d + "px", height: d + "px", left: (size - d) / 2 + "px", top: (size - d) / 2 + "px" });
@@ -1780,6 +1821,9 @@ function drawWheel() {
   paintWheel(ctx, c, wheelStyle());
   ctx.setTransform(dpr * W.scale, 0, 0, dpr * W.scale, 0, 0);
   drawGuide(ctx, c, wheelStyle());
+  // Moved aside, the clear strip next to the size box is cut off, so a click there reaches the box.
+  const cut = (c - (W.flipped ? 180 : 214)) * W.scale, fanUp = W.flipped && W.fanOpen;
+  wheelEl.style.clipPath = W.aside === "right" ? `inset(0 0 0 ${(c - 214) * W.scale}px)` : W.aside && !fanUp ? `inset(${cut}px 0 0)` : "";
 }
 function wheelStyle() {
   return {
@@ -2009,6 +2053,7 @@ function startPress(e, f, el) {
   if (e.button !== 0) return;
   e.preventDefault();
   Object.assign(D, { active: true, f, el, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, moved: false, shake: [], pointerId: e.pointerId });
+  if (document.activeElement?.matches("#cmdInput, #sizeInput")) document.activeElement.blur(); // puts a phone's keyboard away; what was typed stays
   select(f);
   try { el.setPointerCapture(e.pointerId); } catch {}
 }
@@ -2065,7 +2110,7 @@ function cleanupDrag(keepGhost) {
 // On a touch screen the tap that opens the wheel also clicks it, so a click only counts if it was pressed there.
 wheelEl.addEventListener("pointerdown", () => { W.pressed = true; });
 wheelEl.addEventListener("click", (e) => {
-  if (W.mode !== "click" || !W.pressed) return;
+  if (W.mode !== "click" || !W.pressed || (W.aside && e.detail > 1)) return; // moved aside, a double-click on the picture would land on a button
   const h = hitTest(e.clientX, e.clientY), key = keyFor(h);
   if (h.t === "guide") { switchWheel(h.kind); return; }
   if (key === "more") { W.fanOpen = true; drawWheel(); return; }
@@ -2094,11 +2139,43 @@ $("#files").addEventListener("dblclick", (e) => { const el = e.target.closest(".
 
 // ---------- ⌘K ----------
 const cmdInput = $("#cmdInput"), cmdHint = $("#cmdHint");
+// The line under both boxes: what's picked, what ↩ will do, or what went wrong.
+function showHint(msg = "") {
+  const c = parseCommand(cmdInput.value), who = selected ? middleTruncate(selected.name, 28) : "";
+  cmdHint.classList.toggle("say", !!msg);
+  cmdHint.textContent = msg || (cmdInput.value ? (c ? `↩ ${c.title}${who && c.key !== "combine" ? ` · ${who}` : ""}` : "Try 100kb, webp, 800w, pdf or tiff")
+    : who ? `Picked: ${who} · ${fmtBytes(selected.bytes)}` : "Pick a picture, then type a size or a format.");
+}
+const say = (msg) => { showHint(msg); announce(msg); };
+// The picked picture, or null after saying why not. Never a guess: nothing is changed unless someone picked it.
+function picked() {
+  if (selected?.kind === "image") return selected;
+  say(selected ? `Click a picture first. ${middleTruncate(selected.name, 28)} isn't one.` : "Click a picture first"); return null;
+}
+// "100", "1.5 MB", "50kb" or "1,5 mb" → bytes and how to say it; null when it isn't a size.
+function parseSize(text, unit = "") {
+  const m = /^(\d+\.?\d*|\.\d+)\s*(kb?|mb?)?$/i.exec(text.trim().replace(/,(?=\d{3}(?!\d))/g, "").replace(",", "."));
+  const n = m ? parseFloat(m[1]) : 0, u = m && (m[2] || unit)[0]?.toUpperCase();
+  return n > 0 && u ? { n, unit: u + "B", bytes: n * (u === "M" ? 1e6 : 1e3), label: `${n} ${u}B` } : null;
+}
+let shrinking = false;
+async function shrink(f, size) {
+  const name = middleTruncate(f.name, 28);
+  if (f.bytes < size.bytes) { say(`${name} is already ${fmtBytes(f.bytes)}, under ${size.label}. No copy made.`); return; }
+  if (shrinking) return; shrinking = true; showHint(`Shrinking ${name}…`);
+  let r = null;
+  await runAction(f, "sqz", async () => {
+    try { r = await compressUnder(f, size.bytes); } catch (err) { say(err.message); throw CANCELLED; }
+    return { ...r, before: f.bytes };
+  });
+  shrinking = false;
+  if (r) showHint(`${name}: ${fmtBytes(f.bytes)} → ${fmtBytes(r.blob.size)}.${r.note ? ` ${r.note[0].toUpperCase()}${r.note.slice(1)}.` : ""}`);
+}
 function parseCommand(q) {
   q = q.trim().toLowerCase().replace(/^</, "").trim();
   if (!q) return null;
-  const size = /^(\d+(?:\.\d+)?)\s*(kb|k|mb|m)$/.exec(q);
-  if (size) { const n = parseFloat(size[1]) * (size[2].startsWith("m") ? 1e6 : 1e3); return { title: `Compress under ${fmtBytes(n)}`, run: (f) => runAction(f, "sqz", () => compressUnder(f, n)) }; }
+  const size = parseSize(q);
+  if (size) return { title: `Make it smaller than ${size.label}`, run: (f) => shrink(f, size) };
   const width = /^(\d{2,5})\s*w$/.exec(q);
   if (width) { const w = parseInt(width[1], 10); return { title: `Resize to ${w} px wide`, run: (f) => runAction(f, "size", async () => {
     const h = Math.round(f.h * w / f.w), c = makeCanvas(w, Math.max(1, h)), x = c.getContext("2d"); const fmt = sameFormat(f);
@@ -2111,16 +2188,33 @@ function parseCommand(q) {
   if (hit) { const key = map[hit]; return { key, title: titles[key] || `Convert to ${ACTIONS[key].label}`, run: (f) => runAction(f, key) }; }
   return null;
 }
-cmdInput.addEventListener("input", () => { const c = parseCommand(cmdInput.value); cmdHint.textContent = cmdInput.value ? (c ? `↩ ${c.title}${selected ? ` · ${middleTruncate(selected.name, 28)}` : ""}` : "Try webp, 50kb, 800w, pdf or tiff") : "Runs on the selected file. Press ↩."; });
+cmdInput.addEventListener("input", () => showHint());
 cmdInput.addEventListener("keydown", (e) => {
   if (e.key !== "Enter") return;
   const c = parseCommand(cmdInput.value);
-  if (!c) { toast("Try webp, 50kb, 800w, pdf or tiff"); return; }
-  const f = selected || files[0]; if (!f) return;
-  // Combine gathers every picture on the desk, so it doesn't care what's selected.
-  if (f.kind !== "image" && c.key !== "combine") { toast(`Pick a picture first: ${f.name} isn't one. (The app crops and converts PDFs too.)`); return; }
-  c.run(f); cmdInput.value = ""; cmdHint.textContent = "Runs on the selected file. Press ↩.";
+  if (!c) { toast("Try 100kb, webp, 800w, pdf or tiff"); return; }
+  // Combine gathers every picture on the desk, so it doesn't care what's picked.
+  const f = c.key === "combine" ? selected || files[0] : picked(); if (!f) return;
+  cmdInput.value = ""; showHint(); c.run(f);
 });
+
+// ---------- Make it smaller than … ----------
+const sizeBox = $("#sizeBox"), sizeInput = $("#sizeInput");
+const sizeUnit = (set) => { if (set) $(`input[value="${set}"]`, sizeBox).checked = true; return $("input:checked", sizeBox).value; };
+sizeInput.addEventListener("focus", () => setTimeout(() => sizeInput.select())); // typing replaces the 100
+sizeInput.addEventListener("input", () => { const u = /[\d.]\s*([km])b?\s*$/i.exec(sizeInput.value); if (u) sizeUnit(u[1].toUpperCase() + "B"); sizeInput.removeAttribute("aria-invalid"); showHint(); });
+const readSize = () => { const s = parseSize(sizeInput.value, sizeUnit()); if (s) { sizeInput.value = s.n; sizeUnit(s.unit); } return s; }; // "50kb" becomes 50 and KB
+sizeInput.addEventListener("change", readSize);
+sizeBox.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const size = readSize();
+  if (!size) { sizeInput.setAttribute("aria-invalid", "true"); sizeInput.focus(); say("Type a size, like 100 KB"); return; }
+  const f = picked(); if (!f) return;
+  if (matchMedia("(pointer: coarse)").matches) sizeInput.blur(); // the keyboard would cover the new file
+  shrink(f, size);
+});
+// Going to either box puts a clicked wheel away.
+for (const box of [cmdInput, sizeBox]) box.addEventListener("focusin", () => { if (W.open && W.mode === "click") closeWheel(); });
 document.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); cmdInput.focus(); } });
 
 // ---------- Format lab ----------
@@ -2262,7 +2356,7 @@ $$(".copy").forEach((b) => { if (b.id === "modalClose") return; b.addEventListen
 }); });
 const touchOnly = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
 if (touchOnly && $("#statHint")) $("#statHint").textContent = "tap a file to open the wheel without dragging";
-if (innerWidth < 600 && $("#cmdInput")) $("#cmdInput").placeholder = "try: webp · 50kb · pdf";
+if (innerWidth < 600 && $("#cmdInput")) $("#cmdInput").placeholder = "try: 100kb · webp · pdf";
 // On a phone or tablet a .dmg is no use: offer to send the page to the Mac instead.
 const sendToMac = touchOnly; // no Mac is touch-only
 // A Download click also shows how to get past macOS's warning. It only watches the click: the link downloads by itself.
@@ -2601,7 +2695,7 @@ async function addSamples() {
   const samples = [["Sunset over the hills.png", drawSunset], ["Screenshot 2026-11-18 at 09.41.png", drawScreenshot], ["Kitty.png", drawKitty]];
   for (const [name, draw] of samples) {
     await new Promise((r) => setTimeout(r));
-    const c = draw(); const blob = await toBlob(c, "image/png"); const f = await addFile({ name, blob }); if (f && !selected) select(f);
+    const c = draw(); const blob = await toBlob(c, "image/png"); await addFile({ name, blob }); // none is picked: typing a size must never change a picture nobody clicked
   }
 }
 {
@@ -2610,6 +2704,6 @@ async function addSamples() {
 }
 document.fonts?.ready.then(() => { drawWheel(); });
 // For the site's automated checks only (?test): reach the demo's state.
-if (/[?&]test\b/.test(location.search)) window.__demo = { W, G, D, files, keyFor, runAction, closeWheel };
+if (/[?&]test\b/.test(location.search)) window.__demo = { W, G, D, files, keyFor, runAction, closeWheel, compressUnder, get selected() { return selected; } };
 })();
 </script>

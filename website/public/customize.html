@@ -306,6 +306,23 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 :root[data-skin="pixel"] .cmd input { font-size: 19px; }
 .cmd .k { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .cmd:focus-within { border-color: var(--accent-text, var(--accent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent); }
+/* "Make it smaller than 100 KB": 16px text, so phones don't zoom in on it */
+.size-box { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; width: fit-content; max-width: calc(100% - 24px); margin: 0 12px 14px; }
+.size-box > label { font-weight: 600; font-size: 15px; }
+.size-row { display: inline-flex; gap: 8px; min-width: 0; }
+#sizeInput { width: 92px; min-width: 0; height: 40px; padding: 0 12px; border: 1.5px solid var(--fg); border-radius: 10px; background: var(--bg2); font: 600 16px var(--mono); }
+#sizeInput[aria-invalid="true"] { border-color: var(--danger); }
+.units { display: inline-flex; flex: none; height: 40px; border: 1.5px solid var(--fg); border-radius: 10px; overflow: hidden; }
+.units label { display: grid; cursor: pointer; position: relative; }
+.units input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.units span { display: grid; place-items: center; padding: 0 12px; font: 600 13px var(--mono); }
+.units input:checked + span { background: var(--fg); color: var(--bg); }
+.units input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -4px; }
+.desk .size-box .btn { height: 40px; padding-block: 0; }
+:root:is(:not([data-skin]), [data-skin="riso"], [data-skin="ink"]) .size-box .btn { box-shadow: 2px 2px 0 var(--offset); }
+:root:is([data-skin="pixel"], [data-skin="ascii"], [data-skin="win95"], [data-skin="news"]) :is(#sizeInput, .units) { border-radius: 0; }
+@media (pointer: coarse) { .cmd input { font-size: 16px; } #sizeInput, .units, .desk .size-box .btn { height: 44px; } }
+.cmd-hint.say { color: var(--fg); font-weight: 700; }
 .cmd-hint { margin: -4px 14px 0; min-height: 20px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
 :root[data-skin="pixel"] .cmd-hint { font-size: 16px; }
 .files { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px 8px; padding: 14px 14px 10px; min-height: 250px; align-content: start; align-items: start; } /* room for the next files, so a result moves nothing */
@@ -335,6 +352,7 @@ kbd { font-family: var(--mono); font-size: .82em; padding: 2px 7px; border-radiu
 :root[data-skin="pixel"] .fsize { font-size: 15px; }
 .fsize .down { color: var(--accent-text, var(--accent)); }
 .fsize .up { color: var(--danger); }
+.fsize > span { white-space: nowrap; }
 .drop-note { margin: 0 14px 18px; display: block; line-height: 1.6; text-wrap: balance; padding: 12px; border: 1.5px dashed var(--line); border-radius: 12px; color: var(--muted); font-size: 13px; text-align: center; }
 :root[data-skin="pixel"] .drop-note, :root[data-skin="ascii"] .drop-note { border-radius: 0; }
 :root[data-skin="pixel"] .drop-note { font-size: 17px; }
@@ -747,6 +765,9 @@ footer a { color: var(--fg); text-underline-offset: 3px; }
 }
 @media (max-width: 560px) {
   .st-file.result { left: 46%; }
+  .cmd-hint { min-height: 38px; } /* two lines, so a longer message moves nothing */
+  .size-row { width: 100%; } .size-box { width: auto; } #sizeInput { flex: 1; }
+  .made { grid-template-rows: minmax(184px, 1fr) auto; } /* "1.4 MB → 98 KB" takes two lines here */
   .files .made .btn.save { width: 100%; justify-content: center; padding-inline: 4px; }
   .grid4, .skin-cards, .grid3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid3 { grid-template-columns: minmax(0, 1fr); }
@@ -969,7 +990,7 @@ $$(".copy").forEach((b) => { if (b.id === "modalClose") return; b.addEventListen
 }); });
 const touchOnly = matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches;
 if (touchOnly && $("#statHint")) $("#statHint").textContent = "tap a file to open the wheel without dragging";
-if (innerWidth < 600 && $("#cmdInput")) $("#cmdInput").placeholder = "try: webp · 50kb · pdf";
+if (innerWidth < 600 && $("#cmdInput")) $("#cmdInput").placeholder = "try: 100kb · webp · pdf";
 // On a phone or tablet a .dmg is no use: offer to send the page to the Mac instead.
 const sendToMac = touchOnly; // no Mac is touch-only
 // A Download click also shows how to get past macOS's warning. It only watches the click: the link downloads by itself.
